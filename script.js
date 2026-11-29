@@ -29,7 +29,8 @@ const SYMBOLS = {
 let userCurrency = localStorage.getItem('aegis-user-currency') || 'USD';
 
 // Cfx.re auth state (basket must be authorized before purchases)
-let cfxAuth = JSON.parse(sessionStorage.getItem('aegis-cfx-auth') || 'null');
+let cfxAuth = null;
+try { cfxAuth = JSON.parse(localStorage.getItem('aegis-cfx-auth') || 'null'); } catch (e) { cfxAuth = null; }
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
@@ -75,9 +76,9 @@ async function startCfxLogin() {
     // Allow logout
     if (confirm('Log out of Cfx.re on this site?')) {
       cfxAuth = null;
-      sessionStorage.removeItem('aegis-cfx-auth');
-      sessionStorage.removeItem('aegis-pending-cart');
-      sessionStorage.removeItem('aegis-pending-basket');
+      localStorage.removeItem('aegis-cfx-auth');
+      localStorage.removeItem('aegis-pending-cart');
+      localStorage.removeItem('aegis-pending-basket');
       updateLoginUI();
     }
     return;
@@ -89,21 +90,24 @@ async function startCfxLogin() {
   if (bannerBtn) bannerBtn.disabled = true;
 
   try {
-    const returnUrl = window.location.href.split('?')[0] + '?cfx_auth=1';
+    const cleanUrl = window.location.origin + window.location.pathname;
 
     const basketRes = await fetch(`${API_BASE}/baskets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        complete_url: window.location.href.split('?')[0] + '?success=1',
-        cancel_url: window.location.href.split('?')[0]
+        complete_url: cleanUrl + '?success=1',
+        cancel_url: cleanUrl
       })
     });
     if (!basketRes.ok) throw new Error('Basket create failed');
     const basketData = await basketRes.json();
     const basketIdent = basketData.data.ident;
 
-    sessionStorage.setItem('aegis-pending-basket', basketIdent);
+    localStorage.setItem('aegis-pending-basket', basketIdent);
+
+    // Put the basket ident in the return URL too, so login still works if storage is lost on the way back
+    const returnUrl = cleanUrl + '?cfx_auth=1&basket=' + encodeURIComponent(basketIdent);
 
     const authRes = await fetch(
       `${API_BASE}/baskets/${basketIdent}/auth?returnUrl=${encodeURIComponent(returnUrl)}`
@@ -126,38 +130,56 @@ async function startCfxLogin() {
 async function handleAuthReturn() {
   const params = new URLSearchParams(window.location.search);
 
-  // Returned from Cfx login
-  if (params.get('cfx_auth') === '1') {
-    const basketIdent = sessionStorage.getItem('aegis-pending-basket');
+  // Returned from Cfx login (be lenient: Tebex can mangle the query string)
+  const rawSearch = window.location.search;
+  if (rawSearch.includes('cfx_auth')) {
+    const urlBasket = (rawSearch.match(/basket=([A-Za-z0-9_-]+)/) || [])[1];
+    const basketIdent = urlBasket || localStorage.getItem('aegis-pending-basket');
     window.history.replaceState({}, '', window.location.pathname);
 
+    let loginOk = false;
     if (basketIdent) {
       try {
         const res = await fetch(`${API_BASE}/baskets/${basketIdent}`);
         if (res.ok) {
           const data = await res.json();
           const basket = data.data || data;
-          cfxAuth = {
-            basketIdent,
-            username: basket.username || null,
-            usernameId: basket.username_id || null
-          };
-          sessionStorage.setItem('aegis-cfx-auth', JSON.stringify(cfxAuth));
-          sessionStorage.removeItem('aegis-pending-basket');
+          // Only count as logged in if Tebex actually attached a Cfx.re user to the basket
+          if (basket.username || basket.username_id) {
+            cfxAuth = {
+              basketIdent,
+              username: basket.username || null,
+              usernameId: basket.username_id || null
+            };
+            localStorage.setItem('aegis-cfx-auth', JSON.stringify(cfxAuth));
+            localStorage.removeItem('aegis-pending-basket');
+            loginOk = true;
+          } else {
+            console.warn('Basket has no username yet - Cfx.re login not completed', basket);
+          }
+        } else {
+          console.error('Basket fetch failed', res.status, await res.text().catch(() => ''));
         }
       } catch (e) {
         console.error(e);
       }
+    } else {
+      console.error('Returned from Cfx.re but no basket ident found');
     }
     updateLoginUI();
 
+    if (!loginOk) {
+      alert('Cfx.re login did not complete. Please try again (open the browser console with F12 for details).');
+      return;
+    }
+
     // If they had a pending checkout cart, continue
-    const pending = JSON.parse(sessionStorage.getItem('aegis-pending-cart') || '[]');
+    const pending = JSON.parse(localStorage.getItem('aegis-pending-cart') || '[]');
     if (pending.length && isLoggedIn()) {
       cart = pending;
       saveCart();
       updateCartUI();
-      sessionStorage.removeItem('aegis-pending-cart');
+      localStorage.removeItem('aegis-pending-cart');
       await completePurchase();
     }
     return;
@@ -743,9 +765,9 @@ async function completePurchase() {
         // If basket expired / not authorized, force re-login
         if (res.status === 422 || res.status === 401 || res.status === 403) {
           cfxAuth = null;
-          sessionStorage.removeItem('aegis-cfx-auth');
+          localStorage.removeItem('aegis-cfx-auth');
           updateLoginUI();
-          sessionStorage.setItem('aegis-pending-cart', JSON.stringify(cart));
+          localStorage.setItem('aegis-pending-cart', JSON.stringify(cart));
           alert('Your Cfx.re session expired. Please login again.');
           startCfxLogin();
           return;
@@ -768,7 +790,7 @@ async function completePurchase() {
 
     // After checkout starts, clear auth basket (one-time use)
     cfxAuth = null;
-    sessionStorage.removeItem('aegis-cfx-auth');
+    localStorage.removeItem('aegis-cfx-auth');
     updateLoginUI();
   } catch (err) {
     console.error(err);
