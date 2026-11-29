@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFAQ();
   applySiteSettings();
   loadProducts();
+  finishCheckoutAfterAuth();
 });
 
 function initFAQ() {
@@ -567,52 +568,106 @@ function updateCartUI() {
   checkoutBtn.disabled = false;
 }
 
-/* ========== CHECKOUT ========== */
+/* ========== CHECKOUT (FiveM requires Cfx.re auth first) ========== */
 async function startCheckout() {
   if (cart.length === 0) return;
   const btn = document.getElementById('checkoutBtn');
   btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating basket...';
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing...';
 
   try {
+    const returnUrl = window.location.href.split('?')[0] + '?auth_return=1';
+
+    // Create basket
     const basketRes = await fetch(`${API_BASE}/baskets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         complete_url: window.location.href.split('?')[0] + '?success=1',
-        cancel_url: window.location.href
+        cancel_url: window.location.href.split('?')[0]
       })
     });
-    if (!basketRes.ok) throw new Error('Basket failed');
+    if (!basketRes.ok) throw new Error('Could not create basket');
     const basketData = await basketRes.json();
     const basketIdent = basketData.data.ident;
 
-    for (const item of cart) {
-      await fetch(`https://headless.tebex.io/api/baskets/${basketIdent}/packages`, {
+    // Save pending cart + basket so we can finish after Cfx login
+    sessionStorage.setItem('aegis-pending-cart', JSON.stringify(cart));
+    sessionStorage.setItem('aegis-pending-basket', basketIdent);
+
+    // Get auth URL (FiveM / Cfx.re login required before adding packages)
+    const authRes = await fetch(
+      `${API_BASE}/baskets/${basketIdent}/auth?returnUrl=${encodeURIComponent(returnUrl)}`
+    );
+    if (!authRes.ok) throw new Error('Could not get auth link');
+    const authData = await authRes.json();
+
+    // authData is usually an array of providers: [{ name: "FiveM", url: "..." }]
+    const providers = Array.isArray(authData) ? authData : (authData.data || []);
+    const fivem = providers.find(p => /fivem|cfx/i.test(p.name || '')) || providers[0];
+
+    if (fivem?.url) {
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirecting to login...';
+      window.location.href = fivem.url;
+      return;
+    }
+
+    // Fallback if no auth provider returned
+    throw new Error('No login provider available');
+  } catch (err) {
+    console.error(err);
+    // Fallback: open official store
+    alert('Please complete purchase on our main store. Opening Tebex...');
+    window.open('https://nz-roleplay.tebex.io', '_blank');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-lock"></i> Checkout Securely';
+  }
+}
+
+// After Cfx.re login, Tebex sends user back with ?auth_return=1
+async function finishCheckoutAfterAuth() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('auth_return') !== '1') return;
+
+  const basketIdent = sessionStorage.getItem('aegis-pending-basket');
+  const pending = JSON.parse(sessionStorage.getItem('aegis-pending-cart') || '[]');
+  if (!basketIdent || !pending.length) return;
+
+  // Clean URL
+  window.history.replaceState({}, '', window.location.pathname);
+
+  try {
+    // Add each package now that basket is authorized
+    for (const item of pending) {
+      const res = await fetch(`https://headless.tebex.io/api/baskets/${basketIdent}/packages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ package_id: item.ident, quantity: 1 })
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.error('Add package failed', err);
+      }
     }
 
+    sessionStorage.removeItem('aegis-pending-cart');
+    sessionStorage.removeItem('aegis-pending-basket');
+    cart = [];
+    saveCart();
+    updateCartUI();
+
+    // Launch checkout
     if (window.Tebex?.checkout) {
       window.Tebex.checkout.init({ ident: basketIdent });
       window.Tebex.checkout.launch();
     } else {
       window.location.href = `https://checkout.tebex.io/checkout/${basketIdent}`;
     }
-
-    cart = [];
-    saveCart();
-    updateCartUI();
-    closeCart();
   } catch (err) {
     console.error(err);
-    alert('Checkout error. Opening main store...');
+    alert('Could not complete checkout. Opening main store...');
     window.open('https://nz-roleplay.tebex.io', '_blank');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-lock"></i> Checkout Securely';
   }
 }
 
