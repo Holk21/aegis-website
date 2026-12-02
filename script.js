@@ -2,7 +2,7 @@
 
 const PUBLIC_TOKEN = 'rplc-83931bb48ccde275897f968f4ba42e86da0073df';
 const API_BASE = `https://headless.tebex.io/api/accounts/${PUBLIC_TOKEN}`;
-const STAFF_PASSWORD = 'AegisElevate26';   // <-- Staff password
+const STAFF_PASSWORD = 'Spookers19911991';   // <-- Staff password
 
 let allPackages = [];
 let cart = JSON.parse(localStorage.getItem('aegis-cart') || '[]');
