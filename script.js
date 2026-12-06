@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initNav();
   initCartUI();
+  initProductModal();
   initStaffPanel();
   initStoreControls();
   initFAQ();
@@ -636,7 +637,7 @@ function renderProducts(packages) {
     const cat = pkg.category?.name || 'Script';
 
     return `
-      <div class="product-card">
+      <div class="product-card" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
         ${hasDiscount ? '<div class="sale-badge">SALE</div>' : ''}
         ${image 
           ? `<img src="${image}" alt="${pkg.name}" class="product-image" loading="lazy" />`
@@ -648,10 +649,10 @@ function renderProducts(packages) {
           <div class="product-footer">
             <span class="product-price ${isFree ? 'free' : ''}">${priceHtml}</span>
             <div class="product-actions">
-              <button class="btn btn-primary btn-buy" onclick="addToCart(${pkg.id})">
+              <button class="btn btn-primary btn-buy" onclick="event.stopPropagation(); addToCart(${pkg.id})">
                 <i class="fa-solid fa-cart-plus"></i> Add
               </button>
-              <a class="btn btn-secondary btn-buy" href="https://nz-roleplay.tebex.io/package/${pkg.id}" target="_blank" rel="noopener">
+              <a class="btn btn-secondary btn-buy" href="https://nz-roleplay.tebex.io/package/${pkg.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
                 <i class="fa-solid fa-bolt"></i> Buy
               </a>
             </div>
@@ -660,6 +661,97 @@ function renderProducts(packages) {
       </div>
     `;
   }).join('');
+
+  // Click / keyboard open product details
+  grid.querySelectorAll('.product-card').forEach(card => {
+    const open = () => openProductDetail(Number(card.dataset.packageId));
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+}
+
+/* ========== PRODUCT DETAIL MODAL ========== */
+function initProductModal() {
+  const overlay = document.getElementById('productModalOverlay');
+  const closeBtn = document.getElementById('productModalClose');
+  if (overlay) overlay.addEventListener('click', closeProductDetail);
+  if (closeBtn) closeBtn.addEventListener('click', closeProductDetail);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('productModal')?.classList.contains('open')) {
+      closeProductDetail();
+    }
+  });
+}
+
+function sanitizeProductHtml(html) {
+  if (!html) return '';
+  // Allow a safe subset of tags commonly used in Tebex descriptions
+  const allowed = /<\/?(?:p|br|ul|ol|li|strong|b|em|i|u|h[1-6]|a|span|div|img)(?:\s[^>]*)?>/gi;
+  let out = String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
+    .replace(/javascript:/gi, '');
+  // Strip disallowed tags while keeping text
+  out = out.replace(/<\/?([a-z0-9]+)(?:\s[^>]*)?>/gi, (match, tag) => {
+    if (/^(p|br|ul|ol|li|strong|b|em|i|u|h[1-6]|a|span|div|img)$/i.test(tag)) return match;
+    return '';
+  });
+  return out;
+}
+
+function openProductDetail(packageId) {
+  const pkg = allPackages.find(p => p.id === packageId);
+  if (!pkg) return;
+
+  const modal = document.getElementById('productModal');
+  const overlay = document.getElementById('productModalOverlay');
+  if (!modal || !overlay) return;
+
+  const isFree = pkg.total_price === 0;
+  const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
+  const priceHtml = hasDiscount
+    ? `<span class="original">${formatPrice(pkg.base_price)}</span> ${formatPrice(pkg.total_price)}`
+    : formatPrice(pkg.total_price);
+
+  const image = pkg.image || (pkg.media && pkg.media[0]?.url);
+  const cat = pkg.category?.name || 'Script';
+  const rawDesc = pkg.description || '';
+  const hasHtml = /<[a-z][\s\S]*>/i.test(rawDesc);
+  const descHtml = hasHtml
+    ? sanitizeProductHtml(rawDesc)
+    : `<p>${(rawDesc || 'Premium FiveM resource').replace(/</g, '&lt;')}</p>`;
+
+  document.getElementById('productModalMedia').innerHTML = image
+    ? `<img src="${image}" alt="${pkg.name.replace(/"/g, '&quot;')}" />`
+    : `<div class="product-modal-placeholder"><i class="fa-solid fa-code"></i></div>`;
+
+  document.getElementById('productModalCategory').textContent = cat;
+  document.getElementById('productModalTitle').textContent = pkg.name;
+  document.getElementById('productModalPrice').innerHTML = `<span class="${isFree ? 'free' : ''}">${priceHtml}</span>`;
+  document.getElementById('productModalDesc').innerHTML = descHtml;
+  document.getElementById('productModalActions').innerHTML = `
+    <button class="btn btn-primary btn-lg" onclick="addToCart(${pkg.id}); closeProductDetail();">
+      <i class="fa-solid fa-cart-plus"></i> Add to Cart
+    </button>
+    <a class="btn btn-secondary btn-lg" href="https://nz-roleplay.tebex.io/package/${pkg.id}" target="_blank" rel="noopener">
+      <i class="fa-solid fa-bolt"></i> Buy on Tebex
+    </a>
+  `;
+
+  modal.classList.add('open');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProductDetail() {
+  document.getElementById('productModal')?.classList.remove('open');
+  document.getElementById('productModalOverlay')?.classList.remove('open');
+  document.body.style.overflow = '';
 }
 
 /* ========== CART ========== */
