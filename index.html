@@ -1,1270 +1,505 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" data-theme="cyber">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AEGIS | Advanced Defense & Tactical Systems</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        aegis: {
-                            950: '#07090d',
-                            900: '#0c1017',
-                            850: '#111621',
-                            800: '#18202f',
-                            700: '#243044',
-                            accent: '#3b82f6',
-                            cyan: '#06b6d4',
-                            emerald: '#10b981',
-                            amber: '#f59e0b',
-                            rose: '#f43f5e'
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Scrollbar & Precision Tactical Styling */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #07090d;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #243044;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #3b82f6;
-        }
-
-        .tactical-grid {
-            background-size: 40px 40px;
-            background-image: 
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-        }
-
-        .glass-panel {
-            background: rgba(17, 22, 33, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .product-card {
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .product-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(59, 130, 246, 0.5);
-            box-shadow: 0 12px 30px -10px rgba(59, 130, 246, 0.25);
-        }
-
-        /* Modal Transitions */
-        .modal-backdrop {
-            transition: opacity 0.25s ease;
-        }
-        .modal-content {
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-        }
-        .modal-hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .modal-hidden .modal-content {
-            transform: scale(0.95) translateY(10px);
-            opacity: 0;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aegis Development — Premium FiveM Scripts</title>
+  <meta name="description" content="Premium, highly-optimized FiveM roleplay resources by Aegis Development. Buy directly on this website." />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Tebex.js -->
+  <script defer src="https://js.tebex.io/v/1.js"></script>
+  
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-aegis-950 text-slate-200 font-sans antialiased selection:bg-aegis-accent selection:text-white tactical-grid min-h-screen flex flex-col">
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div id="themeParticles" class="theme-particles" aria-hidden="true"></div>
 
-    <!-- Top Classification & Member Status Banner -->
-    <div class="bg-aegis-900 border-b border-slate-800/80 text-xs font-mono py-1.5 px-4">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center space-x-3">
-                <span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-                    MEMBER PORTAL ACTIVE
-                </span>
-                <span class="text-slate-400 hidden sm:inline">CLEARANCE: TIER-3 VERIFIED</span>
-            </div>
-            <div class="flex items-center space-x-4 text-slate-400">
-                <span>SYS.TIME: <span id="utc-clock" class="text-slate-200">00:00:00 UTC</span></span>
-                <button id="toggle-member-mode" class="text-aegis-cyan hover:underline cursor-pointer">
-                    [Switch Member View]
-                </button>
-            </div>
-        </div>
+  <!-- Promo Banner (Animated) -->
+  <div id="promoBanner" class="promo-banner" style="display:none;">
+    <div class="promo-track">
+      <div class="promo-content" id="promoContent">
+        <span id="promoText"></span>
+        <span class="promo-code-wrap" id="promoCodeWrap" style="display:none;">
+          Use code: <strong id="promoCode"></strong>
+        </span>
+      </div>
+      <!-- Duplicate for seamless loop -->
+      <div class="promo-content" aria-hidden="true">
+        <span id="promoText2"></span>
+        <span class="promo-code-wrap" id="promoCodeWrap2" style="display:none;">
+          Use code: <strong id="promoCode2"></strong>
+        </span>
+      </div>
     </div>
+    <button class="promo-close" id="promoClose" title="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+  </div>
 
-    <!-- Main Navigation Header -->
-    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
-            <!-- Brand Logo -->
-            <a href="#" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 p-0.5 shadow-lg shadow-blue-500/20">
-                    <div class="w-full h-full bg-aegis-950 rounded-[7px] flex items-center justify-center">
-                        <svg class="w-6 h-6 text-blue-400 group-hover:text-cyan-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                    </div>
-                </div>
-                <div>
-                    <span class="text-xl font-extrabold tracking-wider text-white block leading-none">AEGIS</span>
-                    <span class="text-[10px] font-mono tracking-widest text-slate-400 uppercase">Defense & Tactical</span>
-                </div>
-            </a>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="logo">
+        <div class="logo-icon" id="logoIcon"><i class="fa-solid fa-shield-halved"></i></div>
+        <span id="logoText">AEGIS<span class="logo-accent">DEV</span></span>
+      </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
-                <a href="#catalog" class="hover:text-white transition-colors">Equipment Catalog</a>
-                <a href="#telemetry" class="hover:text-white transition-colors">Telemetry & Optics</a>
-                <a href="#procurement" class="hover:text-white transition-colors">Member Procurement</a>
-            </nav>
+      <div class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#store" class="nav-link">Store</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#support" class="nav-link">Support</a>
+        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="nav-link discord-btn">
+          <i class="fa-brands fa-discord"></i> Discord
+        </a>
+      </div>
 
-            <!-- Action Controls -->
-            <div class="flex items-center space-x-3">
-                <!-- Requisition Cart Button -->
-                <button id="open-cart-btn" class="relative p-2.5 rounded-lg bg-aegis-800 hover:bg-aegis-700 border border-slate-700 text-slate-200 transition-all flex items-center space-x-2">
-                    <svg class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                    </svg>
-                    <span class="text-xs font-mono font-semibold hidden sm:inline">REQUISITION</span>
-                    <span id="cart-badge" class="px-1.5 py-0.5 text-xs font-mono font-bold bg-blue-600 text-white rounded-full">0</span>
-                </button>
-
-                <!-- Contact Sales Quick Button -->
-                <button onclick="openSalesModal()" class="hidden sm:inline-flex items-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/20 transition-all">
-                    Sales Desk
-                </button>
-            </div>
+      <div class="nav-actions">
+        <div class="theme-switcher">
+          <button class="theme-btn" data-theme="auto" title="Auto (Holiday)"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+          <button class="theme-btn active" data-theme="cyber" title="Cyber Neon"><i class="fa-solid fa-bolt"></i></button>
+          <button class="theme-btn" data-theme="midnight" title="Midnight"><i class="fa-solid fa-moon"></i></button>
+          <button class="theme-btn" data-theme="emerald" title="Emerald"><i class="fa-solid fa-leaf"></i></button>
+          <button class="theme-btn" data-theme="crimson" title="Crimson"><i class="fa-solid fa-fire"></i></button>
+          <button class="theme-btn" data-theme="christmas" title="Christmas"><i class="fa-solid fa-tree"></i></button>
+          <button class="theme-btn" data-theme="halloween" title="Halloween"><i class="fa-solid fa-ghost"></i></button>
+          <button class="theme-btn" data-theme="valentine" title="Valentine"><i class="fa-solid fa-heart"></i></button>
+          <button class="theme-btn" data-theme="newyear" title="New Year"><i class="fa-solid fa-champagne-glasses"></i></button>
         </div>
-    </header>
-
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden border-b border-slate-800/80 pt-12 pb-16 lg:pt-16 lg:pb-20">
-        <div class="absolute inset-0 bg-gradient-to-b from-blue-900/10 via-transparent to-transparent pointer-events-none"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="max-w-3xl">
-                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-mono mb-6">
-                    <span>Q4 2026 TACTICAL SUPPLY RELEASE</span>
-                    <span>•</span>
-                    <span>CLICK ANY SYSTEM FOR FULL SPECS</span>
-                </div>
-                <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
-                    Next-Generation Defense & <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">Autonomous Systems</span>
-                </h1>
-                <p class="text-base sm:text-lg text-slate-400 leading-relaxed mb-8">
-                    Authorized members can inspect full technical schematics, ballistic ratings, live warehouse inventory, and unit pricing by selecting any product module below.
-                </p>
-
-                <!-- Quick Stats Bar -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-800/80">
-                    <div>
-                        <div class="text-xs font-mono text-slate-500 uppercase">Active Systems</div>
-                        <div class="text-xl font-bold text-white font-mono">08 Platforms</div>
-                    </div>
-                    <div>
-                        <div class="text-xs font-mono text-slate-500 uppercase">Member Tier</div>
-                        <div class="text-xl font-bold text-emerald-400 font-mono">Authorized</div>
-                    </div>
-                    <div>
-                        <div class="text-xs font-mono text-slate-500 uppercase">Fulfillment</div>
-                        <div class="text-xl font-bold text-cyan-400 font-mono">24-48 Hrs</div>
-                    </div>
-                    <div>
-                        <div class="text-xs font-mono text-slate-500 uppercase">Compliance</div>
-                        <div class="text-xl font-bold text-slate-200 font-mono">MIL-STD-810H</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Main Catalog Section -->
-    <main id="catalog" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
-        <!-- Filter & Search Controls -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <!-- Category Filter Pills -->
-            <div id="category-filters" class="flex flex-wrap items-center gap-2">
-                <button data-category="all" class="filter-btn active px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-blue-600 text-white border border-blue-500 transition-all">
-                    ALL SYSTEMS (8)
-                </button>
-                <button data-category="Armor & Protection" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-aegis-850 text-slate-300 hover:text-white border border-slate-800 transition-all">
-                    ARMOR & PROTECTION
-                </button>
-                <button data-category="Optics & Sensors" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-aegis-850 text-slate-300 hover:text-white border border-slate-800 transition-all">
-                    OPTICS & SENSORS
-                </button>
-                <button data-category="Autonomous & UAV" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-aegis-850 text-slate-300 hover:text-white border border-slate-800 transition-all">
-                    AUTONOMOUS & UAV
-                </button>
-                <button data-category="Comms & EW" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-aegis-850 text-slate-300 hover:text-white border border-slate-800 transition-all">
-                    COMMS & EW
-                </button>
-            </div>
+        <button class="cfx-login-btn" id="cfxLoginBtn" title="Login with Cfx.re">
+          <i class="fa-solid fa-user-lock"></i>
+          <span id="cfxLoginLabel">Login Cfx.re</span>
+        </button>
 
-            <!-- Search Input -->
-            <div class="relative w-full md:w-72">
-                <input type="text" id="product-search" placeholder="Search SKU, name, or spec..." 
-                    class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-aegis-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors">
-                <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
+        <button class="cart-btn" id="cartBtn" title="Cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        
+        <button class="mobile-toggle" id="mobileToggle">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Login required banner -->
+  <div id="loginBanner" class="login-banner">
+    <div class="login-banner-inner">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span>Login with your <strong>Cfx.re</strong> account to add scripts to your cart and purchase.</span>
+      <button class="btn btn-primary" id="cfxLoginBannerBtn"><i class="fa-solid fa-right-to-bracket"></i> Login with Cfx.re</button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="pulse"></span> Live Store • Real Tebex Products</div>
+      <h1 class="hero-title">
+        Engineer.<br>Develop.<br>
+        <span class="gradient-text">Elevate.</span>
+      </h1>
+      <p class="hero-desc">
+        Premium FiveM scripts. Buy directly here — payments secured by Tebex, instant Keymaster delivery.
+      </p>
+      <div class="hero-buttons">
+        <a href="#store" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-bag-shopping"></i> Browse Scripts
+        </a>
+        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg">
+          <i class="fa-brands fa-discord"></i> Discord
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="shield-container">
+        <div class="shield"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="orbit orbit-1"></div>
+        <div class="orbit orbit-2"></div>
+        <div class="orbit orbit-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE STORE -->
+  <section id="store" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Live Store</span>
+        <h2 class="section-title">Premium FiveM Scripts</h2>
+        <p class="section-desc">Products loaded live from your Tebex store. Buy without leaving this site.</p>
+      </div>
+
+      <div class="store-controls">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search scripts..." autocomplete="off" />
+        </div>
+        <div class="store-actions">
+          <div class="currency-select-wrap">
+            <i class="fa-solid fa-coins"></i>
+            <select id="userCurrencySelect" title="Display currency">
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+              <option value="GBP">£ GBP</option>
+              <option value="NZD">NZ$ NZD</option>
+              <option value="AUD">A$ AUD</option>
+              <option value="CAD">C$ CAD</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary btn-refresh" id="refreshStoreBtn" title="Refresh products from Tebex">
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh
+          </button>
+        </div>
+      </div>
+      <div class="filter-tabs" id="categoryTabs" style="margin-bottom:28px;">
+        <button class="filter-btn active" data-category="all">All</button>
+      </div>
+      <p class="currency-note" id="currencyNote">Prices shown in USD. Payment currency is handled securely by Tebex at checkout.</p>
+
+      <div id="productsLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading scripts from Tebex...</p>
+      </div>
+
+      <div id="productsGrid" class="products-grid" style="display:none;"></div>
+      
+      <div id="productsError" class="error-state" style="display:none;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p>Could not load products. Please refresh the page.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Why Aegis</span>
+        <h2 class="section-title">Built Different</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
+          <h3>Zero Idle Resmon</h3>
+          <p>Strictly optimized. 0.00ms idle on every resource.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
+          <h3>Glassmorphic UI</h3>
+          <p>Modern NUI with clean dark-mode experiences.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-code"></i></div>
+          <h3>Open Configs</h3>
+          <p>Unencrypted configs + full translation support.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+          <h3>Multi-Framework</h3>
+          <p>QBCore • QBX • ESX Legacy • Standalone</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ / Before You Check Out -->
+  <section id="support" class="section faq-section">
+    <div class="container">
+      <div class="faq-layout">
+        <div class="faq-left">
+          <span class="faq-label">GOOD TO KNOW</span>
+          <h2 class="faq-title">
+            BEFORE<br>
+            YOU<br>
+            <span class="faq-title-accent">CHECK<br>OUT.</span>
+          </h2>
+          <p class="faq-subtitle">
+            Questions about a product? Ask before you buy and we'll help you find the right fit.
+          </p>
+          <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="faq-discord-link">
+            ASK US ON DISCORD <i class="fa-solid fa-arrow-right"></i>
+          </a>
         </div>
 
-        <!-- Product Grid -->
-        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Dynamically populated by script -->
-        </div>
-
-        <!-- Empty Search State -->
-        <div id="empty-state" class="hidden text-center py-16 glass-panel rounded-2xl border border-slate-800">
-            <svg class="w-12 h-12 text-slate-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <h3 class="text-lg font-semibold text-white">No Matching Tactical Systems</h3>
-            <p class="text-sm text-slate-400 mt-1">Adjust your search criteria or reset category filters.</p>
-            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-semibold">
-                RESET FILTERS
+        <div class="faq-right">
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>How do I receive my purchase?</span>
+              <i class="fa-solid fa-plus"></i>
             </button>
-        </div>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- PRODUCT DETAIL MODAL (Rich Interactive View for Members)              -->
-    <!-- ===================================================================== -->
-    <div id="product-detail-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 modal-backdrop modal-hidden bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
-        <!-- Modal Container -->
-        <div class="modal-content relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-aegis-900 border border-slate-700/80 shadow-2xl shadow-blue-950/50 text-slate-200">
-            
-            <!-- Top Sticky Modal Header -->
-            <div class="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-aegis-900/95 backdrop-blur-md border-b border-slate-800">
-                <div class="flex items-center space-x-3">
-                    <span id="modal-sku" class="px-2.5 py-1 rounded bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono font-bold">
-                        SKU-000
-                    </span>
-                    <span id="modal-category" class="text-xs font-mono text-slate-400 uppercase tracking-wider">
-                        CATEGORY
-                    </span>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button id="copy-spec-btn" onclick="copyProductSpecs()" title="Copy Technical Specs" class="p-2 rounded-lg bg-aegis-800 hover:bg-aegis-700 text-slate-300 hover:text-white border border-slate-700 transition-colors text-xs font-mono flex items-center space-x-1.5">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                        <span class="hidden sm:inline">Copy Specs</span>
-                    </button>
-                    <button id="close-detail-modal" class="p-2 rounded-lg bg-aegis-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 hover:border-rose-500/40 transition-colors" aria-label="Close modal">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+            <div class="faq-answer">
+              <p>After payment, your package is delivered instantly through Cfx.re Keymaster. You'll get access in your Keymaster account and can install it on your server right away.</p>
             </div>
+          </div>
 
-            <!-- Modal Body Grid -->
-            <div class="p-6 sm:p-8">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    
-                    <!-- Left Column: Visual Preview & Stock Telemetry (5 cols) -->
-                    <div class="lg:col-span-5 flex flex-col space-y-5">
-                        <!-- Product Image Frame -->
-                        <div class="relative rounded-xl overflow-hidden bg-aegis-950 border border-slate-800 aspect-[4/3] group">
-                            <img id="modal-image" src="" alt="Product Preview" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
-                            <div class="absolute inset-0 bg-gradient-to-t from-aegis-950/90 via-transparent to-transparent"></div>
-                            
-                            <!-- Clearance / Certification Badge Overlay -->
-                            <div class="absolute top-3 left-3">
-                                <span id="modal-clearance" class="px-2.5 py-1 rounded-md bg-aegis-950/90 border border-slate-700 text-[11px] font-mono text-cyan-300 shadow">
-                                    MIL-SPEC CERTIFIED
-                                </span>
-                            </div>
-
-                            <!-- Bottom Overlay Tag -->
-                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                                <span class="text-[11px] font-mono text-slate-300 bg-black/60 px-2 py-1 rounded backdrop-blur-sm">
-                                    NSN: <span id="modal-nsn" class="text-white">8470-01-682-9910</span>
-                                </span>
-                                <span id="modal-lead-time" class="text-[11px] font-mono text-emerald-400 bg-black/60 px-2 py-1 rounded backdrop-blur-sm">
-                                    Ships in 24h
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Live Stock & Availability Panel -->
-                        <div class="p-4 rounded-xl bg-aegis-850 border border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-mono text-slate-400 uppercase">Warehouse Availability</span>
-                                <span id="modal-stock-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                    IN STOCK
-                                </span>
-                            </div>
-                            
-                            <!-- Stock Progress Bar -->
-                            <div>
-                                <div class="flex justify-between text-xs font-mono mb-1">
-                                    <span class="text-slate-300">Allocated Member Units:</span>
-                                    <span id="modal-stock-count" class="text-white font-bold">42 Units</span>
-                                </div>
-                                <div class="w-full h-2 bg-aegis-950 rounded-full overflow-hidden border border-slate-800">
-                                    <div id="modal-stock-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 75%;"></div>
-                                </div>
-                            </div>
-
-                            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                                <span>Depot Location:</span>
-                                <span id="modal-depot" class="font-mono text-slate-200">Sector 4 - Nevada Vault</span>
-                            </div>
-                        </div>
-
-                        <!-- Member Pricing Box -->
-                        <div class="p-4 rounded-xl bg-gradient-to-br from-blue-950/40 to-aegis-850 border border-blue-500/30">
-                            <div class="flex items-baseline justify-between">
-                                <div>
-                                    <span class="text-xs font-mono text-blue-300 uppercase block">Member Contract Price</span>
-                                    <div class="flex items-baseline space-x-2 mt-1">
-                                        <span id="modal-price" class="text-3xl font-extrabold text-white font-mono">$0,000</span>
-                                        <span class="text-xs font-mono text-slate-400">/ unit</span>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-xs font-mono text-slate-500 line-through block" id="modal-msrp">$0,000</span>
-                                    <span class="text-[11px] font-mono text-emerald-400">Member Tier Savings</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right Column: Detailed Specs, Description & Actions (7 cols) -->
-                    <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
-                        <div class="space-y-6">
-                            <!-- Title & Summary -->
-                            <div>
-                                <h2 id="modal-product-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                                    Product System Name
-                                </h2>
-                                <p id="modal-tagline" class="text-sm font-medium text-blue-400 mt-1">
-                                    Tactical Operational Sub-designation
-                                </p>
-                            </div>
-
-                            <!-- Comprehensive Description -->
-                            <div>
-                                <h3 class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2">
-                                    Operational Overview
-                                </h3>
-                                <p id="modal-description" class="text-sm text-slate-300 leading-relaxed">
-                                    Detailed operational overview goes here.
-                                </p>
-                            </div>
-
-                            <!-- Key Tactical Features -->
-                            <div>
-                                <h3 class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2.5">
-                                    Key Capabilities & Features
-                                </h3>
-                                <ul id="modal-features" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-slate-200">
-                                    <!-- Populated dynamically -->
-                                </ul>
-                            </div>
-
-                            <!-- Full Technical Specifications Table -->
-                            <div>
-                                <h3 class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2.5">
-                                    Full Technical Specifications
-                                </h3>
-                                <div class="rounded-xl border border-slate-800 overflow-hidden bg-aegis-950/60">
-                                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                                        <tbody id="modal-specs-table" class="divide-y divide-slate-800/80">
-                                            <!-- Populated dynamically -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Interactive Action Bar -->
-                        <div class="pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                            <!-- Quantity Selector -->
-                            <div class="flex items-center justify-between sm:justify-start bg-aegis-950 border border-slate-700 rounded-xl px-3 py-2">
-                                <span class="text-xs font-mono text-slate-400 mr-3">QTY:</span>
-                                <button type="button" onclick="adjustModalQty(-1)" class="w-7 h-7 rounded bg-aegis-800 hover:bg-aegis-700 text-white font-bold flex items-center justify-center transition-colors">-</button>
-                                <span id="modal-qty-value" class="w-10 text-center font-mono font-bold text-white text-sm">1</span>
-                                <button type="button" onclick="adjustModalQty(1)" class="w-7 h-7 rounded bg-aegis-800 hover:bg-aegis-700 text-white font-bold flex items-center justify-center transition-colors">+</button>
-                            </div>
-
-                            <!-- Add to Requisition Cart -->
-                            <button id="modal-add-to-cart-btn" type="button" class="flex-1 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition-all flex items-center justify-center space-x-2">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                                </svg>
-                                <span>Add to Requisition</span>
-                            </button>
-
-                            <!-- Direct Sales / Custom Bulk Inquiry -->
-                            <button id="modal-contact-sales-btn" type="button" class="py-3 px-4 rounded-xl bg-aegis-800 hover:bg-aegis-700 text-slate-200 hover:text-white border border-slate-700 font-semibold text-sm transition-all flex items-center justify-center space-x-2">
-                                <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-                                </svg>
-                                <span>Bulk Inquiry</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>Which frameworks are supported?</span>
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Most of our resources support QBCore, QBX, ESX Legacy, and Standalone. Check each product page for specific framework compatibility.</p>
             </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>Can I use a resource on multiple servers?</span>
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Licenses are typically tied to one server / Keymaster asset. If you need multi-server use, open a ticket on Discord and we can discuss options.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>Can you make something custom?</span>
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Yes. We take custom commissions depending on workload. Join Discord, open a ticket, and tell us what you need — we'll get back to you with details and pricing.</p>
+            </div>
+          </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart Sidebar -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button class="cart-close" id="cartClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <p class="cart-empty">Your cart is empty</p>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      <button class="btn btn-primary btn-lg" id="checkoutBtn" disabled>
+        <i class="fa-solid fa-lock"></i> Checkout
+      </button>
+      <p class="cart-note">Login with Cfx.re is required before checkout.<br>
+      Prefer Tebex directly? Use the <strong>Buy</strong> button on any script.</p>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border:none;padding-top:0;justify-content:center;text-align:center;gap:20px;">
+        <p>© 2026 Aegis Development • Payments & fulfilment by Tebex Limited</p>
+        <button id="staffBtn" class="staff-btn" title="Staff Panel"><i class="fa-solid fa-user-shield"></i> Staff</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STAFF PANEL -->
+  <div class="staff-overlay" id="staffOverlay"></div>
+  <div class="staff-panel" id="staffPanel">
+    <!-- LOGIN VIEW -->
+    <div id="staffLogin" class="staff-login">
+      <div class="staff-login-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <h2>Aegis Staff</h2>
+      <p>Secure access only</p>
+      <div class="staff-login-form">
+        <input type="password" id="staffPassword" placeholder="Enter password" autocomplete="off" />
+        <button class="btn btn-primary btn-lg" id="staffLoginBtn">
+          <i class="fa-solid fa-lock-open"></i> Unlock Panel
+        </button>
+        <p class="staff-error" id="staffError" style="display:none;"><i class="fa-solid fa-circle-exclamation"></i> Incorrect password</p>
+      </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- REQUISITION CART DRAWER MODAL                                         -->
-    <!-- ===================================================================== -->
-    <div id="cart-modal" class="fixed inset-0 z-50 flex justify-end modal-backdrop modal-hidden bg-black/75 backdrop-blur-sm">
-        <div class="modal-content w-full max-w-md bg-aegis-900 border-l border-slate-800 h-full flex flex-col justify-between shadow-2xl">
-            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-bold text-white">Member Requisition List</h3>
-                    <p class="text-xs font-mono text-slate-400">DIRECT PROCUREMENT MANIFEST</p>
-                </div>
-                <button id="close-cart-btn" class="p-2 rounded-lg bg-aegis-800 hover:bg-slate-700 text-slate-400 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
-                <!-- Populated dynamically -->
-            </div>
-
-            <div class="p-6 border-t border-slate-800 bg-aegis-950 space-y-4">
-                <div class="flex items-center justify-between text-sm">
-                    <span class="text-slate-400 font-mono">ESTIMATED TOTAL:</span>
-                    <span id="cart-total-price" class="text-xl font-extrabold text-white font-mono">$0</span>
-                </div>
-                <button onclick="submitRequisition()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition-all">
-                    Submit Member Requisition Order
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SALES / BULK INQUIRY MODAL                                            -->
-    <!-- ===================================================================== -->
-    <div id="sales-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop modal-hidden bg-black/80 backdrop-blur-sm">
-        <div class="modal-content w-full max-w-lg rounded-2xl bg-aegis-900 border border-slate-700 p-6 sm:p-8 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <span class="text-xs font-mono text-cyan-400 uppercase">Direct Defense Desk</span>
-                    <h3 class="text-xl font-bold text-white">Request Contract / Bulk Quote</h3>
-                </div>
-                <button onclick="closeSalesModal()" class="p-2 rounded-lg bg-aegis-800 text-slate-400 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <form id="sales-inquiry-form" onsubmit="handleSalesSubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-mono text-slate-400 uppercase mb-1">Target System / SKU</label>
-                    <input type="text" id="inquiry-product-input" required placeholder="e.g., AEG-Valkyrie-X1 Tactical Drone" 
-                        class="w-full px-3.5 py-2.5 rounded-lg bg-aegis-950 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-mono text-slate-400 uppercase mb-1">Unit Quantity</label>
-                        <input type="number" min="1" value="10" required 
-                            class="w-full px-3.5 py-2.5 rounded-lg bg-aegis-950 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-mono text-slate-400 uppercase mb-1">Member ID / Agency</label>
-                        <input type="text" value="MBR-8841-ALPHA" required 
-                            class="w-full px-3.5 py-2.5 rounded-lg bg-aegis-950 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-mono text-slate-400 uppercase mb-1">Deployment Notes & Customizations</label>
-                    <textarea rows="3" placeholder="Specify encryption modules, regional compliance, or delivery timeline..." 
-                        class="w-full px-3.5 py-2.5 rounded-lg bg-aegis-950 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"></textarea>
-                </div>
-                <div class="pt-2 flex justify-end space-x-3">
-                    <button type="button" onclick="closeSalesModal()" class="px-4 py-2.5 rounded-lg bg-aegis-800 text-slate-300 text-sm font-medium hover:bg-aegis-700">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/20">
-                        Transmit Request
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Custom Toast Notification Container (Replaces alert()) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
-
-    <!-- Footer -->
-    <footer class="bg-aegis-950 border-t border-slate-800/80 py-10 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+    <!-- DASHBOARD VIEW -->
+    <div id="staffDashboard" style="display:none;">
+      <div class="staff-shell">
+        <!-- Sidebar -->
+        <aside class="staff-sidebar">
+          <div class="staff-brand">
+            <i class="fa-solid fa-shield-halved"></i>
             <div>
-                © 2026 AEGIS DEFENSE TECHNOLOGIES. ALL RIGHTS RESERVED. ITAR / EAR COMPLIANT.
+              <strong>Aegis</strong>
+              <span>Staff Panel</span>
             </div>
-            <div class="flex space-x-6">
-                <a href="#catalog" class="hover:text-slate-300">SYSTEMS</a>
-                <a href="#" onclick="openSalesModal(); return false;" class="hover:text-slate-300">PROCUREMENT DESK</a>
-                <span class="text-emerald-500">● ENCRYPTED SESSION</span>
-            </div>
-        </div>
-    </footer>
+          </div>
+          <nav class="staff-nav">
+            <button class="staff-nav-btn active" data-tab="promo">
+              <i class="fa-solid fa-bullhorn"></i> Promotions
+            </button>
+            <button class="staff-nav-btn" data-tab="content">
+              <i class="fa-solid fa-pen-to-square"></i> Content
+            </button>
+            <button class="staff-nav-btn" data-tab="branding">
+              <i class="fa-solid fa-palette"></i> Branding
+            </button>
+            <button class="staff-nav-btn" data-tab="info">
+              <i class="fa-solid fa-circle-info"></i> Info
+            </button>
+          </nav>
+          <button class="staff-logout-btn" id="staffLogout">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </aside>
 
-    <!-- ===================================================================== -->
-    <!-- APPLICATION LOGIC & PRODUCT METADATA                                  -->
-    <!-- ===================================================================== -->
-    <script>
-        // Comprehensive Tactical Product Catalog Dataset
-        const products = [
-            {
-                id: "aeg-01",
-                sku: "AEG-SHD-01",
-                nsn: "8470-01-690-4412",
-                name: "Aegis-IV Ballistic Plate Carrier",
-                tagline: "Modular Level IV Composite Armor System",
-                category: "Armor & Protection",
-                price: 1450,
-                msrp: 1890,
-                stock: 48,
-                maxStock: 60,
-                depot: "Sector 2 - Virginia Logistics Hub",
-                leadTime: "Ships in 24h",
-                clearance: "NIJ LEVEL IV+",
-                image: "https://images.unsplash.com/photo-1595590424283-b8f17842773f?auto=format&fit=crop&w=900&q=80",
-                description: "Engineered with ultra-high-molecular-weight polyethylene (UHMWPE) and boron carbide ceramic strike faces, the Aegis-IV provides multi-hit rifle protection while reducing operator fatigue by 28% compared to legacy carriers.",
-                features: [
-                    "Multi-hit 7.62x63mm M2 AP rated",
-                    "Quick-release magnetic cummerbund",
-                    "Laser-cut hydrophobic MOLLE matrix",
-                    "Integrated thermal venting channels",
-                    "NIR-compliant Cordura 1000D shell",
-                    "Internal comms cable routing"
-                ],
-                specs: {
-                    "Protection Rating": "NIJ 0101.06 Level IV (Standalone)",
-                    "Total System Weight": "4.8 kg (10.6 lbs) w/ Plates",
-                    "Ballistic Material": "Boron Carbide + UHMWPE Backer",
-                    "Operating Temp": "-40°C to +70°C",
-                    "Sizing": "Adjustable S/M to L/XL",
-                    "Warranty": "10-Year Ballistic Integrity"
-                }
-            },
-            {
-                id: "aeg-02",
-                sku: "AEG-OPT-09",
-                nsn: "5855-01-688-1104",
-                name: "Specter-X Thermal Fusion Monocular",
-                tagline: "Dual-Band I2 & Long-Wave Infrared Optic",
-                category: "Optics & Sensors",
-                price: 6850,
-                msrp: 8200,
-                stock: 14,
-                maxStock: 30,
-                depot: "Sector 4 - Nevada Vault",
-                leadTime: "Ships in 24h",
-                clearance: "ITAR CONTROLLED",
-                image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
-                description: "The Specter-X fuses high-resolution Gen-3+ white phosphor image intensification with a 640x512 12-micron thermal core, enabling instant target outline detection through dense smoke, fog, and total darkness.",
-                features: [
-                    "Real-time thermal/night-vision overlay",
-                    "Integrated 1,500m eye-safe laser rangefinder",
-                    "Wireless HUD telemetry streaming",
-                    "Submersible to 20 meters for 2 hours",
-                    "Auto-gated tube protection",
-                    "Helmet-mount & weapon-mount compatible"
-                ],
-                specs: {
-                    "Thermal Core": "640x512 VOx Uncooled, 12μm, 60Hz",
-                    "Image Intensifier": "Gen-3+ White Phosphor (2400+ FOM)",
-                    "Field of View": "40° Circular",
-                    "Battery Runtime": "8.5 Hours (2x CR123A)",
-                    "Chassis Material": "7075-T6 Hard-Anodized Aluminum",
-                    "Weight": "345 grams (w/ Battery)"
-                }
-            },
-            {
-                id: "aeg-03",
-                sku: "AEG-UAV-04",
-                nsn: "1550-01-692-7731",
-                name: "Valkyrie-X1 Autonomous Recon Drone",
-                tagline: "Silent Coaxial Micro-UAS with AI Edge Tracking",
-                category: "Autonomous & UAV",
-                price: 12400,
-                msrp: 14900,
-                stock: 9,
-                maxStock: 25,
-                depot: "Sector 4 - Nevada Vault",
-                leadTime: "Ships in 48h",
-                clearance: "TIER-2 AUTONOMOUS",
-                image: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=900&q=80",
-                description: "Designed for contested urban and subterranean environments, the Valkyrie-X1 operates in GPS-denied zones using LiDAR SLAM navigation and onboard neural target recognition with near-zero acoustic signature.",
-                features: [
-                    "GPS-denied LiDAR & optical SLAM",
-                    "AES-256 frequency-hopping mesh link",
-                    "4K 30x optical + FLIR Boson gimbal",
-                    "62-minute continuous flight endurance",
-                    "Swarm-capable up to 16 units",
-                    "Folds into standard rucksack tube"
-                ],
-                specs: {
-                    "Max Range": "15 km (Line of Sight) / 4 km Urban",
-                    "Endurance": "62 Minutes (Standard Payload)",
-                    "Acoustic Signature": "< 42 dBA at 30 meters",
-                    "Encryption": "FIPS 140-3 Level 3 / AES-256",
-                    "Wind Resistance": "Up to 28 knots (14.4 m/s)",
-                    "Deployment Time": "Under 45 Seconds"
-                }
-            },
-            {
-                id: "aeg-04",
-                sku: "AEG-COM-07",
-                nsn: "5820-01-679-3309",
-                name: "Centurion Mesh Tactical Transceiver",
-                tagline: "Multi-Band Software-Defined MANET Radio",
-                category: "Comms & EW",
-                price: 3950,
-                msrp: 4600,
-                stock: 31,
-                maxStock: 50,
-                depot: "Sector 1 - Colorado Tech Center",
-                leadTime: "Ships in 24h",
-                clearance: "TYPE-1 ENCRYPTION",
-                image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&w=900&q=80",
-                description: "Self-healing Mobile Ad-Hoc Network (MANET) transceiver delivering simultaneous encrypted voice, high-definition drone video feeds, and ATAK situational awareness data across L, S, and C bands.",
-                features: [
-                    "Self-healing 64-node mesh topology",
-                    "Anti-jamming adaptive waveform",
-                    "Direct ATAK / WinTAK plug-and-play",
-                    "Dual PTT tactical headset ports",
-                    "Integrated L1/L2 anti-spoof GNSS",
-                    "MIL-STD-810H shock & immersion rated"
-                ],
-                specs: {
-                    "Frequency Range": "30 MHz – 6.0 GHz Continuous",
-                    "Data Throughput": "Up to 45 Mbps Adaptive",
-                    "RF Output Power": "0.5W to 10W Software Selectable",
-                    "Ingress Protection": "IP68 (20m Submersible)",
-                    "Battery": "Hot-Swappable 6800mAh Li-Ion",
-                    "Dimensions": "142 x 74 x 34 mm"
-                }
-            },
-            {
-                id: "aeg-05",
-                sku: "AEG-SHD-08",
-                nsn: "8470-01-695-8820",
-                name: "Vanguard High-Cut Ballistic Helmet",
-                tagline: "Ultra-Lightweight Carbon-Aramid Shell",
-                category: "Armor & Protection",
-                price: 1180,
-                msrp: 1450,
-                stock: 64,
-                maxStock: 80,
-                depot: "Sector 2 - Virginia Logistics Hub",
-                leadTime: "Ships in 24h",
-                clearance: "NIJ LEVEL IIIA+",
-                image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80",
-                description: "Precision-molded hybrid aramid shell engineered to stop high-velocity 9mm, .44 Magnum, and fragmentation threats while supporting heavy dual-tube night vision rigs and active ear protection.",
-                features: [
-                    "CNC-machined titanium NVG shroud",
-                    "D3O impact-absorbing 7-pad liner",
-                    "BOA Fit System dial retention",
-                    "ARC accessory rails with bungees",
-                    "50% backface deformation reduction",
-                    "Saltwater & chemical resistant finish"
-                ],
-                specs: {
-                    "Ballistic Rating": "NIJ IIIA + 9mm FMJ at 1,450 fps",
-                    "Fragmentation (V50)": "17gr RCC > 820 m/s",
-                    "Shell Weight": "680 grams (Size Large)",
-                    "Retention System": "4-Point Cam-Lock w/ BOA Dial",
-                    "Rail Standard": "Ops-Core Compatible ARC",
-                    "Available Colors": "Matte Obsidian, Ranger Green, Tan"
-                }
-            },
-            {
-                id: "aeg-06",
-                sku: "AEG-OPT-14",
-                nsn: "1240-01-684-5519",
-                name: "Sentinel Smart Ballistic Rifle Optic",
-                tagline: "1-8x28 FFP LPVO with Digital Ballistic HUD",
-                category: "Optics & Sensors",
-                price: 3290,
-                msrp: 3995,
-                stock: 5,
-                maxStock: 25,
-                depot: "Sector 4 - Nevada Vault",
-                leadTime: "Low Stock - Immediate",
-                clearance: "MIL-SPEC OPTIC",
-                image: "https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=900&q=80",
-                description: "Combines German Schott ED glass with an onboard environmental sensor suite and ballistic solver, automatically projecting a real-time wind- and range-adjusted aim point directly inside the etched reticle.",
-                features: [
-                    "Onboard barometer, inclinometer & temp sensor",
-                    "Instant Bluetooth sync with Kestrel & LRF",
-                    "Daylight-bright illuminated FFP reticle",
-                    "Auto-dimming ambient light sensor",
-                    "Zero-stop locking tactical turrets",
-                    "Recoil rated up to .50 BMG"
-                ],
-                specs: {
-                    "Magnification": "1x – 8x First Focal Plane",
-                    "Objective Lens": "28mm HD Fluorite Glass",
-                    "Tube Diameter": "34mm Monotube",
-                    "Click Value": "0.1 MRAD Tactile",
-                    "Eye Relief": "95mm Constant",
-                    "Battery Life": "1,200 Hours (CR2032)"
-                }
-            },
-            {
-                id: "aeg-07",
-                sku: "AEG-EW-03",
-                nsn: "5865-01-699-0122",
-                name: "Aegis-Dome Portable Counter-UAS Jammer",
-                tagline: "Directional & Omnidirectional RF Denial System",
-                category: "Comms & EW",
-                price: 18500,
-                msrp: 22000,
-                stock: 4,
-                maxStock: 12,
-                depot: "Sector 1 - Colorado Tech Center",
-                leadTime: "Ships in 48h",
-                clearance: "RESTRICTED EW",
-                image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=80",
-                description: "Man-portable counter-drone defense unit capable of detecting, classifying, and neutralizing unauthorized commercial and custom FPV drones at distances up to 3.5 kilometers without disrupting friendly tactical bands.",
-                features: [
-                    "360° passive RF drone detection",
-                    "Selective frequency nulling (preserves friendly comms)",
-                    "Defeats 433MHz, 900MHz, 2.4GHz, 5.8GHz & GNSS",
-                    "Tripod or vehicle roof-mount ready",
-                    "Ruggedized tablet command interface",
-                    "90-minute active jamming duty cycle"
-                ],
-                specs: {
-                    "Effective Range": "Up to 3,500 meters",
-                    "Target Bands": "400MHz – 6.0GHz (8 Independent Channels)",
-                    "Detection Latency": "< 1.2 Seconds",
-                    "System Weight": "11.4 kg (Pelican Storm Case)",
-                    "Power Input": "24V DC / Hot-Swap BB-2590 Batteries",
-                    "Operating Temp": "-30°C to +60°C"
-                }
-            },
-            {
-                id: "aeg-08",
-                sku: "AEG-UAV-11",
-                nsn: "2355-01-697-4088",
-                name: "Mule-X4 Autonomous Ground UGV",
-                tagline: "All-Terrain Squad Logistics & Medevac Carrier",
-                category: "Autonomous & UAV",
-                price: 29800,
-                msrp: 34500,
-                stock: 3,
-                maxStock: 10,
-                depot: "Sector 3 - Texas Proving Grounds",
-                leadTime: "Freight 3-5 Days",
-                clearance: "HEAVY PLATFORM",
-                image: "https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=900&q=80",
-                description: "6x6 hybrid-electric unmanned ground vehicle engineered to follow infantry squads autonomously over steep scree, mud, and rubble while carrying up to 450 kg of ammunition, batteries, or casualty litters.",
-                features: [
-                    "Follow-me visual & UWB beacon tracking",
-                    "Silent all-electric stealth mode (15 km)",
-                    "Hybrid diesel-electric generator (120 km range)",
-                    "24V/120V exportable field power station",
-                    "Modular NATO stretcher & cargo racks",
-                    "Air-droppable & helicopter sling-loadable"
-                ],
-                specs: {
-                    "Max Payload": "450 kg (992 lbs)",
-                    "Curb Weight": "380 kg (837 lbs)",
-                    "Top Speed": "28 km/h (17.5 mph)",
-                    "Gradeability": "40° Slope / 30° Side Slope",
-                    "Propulsion": "6-Wheel Independent Hub Motors + JP-8 Gen",
-                    "Water Fording": "650 mm (25.5 inches)"
-                }
-            }
-        ];
+        <!-- Main -->
+        <div class="staff-main">
+          <div class="staff-topbar">
+            <h3 id="staffTabTitle">Promotions</h3>
+            <button class="staff-close" id="staffClose"><i class="fa-solid fa-xmark"></i></button>
+          </div>
 
-        // Application State
-        let currentCategory = 'all';
-        let searchQuery = '';
-        let activeModalProduct = null;
-        let modalQuantity = 1;
-        let cart = [];
-
-        // DOM References
-        const productGrid = document.getElementById('product-grid');
-        const emptyState = document.getElementById('empty-state');
-        const searchInput = document.getElementById('product-search');
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        const detailModal = document.getElementById('product-detail-modal');
-        const closeDetailModalBtn = document.getElementById('close-detail-modal');
-        const cartModal = document.getElementById('cart-modal');
-        const salesModal = document.getElementById('sales-modal');
-
-        // Initialize Page
-        document.addEventListener('DOMContentLoaded', () => {
-            renderProducts();
-            startUtcClock();
-            setupEventListeners();
-        });
-
-        // Live UTC Clock for Member Top Bar
-        function startUtcClock() {
-            const clockEl = document.getElementById('utc-clock');
-            const update = () => {
-                const now = new Date();
-                clockEl.textContent = now.toISOString().substring(11, 19) + ' UTC';
-            };
-            update();
-            setInterval(update, 1000);
-        }
-
-        // Render Product Cards
-        function renderProducts() {
-            const filtered = products.filter(p => {
-                const matchesCategory = currentCategory === 'all' || p.category === currentCategory;
-                const q = searchQuery.toLowerCase().trim();
-                const matchesSearch = !q || 
-                    p.name.toLowerCase().includes(q) ||
-                    p.sku.toLowerCase().includes(q) ||
-                    p.tagline.toLowerCase().includes(q) ||
-                    p.description.toLowerCase().includes(q) ||
-                    Object.values(p.specs).some(val => val.toLowerCase().includes(q));
-                return matchesCategory && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                productGrid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            productGrid.innerHTML = filtered.map(product => {
-                const isLowStock = product.stock <= 5;
-                const stockColor = isLowStock ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
-                const stockLabel = isLowStock ? `LOW STOCK (${product.stock})` : `${product.stock} IN STOCK`;
-
-                return `
-                <article onclick="openProductDetail('${product.id}')" 
-                    role="button" 
-                    tabindex="0"
-                    onkeydown="if(event.key==='Enter' || event.key===' ') { event.preventDefault(); openProductDetail('${product.id}'); }"
-                    aria-label="Inspect full details for ${product.name}"
-                    class="product-card group cursor-pointer rounded-2xl bg-aegis-900 border border-slate-800 overflow-hidden flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    
-                    <div>
-                        <!-- Card Image -->
-                        <div class="relative h-48 bg-aegis-950 overflow-hidden">
-                            <img src="${product.image}" alt="${product.name}" loading="lazy"
-                                onerror="this.src='https://placehold.co/600x400/0c1017/3b82f6?text=${encodeURIComponent(product.sku)}'"
-                                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105 opacity-90 group-hover:opacity-100">
-                            <div class="absolute inset-0 bg-gradient-to-t from-aegis-900 via-transparent to-transparent"></div>
-                            
-                            <!-- Top SKU & Stock Pills -->
-                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                                <span class="px-2 py-0.5 rounded bg-aegis-950/90 border border-slate-700 text-[11px] font-mono text-slate-300">
-                                    ${product.sku}
-                                </span>
-                                <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${stockColor}">
-                                    ${stockLabel}
-                                </span>
-                            </div>
-
-                            <!-- Hover Inspect Cue -->
-                            <div class="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <span class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-[11px] font-mono font-semibold shadow-lg flex items-center space-x-1">
-                                    <span>INSPECT SPECS</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                    </svg>
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Card Content -->
-                        <div class="p-5">
-                            <div class="text-[11px] font-mono text-blue-400 uppercase tracking-wider mb-1">
-                                ${product.category}
-                            </div>
-                            <h3 class="text-lg font-bold text-white group-hover:text-blue-300 transition-colors leading-snug">
-                                ${product.name}
-                            </h3>
-                            <p class="text-xs text-slate-400 mt-1.5 line-clamp-2">
-                                ${product.tagline}
-                            </p>
-
-                            <!-- Quick Spec Highlights -->
-                            <div class="mt-4 pt-3 border-t border-slate-800/80 space-y-1.5">
-                                ${Object.entries(product.specs).slice(0, 2).map(([key, val]) => `
-                                    <div class="flex items-center justify-between text-[11px] font-mono">
-                                        <span class="text-slate-500">${key}:</span>
-                                        <span class="text-slate-300 truncate max-w-[140px]">${val}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Card Footer Pricing & View Details CTA -->
-                    <div class="px-5 py-3.5 bg-aegis-950/60 border-t border-slate-800/80 flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-mono text-slate-500 block">MEMBER PRICE</span>
-                            <span class="text-base font-extrabold text-white font-mono">$${product.price.toLocaleString()}</span>
-                        </div>
-                        <span class="text-xs font-mono font-semibold text-blue-400 group-hover:text-cyan-300 flex items-center space-x-1">
-                            <span>Full Details</span>
-                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </span>
-                    </div>
-                </article>
-                `;
-            }).join('');
-        }
-
-        // Open Product Detail Modal
-        function openProductDetail(productId) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            activeModalProduct = product;
-            modalQuantity = 1;
-
-            // Populate Header & Badges
-            document.getElementById('modal-sku').textContent = product.sku;
-            document.getElementById('modal-category').textContent = product.category;
-            document.getElementById('modal-clearance').textContent = product.clearance;
-            document.getElementById('modal-nsn').textContent = product.nsn;
-            document.getElementById('modal-lead-time').textContent = product.leadTime;
-
-            // Populate Image
-            const imgEl = document.getElementById('modal-image');
-            imgEl.src = product.image;
-            imgEl.alt = product.name;
-            imgEl.onerror = () => {
-                imgEl.src = `https://placehold.co/800x600/0c1017/3b82f6?text=${encodeURIComponent(product.name)}`;
-            };
-
-            // Populate Stock & Depot Telemetry
-            const stockBadge = document.getElementById('modal-stock-badge');
-            const stockBar = document.getElementById('modal-stock-bar');
-            const pct = Math.min(100, Math.round((product.stock / product.maxStock) * 100));
-
-            if (product.stock <= 5) {
-                stockBadge.textContent = 'LOW STOCK - PRIORITY';
-                stockBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20';
-                stockBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
-            } else {
-                stockBadge.textContent = 'IN STOCK - READY';
-                stockBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
-                stockBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
-            }
-            document.getElementById('modal-stock-count').textContent = `${product.stock} Units Available`;
-            stockBar.style.width = `${pct}%`;
-            document.getElementById('modal-depot').textContent = product.depot;
-
-            // Populate Pricing
-            document.getElementById('modal-price').textContent = `$${product.price.toLocaleString()}`;
-            document.getElementById('modal-msrp').textContent = `MSRP $${product.msrp.toLocaleString()}`;
-
-            // Populate Title & Overview
-            document.getElementById('modal-product-title').textContent = product.name;
-            document.getElementById('modal-tagline').textContent = product.tagline;
-            document.getElementById('modal-description').textContent = product.description;
-
-            // Populate Key Features List
-            const featuresList = document.getElementById('modal-features');
-            featuresList.innerHTML = product.features.map(feat => `
-                <li class="flex items-start space-x-2 bg-aegis-850/70 p-2.5 rounded-lg border border-slate-800/80">
-                    <svg class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span class="text-xs sm:text-sm text-slate-200">${feat}</span>
-                </li>
-            `).join('');
-
-            // Populate Full Specifications Table
-            const specsTable = document.getElementById('modal-specs-table');
-            specsTable.innerHTML = Object.entries(product.specs).map(([key, value]) => `
-                <tr class="hover:bg-aegis-850/50 transition-colors">
-                    <th class="py-2.5 px-4 font-mono text-xs text-slate-400 font-medium w-2/5 bg-aegis-900/40">${key}</th>
-                    <td class="py-2.5 px-4 font-mono text-xs sm:text-sm text-white font-semibold">${value}</td>
-                </tr>
-            `).join('');
-
-            // Reset Quantity Display & Wire Buttons
-            document.getElementById('modal-qty-value').textContent = modalQuantity;
-            document.getElementById('modal-add-to-cart-btn').onclick = () => {
-                addToCart(product.id, modalQuantity);
-                closeProductDetail();
-            };
-            document.getElementById('modal-contact-sales-btn').onclick = () => {
-                closeProductDetail();
-                openSalesModal(`${product.sku} - ${product.name}`);
-            };
-
-            // Show Modal
-            detailModal.classList.remove('modal-hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeProductDetail() {
-            detailModal.classList.add('modal-hidden');
-            document.body.style.overflow = '';
-            activeModalProduct = null;
-        }
-
-        function adjustModalQty(delta) {
-            if (!activeModalProduct) return;
-            const next = modalQuantity + delta;
-            if (next >= 1 && next <= activeModalProduct.stock) {
-                modalQuantity = next;
-                document.getElementById('modal-qty-value').textContent = modalQuantity;
-            } else if (next > activeModalProduct.stock) {
-                showToast(`Maximum available warehouse stock is ${activeModalProduct.stock} units.`, 'amber');
-            }
-        }
-
-        // Copy Product Specifications to Clipboard (iFrame-safe)
-        function copyProductSpecs() {
-            if (!activeModalProduct) return;
-            const p = activeModalProduct;
-            const specLines = Object.entries(p.specs).map(([k, v]) => `- ${k}: ${v}`).join('\n');
-            const summary = `AEGIS DEFENSE SYSTEMS - TECHNICAL BRIEF\nSystem: ${p.name} (${p.sku})\nNSN: ${p.nsn}\nMember Price: $${p.price.toLocaleString()}\nAvailability: ${p.stock} Units (${p.depot})\n\nSpecifications:\n${specLines}`;
-
-            const textarea = document.createElement('textarea');
-            textarea.value = summary;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Technical specifications copied to clipboard.', 'emerald');
-            } catch (err) {
-                showToast('Unable to copy specifications.', 'rose');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // Requisition Cart Management
-        function addToCart(productId, qty = 1) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            const existing = cart.find(item => item.id === productId);
-            if (existing) {
-                existing.qty = Math.min(product.stock, existing.qty + qty);
-            } else {
-                cart.push({ ...product, qty });
-            }
-            updateCartUI();
-            showToast(`Added ${qty}x ${product.name} to Requisition Manifest.`, 'blue');
-        }
-
-        function removeFromCart(productId) {
-            cart = cart.filter(item => item.id !== productId);
-            updateCartUI();
-        }
-
-        function updateCartUI() {
-            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-            const totalCost = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
-            document.getElementById('cart-badge').textContent = totalItems;
-            document.getElementById('cart-total-price').textContent = `$${totalCost.toLocaleString()}`;
-
-            const container = document.getElementById('cart-items-container');
-            if (cart.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 text-slate-500">
-                        <p class="font-mono text-sm">No systems in requisition manifest.</p>
-                        <p class="text-xs mt-1">Click any product card to inspect specs and add units.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = cart.map(item => `
-                <div class="p-3.5 rounded-xl bg-aegis-850 border border-slate-800 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="text-[10px] font-mono text-blue-400">${item.sku}</span>
-                        <h4 class="text-sm font-bold text-white truncate">${item.name}</h4>
-                        <div class="text-xs font-mono text-slate-400 mt-0.5">
-                            ${item.qty} × $${item.price.toLocaleString()} = <span class="text-white font-semibold">$${(item.qty * item.price).toLocaleString()}</span>
-                        </div>
-                    </div>
-                    <button onclick="removeFromCart('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Remove">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                    </button>
+          <div class="staff-body">
+            <!-- TAB: Promotions -->
+            <div class="staff-tab active" id="tab-promo">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-scroll"></i>
+                  <div>
+                    <h4>Banner Text</h4>
+                    <p>Shown at the top of the site in an animated bar</p>
+                  </div>
                 </div>
-            `).join('');
-        }
+                <input type="text" id="promoInput" placeholder="🔥 BLACK FRIDAY — 50% OFF EVERYTHING" />
+              </div>
 
-        function submitRequisition() {
-            if (cart.length === 0) {
-                showToast('Requisition manifest is empty.', 'amber');
-                return;
-            }
-            const refId = 'REQ-' + Math.floor(100000 + Math.random() * 900000);
-            cart = [];
-            updateCartUI();
-            cartModal.classList.add('modal-hidden');
-            document.body.style.overflow = '';
-            showToast(`Requisition ${refId} transmitted to Logistics Command.`, 'emerald');
-        }
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-ticket"></i>
+                  <div>
+                    <h4>Discount Code</h4>
+                    <p>Optional code shown inside the banner</p>
+                  </div>
+                </div>
+                <input type="text" id="promoCodeInput" placeholder="AEGIS50" style="text-transform:uppercase;" />
+              </div>
 
-        // Sales Inquiry Modal Controls
-        function openSalesModal(prefillProduct = '') {
-            const input = document.getElementById('inquiry-product-input');
-            if (prefillProduct) input.value = prefillProduct;
-            salesModal.classList.remove('modal-hidden');
-            document.body.style.overflow = 'hidden';
-        }
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-toggle-on"></i>
+                  <div>
+                    <h4>Banner Status</h4>
+                    <p>Turn the promotion bar on or off</p>
+                  </div>
+                </div>
+                <select id="promoActive">
+                  <option value="true">● Live — Banner visible</option>
+                  <option value="false">○ Hidden — Banner off</option>
+                </select>
+              </div>
 
-        function closeSalesModal() {
-            salesModal.classList.add('modal-hidden');
-            document.body.style.overflow = '';
-        }
+              <button class="btn btn-primary btn-lg staff-save-btn" id="savePromoBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Promotion
+              </button>
+            </div>
 
-        function handleSalesSubmit(e) {
-            e.preventDefault();
-            closeSalesModal();
-            showToast('Priority quote request dispatched to Aegis Defense Desk.', 'emerald');
-        }
+            <!-- TAB: Content -->
+            <div class="staff-tab" id="tab-content">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-align-left"></i>
+                  <div>
+                    <h4>Hero Subtitle</h4>
+                    <p>Text under the main homepage title</p>
+                  </div>
+                </div>
+                <textarea id="heroMsgInput" rows="3" placeholder="Premium FiveM scripts. Buy directly here..."></textarea>
+              </div>
+              <button class="btn btn-primary btn-lg staff-save-btn" id="saveHeroBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Content
+              </button>
+            </div>
 
-        // Custom Non-Blocking Toast Notification
-        function showToast(message, tone = 'blue') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                blue: 'bg-aegis-900 border-blue-500/50 text-blue-200',
-                emerald: 'bg-aegis-900 border-emerald-500/50 text-emerald-200',
-                amber: 'bg-aegis-900 border-amber-500/50 text-amber-200',
-                rose: 'bg-aegis-900 border-rose-500/50 text-rose-200'
-            };
+            <!-- TAB: Branding -->
+            <div class="staff-tab" id="tab-branding">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-signature"></i>
+                  <div>
+                    <h4>Site Name</h4>
+                    <p>Appears in the navbar logo area</p>
+                  </div>
+                </div>
+                <input type="text" id="siteNameInput" placeholder="Aegis Development" />
+              </div>
 
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-mono flex items-center space-x-2.5 transition-all duration-300 ${colors[tone] || colors.blue}`;
-            toast.innerHTML = `
-                <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
-                <span>${message}</span>
-            `;
-            container.appendChild(toast);
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-image"></i>
+                  <div>
+                    <h4>Logo</h4>
+                    <p>URL or upload an image file</p>
+                  </div>
+                </div>
+                <input type="text" id="logoUrlInput" placeholder="https://example.com/logo.png" />
+                <input type="file" id="logoFileInput" accept="image/*" style="margin-top:10px;" />
+              </div>
 
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-coins"></i>
+                  <div>
+                    <h4>Default Currency Symbol</h4>
+                    <p>Display only — Tebex controls real payments</p>
+                  </div>
+                </div>
+                <select id="currencySelect">
+                  <option value="$">$ USD</option>
+                  <option value="€">€ EUR</option>
+                  <option value="£">£ GBP</option>
+                  <option value="NZ$">NZ$ NZD</option>
+                  <option value="A$">A$ AUD</option>
+                  <option value="C$">C$ CAD</option>
+                </select>
+              </div>
 
-        function resetFilters() {
-            currentCategory = 'all';
-            searchQuery = '';
-            searchInput.value = '';
-            filterButtons.forEach(btn => {
-                const active = btn.dataset.category === 'all';
-                btn.classList.toggle('bg-blue-600', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('border-blue-500', active);
-                btn.classList.toggle('bg-aegis-850', !active);
-                btn.classList.toggle('text-slate-300', !active);
-                btn.classList.toggle('border-slate-800', !active);
-            });
-            renderProducts();
-        }
+              <button class="btn btn-primary btn-lg staff-save-btn" id="saveBrandingBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Branding
+              </button>
+            </div>
 
-        // Setup Event Listeners
-        function setupEventListeners() {
-            // Category Filtering
-            filterButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    currentCategory = btn.dataset.category;
-                    filterButtons.forEach(b => {
-                        const isMatch = b === btn;
-                        b.classList.toggle('bg-blue-600', isMatch);
-                        b.classList.toggle('text-white', isMatch);
-                        b.classList.toggle('border-blue-500', isMatch);
-                        b.classList.toggle('bg-aegis-850', !isMatch);
-                        b.classList.toggle('text-slate-300', !isMatch);
-                        b.classList.toggle('border-slate-800', !isMatch);
-                    });
-                    renderProducts();
-                });
-            });
+            <!-- TAB: Info -->
+            <div class="staff-tab" id="tab-info">
+              <div class="staff-info-grid">
+                <div class="staff-info-card">
+                  <i class="fa-solid fa-rotate"></i>
+                  <h4>Live Tebex Sync</h4>
+                  <p>New packages appear after Refresh or page load</p>
+                </div>
+                <div class="staff-info-card">
+                  <i class="fa-solid fa-tags"></i>
+                  <h4>Sale Badges</h4>
+                  <p>Tebex discounts show automatically as SALE</p>
+                </div>
+                <div class="staff-info-card">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <h4>Holiday Themes</h4>
+                  <p>Auto mode switches themes by date</p>
+                </div>
+                <div class="staff-info-card">
+                  <i class="fa-solid fa-hard-drive"></i>
+                  <h4>Local Save</h4>
+                  <p>Settings store in this browser</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-            // Search Input
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value;
-                renderProducts();
-            });
-
-            // Close Detail Modal on button or backdrop click
-            closeDetailModalBtn.addEventListener('click', closeProductDetail);
-            detailModal.addEventListener('click', (e) => {
-                if (e.target === detailModal) closeProductDetail();
-            });
-
-            // Cart Drawer Open/Close
-            document.getElementById('open-cart-btn').addEventListener('click', () => {
-                updateCartUI();
-                cartModal.classList.remove('modal-hidden');
-                document.body.style.overflow = 'hidden';
-            });
-            document.getElementById('close-cart-btn').addEventListener('click', () => {
-                cartModal.classList.add('modal-hidden');
-                document.body.style.overflow = '';
-            });
-            cartModal.addEventListener('click', (e) => {
-                if (e.target === cartModal) {
-                    cartModal.classList.add('modal-hidden');
-                    document.body.style.overflow = '';
-                }
-            });
-
-            // Escape Key Closes Active Modals
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeProductDetail();
-                    cartModal.classList.add('modal-hidden');
-                    closeSalesModal();
-                    document.body.style.overflow = '';
-                }
-            });
-
-            // Member View Toggle Toast
-            document.getElementById('toggle-member-mode').addEventListener('click', () => {
-                showToast('Verified Tier-3 Member pricing & full technical schematics active.', 'emerald');
-            });
-        }
-    </script>
+  <script src="script.js"></script>
 </body>
 </html>
