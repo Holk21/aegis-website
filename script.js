@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initStaffPanel();
   initStoreControls();
   initFAQ();
+  initTicketSystem();
   initCfxAuth();
   initScrollReveal();
   applySiteSettings();
@@ -606,6 +607,7 @@ function initStaffPanel() {
     content: 'Content',
     branding: 'Branding',
     store: 'Store',
+    tickets: 'Tickets',
     tools: 'Tools',
     info: 'Info'
   };
@@ -619,8 +621,21 @@ function initStaffPanel() {
       const titleEl = document.getElementById('staffTabTitle');
       if (titleEl) titleEl.textContent = tabTitles[tab] || 'Staff';
       if (tab === 'dashboard') refreshStaffDashboard();
+      if (tab === 'tickets') {
+        const wh = document.getElementById('ticketWebhookInput');
+        if (wh) wh.value = siteSettings.ticketWebhook || '';
+        renderStaffTickets();
+      }
     });
   });
+
+  document.getElementById('saveTicketWebhookBtn')?.addEventListener('click', () => {
+    siteSettings.ticketWebhook = document.getElementById('ticketWebhookInput')?.value.trim() || '';
+    saveSettings();
+    alert('Webhook saved.');
+  });
+  document.getElementById('staffRefreshTicketsBtn')?.addEventListener('click', renderStaffTickets);
+  document.getElementById('staffTicketFilter')?.addEventListener('change', renderStaffTickets);
 
   // Save promo
   document.getElementById('savePromoBtn')?.addEventListener('click', () => {
@@ -1134,3 +1149,348 @@ async function finishCheckoutAfterAuth() {
 
 window.addToCart = addToCart;
 window.removeFromCart = removeFromCart;
+
+/* ========== TICKET SYSTEM ========== */
+const TICKETS_KEY = 'aegis-tickets';
+const MY_TICKET_IDS_KEY = 'aegis-my-ticket-ids';
+
+function loadAllTickets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TICKETS_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAllTickets(tickets) {
+  localStorage.setItem(TICKETS_KEY, JSON.stringify(tickets));
+}
+
+function loadMyTicketIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MY_TICKET_IDS_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveMyTicketIds(ids) {
+  localStorage.setItem(MY_TICKET_IDS_KEY, JSON.stringify(ids));
+}
+
+function generateTicketId() {
+  const n = Date.now().toString(36).toUpperCase();
+  const r = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `AGS-${n.slice(-4)}${r}`;
+}
+
+function categoryLabel(cat) {
+  const map = {
+    purchase: 'Purchase / Payment',
+    install: 'Install / Setup',
+    bug: 'Bug report',
+    custom: 'Custom work',
+    other: 'Other'
+  };
+  return map[cat] || cat || 'Other';
+}
+
+function statusBadge(status) {
+  const s = status || 'open';
+  return `<span class="ticket-status ticket-status-${s}">${s}</span>`;
+}
+
+function formatTicketDate(iso) {
+  try {
+    return new Date(iso).toLocaleString();
+  } catch (e) {
+    return iso;
+  }
+}
+
+function initTicketSystem() {
+  const form = document.getElementById('ticketForm');
+  form?.addEventListener('submit', onTicketSubmit);
+  document.getElementById('refreshMyTicketsBtn')?.addEventListener('click', renderMyTickets);
+  document.getElementById('ticketModalClose')?.addEventListener('click', closeTicketModal);
+  document.getElementById('ticketModalOverlay')?.addEventListener('click', closeTicketModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('ticketModal')?.classList.contains('open')) {
+      closeTicketModal();
+    }
+  });
+  renderMyTickets();
+}
+
+async function onTicketSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('ticketSubmitBtn');
+  const success = document.getElementById('ticketFormSuccess');
+
+  const ticket = {
+    id: generateTicketId(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    status: 'open',
+    name: document.getElementById('ticketName').value.trim(),
+    contact: document.getElementById('ticketContact').value.trim(),
+    category: document.getElementById('ticketCategory').value,
+    product: document.getElementById('ticketProduct').value.trim(),
+    subject: document.getElementById('ticketSubject').value.trim(),
+    message: document.getElementById('ticketMessage').value.trim(),
+    staffNote: '',
+    replies: []
+  };
+
+  if (!ticket.name || !ticket.contact || !ticket.subject || !ticket.message) {
+    alert('Please fill in all required fields.');
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+  }
+
+  const tickets = loadAllTickets();
+  tickets.unshift(ticket);
+  saveAllTickets(tickets);
+
+  const myIds = loadMyTicketIds();
+  if (!myIds.includes(ticket.id)) {
+    myIds.unshift(ticket.id);
+    saveMyTicketIds(myIds);
+  }
+
+  // Optional Discord webhook
+  let webhookOk = false;
+  if (siteSettings.ticketWebhook) {
+    try {
+      webhookOk = await sendTicketToDiscord(ticket);
+    } catch (err) {
+      console.warn('Webhook failed', err);
+    }
+  }
+
+  document.getElementById('ticketForm')?.reset();
+  renderMyTickets();
+
+  if (success) {
+    success.style.display = 'block';
+    success.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ticket <strong>${ticket.id}</strong> submitted${webhookOk ? ' and sent to staff Discord' : ''}.`;
+    setTimeout(() => { success.style.display = 'none'; }, 8000);
+  }
+
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Ticket';
+  }
+}
+
+async function sendTicketToDiscord(ticket) {
+  const url = siteSettings.ticketWebhook;
+  if (!url) return false;
+
+  const embed = {
+    title: `New Ticket · ${ticket.id}`,
+    color: 0x00f0ff,
+    fields: [
+      { name: 'Subject', value: ticket.subject.slice(0, 1024) },
+      { name: 'Category', value: categoryLabel(ticket.category), inline: true },
+      { name: 'Product', value: ticket.product || '—', inline: true },
+      { name: 'From', value: `${ticket.name}\n${ticket.contact}` },
+      { name: 'Message', value: ticket.message.slice(0, 1024) }
+    ],
+    timestamp: ticket.createdAt,
+    footer: { text: 'Aegis Support Desk' }
+  };
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      content: '🎫 New support ticket',
+      embeds: [embed]
+    })
+  });
+  return res.ok;
+}
+
+function renderMyTickets() {
+  const el = document.getElementById('myTicketsList');
+  if (!el) return;
+
+  const myIds = loadMyTicketIds();
+  const all = loadAllTickets();
+  const mine = myIds.map(id => all.find(t => t.id === id)).filter(Boolean);
+
+  if (!mine.length) {
+    el.innerHTML = '<p class="staff-muted">No tickets yet. Submit one on the left.</p>';
+    return;
+  }
+
+  el.innerHTML = mine.map(t => `
+    <button type="button" class="ticket-row" data-ticket-id="${t.id}">
+      <div class="ticket-row-top">
+        <strong>${t.id}</strong>
+        ${statusBadge(t.status)}
+      </div>
+      <div class="ticket-row-subject">${escapeHtml(t.subject)}</div>
+      <div class="ticket-row-meta">${categoryLabel(t.category)} · ${formatTicketDate(t.createdAt)}</div>
+    </button>
+  `).join('');
+
+  el.querySelectorAll('.ticket-row').forEach(btn => {
+    btn.addEventListener('click', () => openTicketModal(btn.dataset.ticketId, false));
+  });
+}
+
+function renderStaffTickets() {
+  const el = document.getElementById('staffTicketsList');
+  if (!el) return;
+
+  const filter = document.getElementById('staffTicketFilter')?.value || 'all';
+  let tickets = loadAllTickets();
+  if (filter !== 'all') tickets = tickets.filter(t => t.status === filter);
+
+  if (!tickets.length) {
+    el.innerHTML = '<p class="staff-muted">No tickets in this browser yet. Configure a Discord webhook so live tickets reach your team.</p>';
+    return;
+  }
+
+  el.innerHTML = tickets.map(t => `
+    <div class="staff-ticket-row">
+      <div class="staff-ticket-main">
+        <div class="ticket-row-top">
+          <strong>${t.id}</strong>
+          ${statusBadge(t.status)}
+        </div>
+        <div class="ticket-row-subject">${escapeHtml(t.subject)}</div>
+        <div class="ticket-row-meta">${escapeHtml(t.name)} · ${categoryLabel(t.category)} · ${formatTicketDate(t.createdAt)}</div>
+      </div>
+      <div class="staff-ticket-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-view="${t.id}">View</button>
+        <select data-status-for="${t.id}" class="staff-status-select">
+          <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
+          <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>Pending</option>
+          <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+          <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
+        </select>
+      </div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => openTicketModal(btn.dataset.view, true));
+  });
+  el.querySelectorAll('[data-status-for]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      updateTicketStatus(sel.dataset.statusFor, sel.value);
+    });
+  });
+}
+
+function updateTicketStatus(id, status) {
+  const tickets = loadAllTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+  t.status = status;
+  t.updatedAt = new Date().toISOString();
+  saveAllTickets(tickets);
+  renderMyTickets();
+  renderStaffTickets();
+}
+
+function updateTicketStaffNote(id, note) {
+  const tickets = loadAllTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+  t.staffNote = note;
+  t.updatedAt = new Date().toISOString();
+  saveAllTickets(tickets);
+}
+
+function openTicketModal(id, isStaff) {
+  const tickets = loadAllTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+
+  const body = document.getElementById('ticketModalBody');
+  const modal = document.getElementById('ticketModal');
+  const overlay = document.getElementById('ticketModalOverlay');
+  if (!body || !modal || !overlay) return;
+
+  body.innerHTML = `
+    <div class="ticket-detail-head">
+      <div>
+        <div class="ticket-detail-id">${t.id} ${statusBadge(t.status)}</div>
+        <h3>${escapeHtml(t.subject)}</h3>
+      </div>
+    </div>
+    <div class="ticket-detail-meta">
+      <div><span>From</span><strong>${escapeHtml(t.name)}</strong></div>
+      <div><span>Contact</span><strong>${escapeHtml(t.contact)}</strong></div>
+      <div><span>Category</span><strong>${categoryLabel(t.category)}</strong></div>
+      <div><span>Product</span><strong>${escapeHtml(t.product || '—')}</strong></div>
+      <div><span>Created</span><strong>${formatTicketDate(t.createdAt)}</strong></div>
+      <div><span>Updated</span><strong>${formatTicketDate(t.updatedAt)}</strong></div>
+    </div>
+    <div class="ticket-detail-message">
+      <h4>Message</h4>
+      <p>${escapeHtml(t.message).replace(/\n/g, '<br>')}</p>
+    </div>
+    ${isStaff ? `
+      <div class="ticket-staff-note">
+        <h4>Staff note</h4>
+        <textarea id="ticketStaffNoteInput" rows="3" placeholder="Internal note...">${escapeHtml(t.staffNote || '')}</textarea>
+        <div class="ticket-staff-note-actions">
+          <select id="ticketDetailStatus">
+            <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
+            <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+            <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="saveTicketStaffBtn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+        </div>
+      </div>
+    ` : (t.staffNote ? `
+      <div class="ticket-staff-note public-note">
+        <h4>Staff reply / note</h4>
+        <p>${escapeHtml(t.staffNote).replace(/\n/g, '<br>')}</p>
+      </div>
+    ` : '')}
+  `;
+
+  modal.classList.add('open');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  if (isStaff) {
+    document.getElementById('saveTicketStaffBtn')?.addEventListener('click', () => {
+      const note = document.getElementById('ticketStaffNoteInput')?.value || '';
+      const status = document.getElementById('ticketDetailStatus')?.value || t.status;
+      updateTicketStaffNote(t.id, note);
+      updateTicketStatus(t.id, status);
+      openTicketModal(t.id, true);
+      alert('Ticket updated.');
+    });
+  }
+}
+
+function closeTicketModal() {
+  document.getElementById('ticketModal')?.classList.remove('open');
+  document.getElementById('ticketModalOverlay')?.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+window.openTicketModal = openTicketModal;
