@@ -2452,19 +2452,23 @@ h1, h2, h3, h4 {
 }
 
 .product-modal-media {
-  background: rgba(var(--accent-rgb), 0.06);
+  background: #0a0c10;
   min-height: 280px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 16px;
 }
 
 .product-modal-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-height: min(70vh, 720px);
+  object-fit: contain;
+  object-position: center;
   display: block;
+  border-radius: 8px;
 }
 
 .product-modal-placeholder {
@@ -2580,7 +2584,12 @@ h1, h2, h3, h4 {
   }
 
   .product-modal-media {
-    min-height: 180px;
+    min-height: 160px;
+    max-height: 240px;
+    padding: 12px;
+  }
+
+  .product-modal-media img {
     max-height: 220px;
   }
 
