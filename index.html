@@ -53,6 +53,7 @@
         <a href="#store" class="nav-link">Store</a>
         <a href="#features" class="nav-link">Features</a>
         <a href="#support" class="nav-link">Support</a>
+        <a href="#tickets" class="nav-link">Tickets</a>
         <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="nav-link discord-btn">
           <i class="fa-brands fa-discord"></i> Discord
         </a>
@@ -344,6 +345,83 @@
     </div>
   </section>
 
+  <!-- Support Tickets -->
+  <section id="tickets" class="section section-alt tickets-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Support Desk</span>
+        <h2 class="section-title">Open a Ticket</h2>
+        <p class="section-desc">Need help with a purchase, install, or custom work? Submit a ticket and our team will respond.</p>
+      </div>
+
+      <div class="tickets-layout">
+        <div class="ticket-form-card">
+          <h3><i class="fa-solid fa-ticket"></i> New Ticket</h3>
+          <form id="ticketForm" autocomplete="on">
+            <div class="ticket-form-grid">
+              <div class="form-field">
+                <label for="ticketName">Your name</label>
+                <input type="text" id="ticketName" required maxlength="80" placeholder="Display name" />
+              </div>
+              <div class="form-field">
+                <label for="ticketContact">Discord or email</label>
+                <input type="text" id="ticketContact" required maxlength="120" placeholder="user#0000 or email@example.com" />
+              </div>
+              <div class="form-field">
+                <label for="ticketCategory">Category</label>
+                <select id="ticketCategory" required>
+                  <option value="purchase">Purchase / Payment</option>
+                  <option value="install">Install / Setup</option>
+                  <option value="bug">Bug report</option>
+                  <option value="custom">Custom work</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="ticketProduct">Related product (optional)</label>
+                <input type="text" id="ticketProduct" maxlength="120" placeholder="Script name or package ID" />
+              </div>
+              <div class="form-field form-field-full">
+                <label for="ticketSubject">Subject</label>
+                <input type="text" id="ticketSubject" required maxlength="140" placeholder="Short summary" />
+              </div>
+              <div class="form-field form-field-full">
+                <label for="ticketMessage">Message</label>
+                <textarea id="ticketMessage" required rows="5" maxlength="4000" placeholder="Describe your issue or request in detail..."></textarea>
+              </div>
+            </div>
+            <div class="ticket-form-actions">
+              <button type="submit" class="btn btn-primary btn-lg" id="ticketSubmitBtn">
+                <i class="fa-solid fa-paper-plane"></i> Submit Ticket
+              </button>
+              <p class="ticket-form-note">You'll get a ticket ID to track status. For urgent help, also reach us on Discord.</p>
+            </div>
+            <div id="ticketFormSuccess" class="ticket-success" style="display:none;"></div>
+          </form>
+        </div>
+
+        <div class="ticket-list-card">
+          <div class="ticket-list-head">
+            <h3><i class="fa-solid fa-inbox"></i> Your Tickets</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshMyTicketsBtn" title="Refresh">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
+          <div id="myTicketsList" class="my-tickets-list">
+            <p class="staff-muted">No tickets yet. Submit one on the left.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ticket detail modal -->
+  <div class="ticket-modal-overlay" id="ticketModalOverlay"></div>
+  <div class="ticket-modal" id="ticketModal" role="dialog" aria-modal="true">
+    <button class="ticket-modal-close" id="ticketModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="ticket-modal-body" id="ticketModalBody"></div>
+  </div>
+
   <!-- Product Detail Modal -->
   <div class="product-modal-overlay" id="productModalOverlay"></div>
   <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
@@ -457,6 +535,9 @@
             </button>
             <button class="staff-nav-btn" data-tab="store">
               <i class="fa-solid fa-store"></i> Store
+            </button>
+            <button class="staff-nav-btn" data-tab="tickets">
+              <i class="fa-solid fa-ticket"></i> Tickets
             </button>
             <button class="staff-nav-btn" data-tab="tools">
               <i class="fa-solid fa-screwdriver-wrench"></i> Tools
@@ -757,6 +838,48 @@
               <button class="btn btn-primary btn-lg staff-save-btn" id="saveStoreBtn">
                 <i class="fa-solid fa-floppy-disk"></i> Save Store Settings
               </button>
+            </div>
+
+            <!-- TAB: Tickets -->
+            <div class="staff-tab" id="tab-tickets">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-brands fa-discord"></i>
+                  <div>
+                    <h4>Discord Webhook</h4>
+                    <p>New tickets are posted here so staff see them in Discord (recommended)</p>
+                  </div>
+                </div>
+                <input type="url" id="ticketWebhookInput" placeholder="https://discord.com/api/webhooks/..." />
+                <button type="button" class="btn btn-primary" id="saveTicketWebhookBtn" style="margin-top:10px;">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Webhook
+                </button>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-filter"></i>
+                  <div>
+                    <h4>Ticket Queue</h4>
+                    <p>Tickets stored in this browser + any submitted here</p>
+                  </div>
+                </div>
+                <div class="staff-ticket-filters">
+                  <select id="staffTicketFilter">
+                    <option value="all">All statuses</option>
+                    <option value="open">Open</option>
+                    <option value="pending">Pending</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary" id="staffRefreshTicketsBtn">
+                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                  </button>
+                </div>
+                <div id="staffTicketsList" class="staff-tickets-list">
+                  <p class="staff-muted">No tickets yet.</p>
+                </div>
+              </div>
             </div>
 
             <!-- TAB: Tools -->
