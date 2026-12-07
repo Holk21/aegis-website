@@ -3002,3 +3002,174 @@ h1, h2, h3, h4 {
     opacity: 0.3;
   }
 }
+
+/* ========== STAFF PANEL EXTRAS ========== */
+.staff-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.staff-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.staff-stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+.staff-stat-card strong {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+.staff-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.staff-quick-actions .btn {
+  font-size: 0.82rem;
+  padding: 10px 14px;
+}
+.staff-product-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.staff-product-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+.staff-product-row .spid {
+  color: var(--text-muted);
+  font-family: monospace;
+}
+.staff-product-row .spname em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+  margin-left: 6px;
+  font-size: 0.7rem;
+}
+.staff-product-row .spprice {
+  color: var(--accent);
+  font-weight: 600;
+}
+.staff-muted {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+.staff-nav {
+  overflow-y: auto;
+}
+
+/* Featured badge */
+.featured-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.35);
+}
+.product-card.featured {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.15), var(--glow);
+}
+.product-card .sale-badge {
+  right: 12px;
+  left: auto;
+}
+
+/* Announcement bar */
+.announce-bar {
+  position: relative;
+  z-index: 90;
+  background: rgba(var(--accent-rgb), 0.1);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.25);
+  padding: 10px 16px;
+}
+.announce-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+.announce-bar-inner i {
+  color: var(--accent);
+}
+
+/* Maintenance overlay */
+.maintenance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(5, 6, 10, 0.92);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.maintenance-card {
+  max-width: 460px;
+  text-align: center;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: var(--radius);
+  padding: 40px 28px;
+  box-shadow: var(--glow), var(--shadow);
+}
+.maintenance-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+  font-size: 1.6rem;
+}
+.maintenance-card h2 {
+  font-family: 'Orbitron', sans-serif;
+  margin-bottom: 10px;
+}
+.maintenance-card p {
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.maintenance-note {
+  font-size: 0.8rem;
+  color: var(--text-muted) !important;
+}
