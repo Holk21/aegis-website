@@ -99,33 +99,61 @@
 
   <!-- Hero -->
   <section id="home" class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
     <div class="hero-content">
-      <div class="hero-badge"><span class="pulse"></span> Live Store • Real Tebex Products</div>
+      <div class="hero-badge"><span class="pulse"></span> Live Store • Instant Keymaster Delivery</div>
       <h1 class="hero-title">
         Engineer.<br>Develop.<br>
         <span class="gradient-text">Elevate.</span>
       </h1>
       <p class="hero-desc">
-        Premium FiveM scripts. Buy directly here — payments secured by Tebex, instant Keymaster delivery.
+        Premium, zero-bloat FiveM scripts with glassmorphic UI. Buy directly here — secured by Tebex, delivered to Keymaster in seconds.
       </p>
       <div class="hero-buttons">
-        <a href="#store" class="btn btn-primary btn-lg">
+        <a href="#store" class="btn btn-primary btn-lg btn-glow">
           <i class="fa-solid fa-bag-shopping"></i> Browse Scripts
         </a>
         <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg">
-          <i class="fa-brands fa-discord"></i> Discord
+          <i class="fa-brands fa-discord"></i> Join Discord
         </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-value">0.00ms</span>
+          <span class="stat-label">Idle Resmon</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">QB · ESX · QBX</span>
+          <span class="stat-label">Frameworks</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">Instant</span>
+          <span class="stat-label">Delivery</span>
+        </div>
       </div>
     </div>
     <div class="hero-visual">
       <div class="shield-container">
+        <div class="shield-ring"></div>
         <div class="shield"><i class="fa-solid fa-shield-halved"></i></div>
-        <div class="orbit orbit-1"></div>
-        <div class="orbit orbit-2"></div>
-        <div class="orbit orbit-3"></div>
+        <div class="orbit orbit-1"><span class="orbit-dot"></span></div>
+        <div class="orbit orbit-2"><span class="orbit-dot"></span></div>
+        <div class="orbit orbit-3"><span class="orbit-dot"></span></div>
       </div>
     </div>
   </section>
+
+  <!-- Trust strip -->
+  <div class="trust-strip">
+    <div class="trust-inner">
+      <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Tebex Secured</div>
+      <div class="trust-item"><i class="fa-solid fa-bolt"></i> Instant Keymaster</div>
+      <div class="trust-item"><i class="fa-solid fa-code"></i> Open Configs</div>
+      <div class="trust-item"><i class="fa-solid fa-gauge-high"></i> Zero Idle Resmon</div>
+      <div class="trust-item"><i class="fa-brands fa-discord"></i> Active Support</div>
+    </div>
+  </div>
 
   <!-- LIVE STORE -->
   <section id="store" class="section section-alt">
@@ -183,28 +211,53 @@
       <div class="section-header">
         <span class="section-tag">Why Aegis</span>
         <h2 class="section-title">Built Different</h2>
+        <p class="section-desc">Performance-first scripts with premium UX — designed for real servers, not demos.</p>
       </div>
       <div class="features-grid">
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
           <h3>Zero Idle Resmon</h3>
-          <p>Strictly optimized. 0.00ms idle on every resource.</p>
+          <p>Strictly optimized. 0.00ms idle on every resource — no frame-time tax on your server.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
           <h3>Glassmorphic UI</h3>
-          <p>Modern NUI with clean dark-mode experiences.</p>
+          <p>Modern NUI with clean dark-mode experiences that feel native to FiveM.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="feature-icon"><i class="fa-solid fa-code"></i></div>
           <h3>Open Configs</h3>
-          <p>Unencrypted configs + full translation support.</p>
+          <p>Unencrypted configs + full translation support so you stay in control.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="feature-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
           <h3>Multi-Framework</h3>
-          <p>QBCore • QBX • ESX Legacy • Standalone</p>
+          <p>QBCore • QBX • ESX Legacy • Standalone — drop in and go.</p>
         </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
+          <h3>Real Support</h3>
+          <p>Active Discord help before and after purchase. No ghost towns.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-rocket"></i></div>
+          <h3>Instant Delivery</h3>
+          <p>Paid → Keymaster in seconds. Install and run the same session.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="cta-banner">
+    <div class="cta-inner">
+      <div class="cta-copy">
+        <h2>Ready to upgrade your server?</h2>
+        <p>Browse the live store, add scripts to cart, and checkout with Cfx.re — or buy direct on Tebex.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="#store" class="btn btn-primary btn-lg btn-glow"><i class="fa-solid fa-bag-shopping"></i> Open Store</a>
+        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg"><i class="fa-brands fa-discord"></i> Discord</a>
       </div>
     </div>
   </section>
@@ -314,7 +367,28 @@
 
   <footer class="footer">
     <div class="container">
-      <div class="footer-bottom" style="border:none;padding-top:0;justify-content:center;text-align:center;gap:20px;">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#home" class="logo">
+            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <span>AEGIS<span class="logo-accent">DEV</span></span>
+          </a>
+          <p>Premium FiveM scripts. Optimized, glassmorphic, and built for real roleplay servers.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Navigate</h4>
+          <a href="#home">Home</a>
+          <a href="#store">Store</a>
+          <a href="#features">Features</a>
+          <a href="#support">Support</a>
+        </div>
+        <div class="footer-links">
+          <h4>Connect</h4>
+          <a href="https://discord.gg/JWvzgqJDh5" target="_blank"><i class="fa-brands fa-discord"></i> Discord</a>
+          <a href="https://nz-roleplay.tebex.io/" target="_blank"><i class="fa-solid fa-store"></i> Tebex Store</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
         <p>© 2026 Aegis Development • Payments & fulfilment by Tebex Limited</p>
         <button id="staffBtn" class="staff-btn" title="Staff Panel"><i class="fa-solid fa-user-shield"></i> Staff</button>
       </div>
