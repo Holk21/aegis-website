@@ -350,6 +350,14 @@ function initNav() {
 }
 
 /* ========== SITE SETTINGS / PROMO ========== */
+function getDiscordUrl() {
+  return siteSettings.discordUrl || 'https://discord.gg/JWvzgqJDh5';
+}
+function getTebexBase() {
+  const base = (siteSettings.tebexUrl || 'https://nz-roleplay.tebex.io/').replace(/\/?$/, '/');
+  return base;
+}
+
 function applySiteSettings() {
   const banner = document.getElementById('promoBanner');
   const text1 = document.getElementById('promoText');
@@ -378,10 +386,67 @@ function applySiteSettings() {
     banner.style.display = 'none';
   }
 
+  // Announcement bar
+  const announceBar = document.getElementById('announceBar');
+  const announceText = document.getElementById('announceBarText');
+  if (announceBar && announceText) {
+    if (siteSettings.announceActive && siteSettings.announceText) {
+      announceText.textContent = siteSettings.announceText;
+      announceBar.style.display = 'block';
+    } else {
+      announceBar.style.display = 'none';
+    }
+  }
+
+  // Maintenance
+  const maint = document.getElementById('maintenanceOverlay');
+  const maintMsg = document.getElementById('maintenanceMsg');
+  if (maint) {
+    if (siteSettings.maintenanceActive) {
+      if (maintMsg) maintMsg.textContent = siteSettings.maintenanceMsg || "We're upgrading the store. Please check back soon.";
+      maint.style.display = 'flex';
+    } else {
+      maint.style.display = 'none';
+    }
+  }
+
   // Hero message
-  if (siteSettings.heroMsg) {
-    const heroDesc = document.querySelector('.hero-desc');
-    if (heroDesc) heroDesc.textContent = siteSettings.heroMsg;
+  const heroDesc = document.querySelector('.hero-desc');
+  if (heroDesc) {
+    if (siteSettings.heroMsg) heroDesc.textContent = siteSettings.heroMsg;
+  }
+
+  // Hero gradient word
+  const gradient = document.querySelector('.hero-title .gradient-text');
+  if (gradient) {
+    gradient.textContent = siteSettings.heroTitleWord || 'Elevate.';
+  }
+
+  // Footer tagline
+  const footerBrandP = document.querySelector('.footer-brand p');
+  if (footerBrandP && siteSettings.footerTagline) {
+    footerBrandP.textContent = siteSettings.footerTagline;
+  }
+
+  // Discord / Tebex links across page
+  const discord = getDiscordUrl();
+  const tebex = getTebexBase().replace(/\/$/, '');
+  document.querySelectorAll('a[href*="discord.gg"], a[href*="discord.com"]').forEach(a => {
+    a.href = discord;
+  });
+  document.querySelectorAll('a[href*="tebex.io"]').forEach(a => {
+    // Keep package-specific links; only update plain store links without /package/
+    if (!/\/package\//.test(a.getAttribute('href') || '')) {
+      a.href = tebex;
+    }
+  });
+
+  // Forced theme
+  if (siteSettings.forcedTheme) {
+    document.documentElement.setAttribute('data-theme', siteSettings.forcedTheme);
+    document.querySelectorAll('.theme-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === siteSettings.forcedTheme);
+    });
   }
 
   // Branding - site name
@@ -426,6 +491,54 @@ function saveSettings() {
 }
 
 /* ========== STAFF PANEL ========== */
+function fillStaffForm() {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  set('promoInput', siteSettings.promoText || '');
+  set('promoCodeInput', siteSettings.promoCode || '');
+  set('promoActive', siteSettings.promoActive ? 'true' : 'false');
+  set('heroMsgInput', siteSettings.heroMsg || '');
+  set('heroTitleInput', siteSettings.heroTitleWord || '');
+  set('announceInput', siteSettings.announceText || '');
+  set('announceActive', siteSettings.announceActive ? 'true' : 'false');
+  set('footerTaglineInput', siteSettings.footerTagline || '');
+  set('siteNameInput', siteSettings.siteName || '');
+  set('logoUrlInput', siteSettings.logoUrl || '');
+  set('currencySelect', siteSettings.currency || '$');
+  set('discordUrlInput', siteSettings.discordUrl || '');
+  set('tebexUrlInput', siteSettings.tebexUrl || '');
+  set('featuredPackageInput', siteSettings.featuredPackageId || '');
+  set('maintenanceActive', siteSettings.maintenanceActive ? 'true' : 'false');
+  set('maintenanceMsgInput', siteSettings.maintenanceMsg || '');
+  set('forcedThemeSelect', siteSettings.forcedTheme || '');
+  refreshStaffDashboard();
+}
+
+function refreshStaffDashboard() {
+  const products = document.getElementById('statProducts');
+  const cartEl = document.getElementById('statCart');
+  const promo = document.getElementById('statPromo');
+  const maint = document.getElementById('statMaint');
+  if (products) products.textContent = String(allPackages.length);
+  if (cartEl) cartEl.textContent = String(cart.length);
+  if (promo) promo.textContent = siteSettings.promoActive ? 'Live' : 'Off';
+  if (maint) maint.textContent = siteSettings.maintenanceActive ? 'ON' : 'Off';
+
+  const list = document.getElementById('staffProductList');
+  if (!list) return;
+  if (!allPackages.length) {
+    list.innerHTML = '<p class="staff-muted">No products loaded yet. Click Refresh products.</p>';
+    return;
+  }
+  list.innerHTML = allPackages.map(p => {
+    const featured = Number(siteSettings.featuredPackageId) === Number(p.id);
+    return `<div class="staff-product-row">
+      <span class="spid">#${p.id}</span>
+      <span class="spname">${p.name}${featured ? ' <em>FEATURED</em>' : ''}</span>
+      <span class="spprice">${formatPrice(p.total_price)}</span>
+    </div>`;
+  }).join('');
+}
+
 function initStaffPanel() {
   const staffBtn = document.getElementById('staffBtn');
   const overlay = document.getElementById('staffOverlay');
@@ -438,14 +551,7 @@ function initStaffPanel() {
   staffBtn.addEventListener('click', () => {
     overlay.classList.add('open');
     panel.classList.add('open');
-    // Pre-fill current settings
-    document.getElementById('promoInput').value = siteSettings.promoText || '';
-    document.getElementById('promoCodeInput').value = siteSettings.promoCode || '';
-    document.getElementById('promoActive').value = siteSettings.promoActive ? 'true' : 'false';
-    document.getElementById('heroMsgInput').value = siteSettings.heroMsg || '';
-    document.getElementById('siteNameInput').value = siteSettings.siteName || '';
-    document.getElementById('logoUrlInput').value = siteSettings.logoUrl || '';
-    document.getElementById('currencySelect').value = siteSettings.currency || '$';
+    fillStaffForm();
   });
 
   // Logo file upload → base64
@@ -481,6 +587,7 @@ function initStaffPanel() {
       document.getElementById('staffLogin').style.display = 'none';
       document.getElementById('staffDashboard').style.display = 'block';
       document.getElementById('staffError').style.display = 'none';
+      refreshStaffDashboard();
     } else {
       document.getElementById('staffError').style.display = 'block';
     }
@@ -494,9 +601,12 @@ function initStaffPanel() {
 
   // Tab navigation
   const tabTitles = {
+    dashboard: 'Dashboard',
     promo: 'Promotions',
     content: 'Content',
     branding: 'Branding',
+    store: 'Store',
+    tools: 'Tools',
     info: 'Info'
   };
   document.querySelectorAll('.staff-nav-btn').forEach(btn => {
@@ -508,6 +618,7 @@ function initStaffPanel() {
       document.getElementById('tab-' + tab)?.classList.add('active');
       const titleEl = document.getElementById('staffTabTitle');
       if (titleEl) titleEl.textContent = tabTitles[tab] || 'Staff';
+      if (tab === 'dashboard') refreshStaffDashboard();
     });
   });
 
@@ -517,12 +628,17 @@ function initStaffPanel() {
     siteSettings.promoCode = document.getElementById('promoCodeInput').value.trim().toUpperCase();
     siteSettings.promoActive = document.getElementById('promoActive').value === 'true';
     saveSettings();
+    refreshStaffDashboard();
     alert('Promotion saved!');
   });
 
-  // Save hero message
+  // Save content
   document.getElementById('saveHeroBtn')?.addEventListener('click', () => {
     siteSettings.heroMsg = document.getElementById('heroMsgInput').value.trim();
+    siteSettings.heroTitleWord = document.getElementById('heroTitleInput').value.trim();
+    siteSettings.announceText = document.getElementById('announceInput').value.trim();
+    siteSettings.announceActive = document.getElementById('announceActive').value === 'true';
+    siteSettings.footerTagline = document.getElementById('footerTaglineInput').value.trim();
     saveSettings();
     alert('Content saved!');
   });
@@ -540,6 +656,94 @@ function initStaffPanel() {
     if (allPackages.length) renderProducts(allPackages);
     updateCartUI();
     alert('Branding saved!');
+  });
+
+  // Save store
+  document.getElementById('saveStoreBtn')?.addEventListener('click', () => {
+    siteSettings.discordUrl = document.getElementById('discordUrlInput').value.trim();
+    siteSettings.tebexUrl = document.getElementById('tebexUrlInput').value.trim();
+    const feat = document.getElementById('featuredPackageInput').value.trim();
+    siteSettings.featuredPackageId = feat ? Number(feat) : '';
+    siteSettings.maintenanceActive = document.getElementById('maintenanceActive').value === 'true';
+    siteSettings.maintenanceMsg = document.getElementById('maintenanceMsgInput').value.trim();
+    siteSettings.forcedTheme = document.getElementById('forcedThemeSelect').value || '';
+    saveSettings();
+    if (allPackages.length) renderProducts(allPackages);
+    refreshStaffDashboard();
+    alert('Store settings saved!');
+  });
+
+  // Quick actions
+  document.getElementById('staffRefreshProducts')?.addEventListener('click', async () => {
+    await loadProducts(true);
+    refreshStaffDashboard();
+    alert('Products refreshed.');
+  });
+  document.getElementById('staffClearCart')?.addEventListener('click', () => {
+    cart = [];
+    saveCart();
+    updateCartUI();
+    refreshStaffDashboard();
+    alert('Cart cleared.');
+  });
+  document.getElementById('staffTogglePromo')?.addEventListener('click', () => {
+    siteSettings.promoActive = !siteSettings.promoActive;
+    if (siteSettings.promoActive && !siteSettings.promoText) {
+      siteSettings.promoText = 'Special offer live — check the store!';
+    }
+    saveSettings();
+    fillStaffForm();
+  });
+  document.getElementById('staffToggleMaint')?.addEventListener('click', () => {
+    siteSettings.maintenanceActive = !siteSettings.maintenanceActive;
+    saveSettings();
+    fillStaffForm();
+  });
+
+  // Tools
+  document.getElementById('exportSettingsBtn')?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(siteSettings, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'aegis-settings.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('importSettingsInput')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || typeof data !== 'object') throw new Error('Invalid');
+        siteSettings = data;
+        saveSettings();
+        fillStaffForm();
+        if (allPackages.length) renderProducts(allPackages);
+        alert('Settings imported.');
+      } catch (err) {
+        alert('Could not import settings file.');
+      }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('resetSettingsBtn')?.addEventListener('click', () => {
+    if (!confirm('Reset all site settings in this browser?')) return;
+    siteSettings = {};
+    localStorage.removeItem('aegis-settings');
+    applySiteSettings();
+    fillStaffForm();
+    if (allPackages.length) renderProducts(allPackages);
+    alert('Settings reset.');
+  });
+  document.getElementById('clearCfxSessionBtn')?.addEventListener('click', () => {
+    cfxAuth = null;
+    localStorage.removeItem('aegis-cfx-auth');
+    localStorage.removeItem('aegis-pending-basket');
+    localStorage.removeItem('aegis-pending-cart');
+    updateLoginUI();
+    alert('Cfx session cleared.');
   });
 }
 
@@ -640,9 +844,13 @@ function renderProducts(packages) {
     return;
   }
 
+  const tebexBase = getTebexBase();
+  const featuredId = Number(siteSettings.featuredPackageId) || null;
+
   grid.innerHTML = packages.map(pkg => {
     const isFree = pkg.total_price === 0;
     const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
+    const isFeatured = featuredId && Number(pkg.id) === featuredId;
     const priceHtml = hasDiscount
       ? `<span class="original">${formatPrice(pkg.base_price)}</span>${formatPrice(pkg.total_price)}`
       : formatPrice(pkg.total_price);
@@ -652,7 +860,8 @@ function renderProducts(packages) {
     const cat = pkg.category?.name || 'Script';
 
     return `
-      <div class="product-card reveal" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
+      <div class="product-card reveal${isFeatured ? ' featured' : ''}" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
+        ${isFeatured ? '<div class="featured-badge">FEATURED</div>' : ''}
         ${hasDiscount ? '<div class="sale-badge">SALE</div>' : ''}
         ${image 
           ? `<img src="${image}" alt="${pkg.name}" class="product-image" loading="lazy" />`
@@ -668,7 +877,7 @@ function renderProducts(packages) {
               <button class="btn btn-primary btn-buy" onclick="event.stopPropagation(); addToCart(${pkg.id})">
                 <i class="fa-solid fa-cart-plus"></i> Add
               </button>
-              <a class="btn btn-secondary btn-buy" href="https://nz-roleplay.tebex.io/package/${pkg.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+              <a class="btn btn-secondary btn-buy" href="${tebexBase}package/${pkg.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
                 <i class="fa-solid fa-bolt"></i> Buy
               </a>
             </div>
@@ -760,7 +969,7 @@ function openProductDetail(packageId) {
     <button class="btn btn-primary btn-lg" onclick="addToCart(${pkg.id}); closeProductDetail();">
       <i class="fa-solid fa-cart-plus"></i> Add to Cart
     </button>
-    <a class="btn btn-secondary btn-lg" href="https://nz-roleplay.tebex.io/package/${pkg.id}" target="_blank" rel="noopener">
+    <a class="btn btn-secondary btn-lg" href="${getTebexBase()}package/${pkg.id}" target="_blank" rel="noopener">
       <i class="fa-solid fa-bolt"></i> Buy on Tebex
     </a>
   `;
