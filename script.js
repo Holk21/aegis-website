@@ -41,10 +41,25 @@ document.addEventListener('DOMContentLoaded', () => {
   initStoreControls();
   initFAQ();
   initCfxAuth();
+  initScrollReveal();
   applySiteSettings();
   loadProducts();
   handleAuthReturn();
 });
+
+function initScrollReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach((el) => io.observe(el));
+}
 
 function isLoggedIn() {
   return !!(cfxAuth && cfxAuth.basketIdent);
@@ -637,11 +652,12 @@ function renderProducts(packages) {
     const cat = pkg.category?.name || 'Script';
 
     return `
-      <div class="product-card" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
+      <div class="product-card reveal" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
         ${hasDiscount ? '<div class="sale-badge">SALE</div>' : ''}
         ${image 
           ? `<img src="${image}" alt="${pkg.name}" class="product-image" loading="lazy" />`
           : `<div class="product-image-placeholder"><i class="fa-solid fa-code"></i></div>`}
+        <span class="product-view-hint"><i class="fa-solid fa-expand"></i> View details</span>
         <div class="product-body">
           <div class="product-category">${cat}</div>
           <h3>${pkg.name}</h3>
@@ -671,6 +687,12 @@ function renderProducts(packages) {
         e.preventDefault();
         open();
       }
+    });
+  });
+  // Stagger reveal for newly rendered cards
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.product-card.reveal').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), Math.min(i * 60, 480));
     });
   });
 }
