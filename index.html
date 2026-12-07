@@ -97,6 +97,24 @@
     </div>
   </div>
 
+  <!-- Staff announcement strip -->
+  <div id="announceBar" class="announce-bar" style="display:none;">
+    <div class="announce-bar-inner">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="announceBarText"></span>
+    </div>
+  </div>
+
+  <!-- Maintenance overlay -->
+  <div id="maintenanceOverlay" class="maintenance-overlay" style="display:none;">
+    <div class="maintenance-card">
+      <div class="maintenance-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+      <h2>Under Maintenance</h2>
+      <p id="maintenanceMsg">We're upgrading the store. Please check back soon.</p>
+      <p class="maintenance-note">Staff can still open the panel from the footer.</p>
+    </div>
+  </div>
+
   <!-- Hero -->
   <section id="home" class="hero">
     <div class="hero-orb hero-orb-1"></div>
@@ -425,7 +443,10 @@
             </div>
           </div>
           <nav class="staff-nav">
-            <button class="staff-nav-btn active" data-tab="promo">
+            <button class="staff-nav-btn active" data-tab="dashboard">
+              <i class="fa-solid fa-chart-line"></i> Dashboard
+            </button>
+            <button class="staff-nav-btn" data-tab="promo">
               <i class="fa-solid fa-bullhorn"></i> Promotions
             </button>
             <button class="staff-nav-btn" data-tab="content">
@@ -433,6 +454,12 @@
             </button>
             <button class="staff-nav-btn" data-tab="branding">
               <i class="fa-solid fa-palette"></i> Branding
+            </button>
+            <button class="staff-nav-btn" data-tab="store">
+              <i class="fa-solid fa-store"></i> Store
+            </button>
+            <button class="staff-nav-btn" data-tab="tools">
+              <i class="fa-solid fa-screwdriver-wrench"></i> Tools
             </button>
             <button class="staff-nav-btn" data-tab="info">
               <i class="fa-solid fa-circle-info"></i> Info
@@ -446,13 +473,72 @@
         <!-- Main -->
         <div class="staff-main">
           <div class="staff-topbar">
-            <h3 id="staffTabTitle">Promotions</h3>
+            <h3 id="staffTabTitle">Dashboard</h3>
             <button class="staff-close" id="staffClose"><i class="fa-solid fa-xmark"></i></button>
           </div>
 
           <div class="staff-body">
+            <!-- TAB: Dashboard -->
+            <div class="staff-tab active" id="tab-dashboard">
+              <div class="staff-stats-grid" id="staffStatsGrid">
+                <div class="staff-stat-card">
+                  <span class="staff-stat-label">Products</span>
+                  <strong id="statProducts">—</strong>
+                </div>
+                <div class="staff-stat-card">
+                  <span class="staff-stat-label">Cart items</span>
+                  <strong id="statCart">—</strong>
+                </div>
+                <div class="staff-stat-card">
+                  <span class="staff-stat-label">Promo</span>
+                  <strong id="statPromo">—</strong>
+                </div>
+                <div class="staff-stat-card">
+                  <span class="staff-stat-label">Maintenance</span>
+                  <strong id="statMaint">—</strong>
+                </div>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-bolt"></i>
+                  <div>
+                    <h4>Quick Actions</h4>
+                    <p>Common staff tasks</p>
+                  </div>
+                </div>
+                <div class="staff-quick-actions">
+                  <button type="button" class="btn btn-secondary" id="staffRefreshProducts">
+                    <i class="fa-solid fa-arrows-rotate"></i> Refresh products
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="staffClearCart">
+                    <i class="fa-solid fa-cart-shopping"></i> Clear visitor cart
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="staffTogglePromo">
+                    <i class="fa-solid fa-bullhorn"></i> Toggle promo banner
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="staffToggleMaint">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Toggle maintenance
+                  </button>
+                </div>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-box"></i>
+                  <div>
+                    <h4>Live product list</h4>
+                    <p>Packages currently loaded from Tebex</p>
+                  </div>
+                </div>
+                <div class="staff-product-list" id="staffProductList">
+                  <p class="staff-muted">Open panel after products load, or use Refresh.</p>
+                </div>
+              </div>
+            </div>
+
             <!-- TAB: Promotions -->
-            <div class="staff-tab active" id="tab-promo">
+            <div class="staff-tab" id="tab-promo">
               <div class="staff-card">
                 <div class="staff-card-head">
                   <i class="fa-solid fa-scroll"></i>
@@ -506,6 +592,44 @@
                 </div>
                 <textarea id="heroMsgInput" rows="3" placeholder="Premium FiveM scripts. Buy directly here..."></textarea>
               </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-heading"></i>
+                  <div>
+                    <h4>Hero Title Line</h4>
+                    <p>Optional override for the big gradient word (default: Elevate.)</p>
+                  </div>
+                </div>
+                <input type="text" id="heroTitleInput" placeholder="Elevate." />
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-message"></i>
+                  <div>
+                    <h4>Site Announcement</h4>
+                    <p>Shown as a notice strip under the navbar (separate from promo banner)</p>
+                  </div>
+                </div>
+                <textarea id="announceInput" rows="2" placeholder="New scripts dropped this week — check the store!"></textarea>
+                <select id="announceActive" style="margin-top:10px;">
+                  <option value="false">○ Hidden</option>
+                  <option value="true">● Visible</option>
+                </select>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-quote-left"></i>
+                  <div>
+                    <h4>Footer Tagline</h4>
+                    <p>Short text under the logo in the footer</p>
+                  </div>
+                </div>
+                <textarea id="footerTaglineInput" rows="2" placeholder="Premium FiveM scripts..."></textarea>
+              </div>
+
               <button class="btn btn-primary btn-lg staff-save-btn" id="saveHeroBtn">
                 <i class="fa-solid fa-floppy-disk"></i> Save Content
               </button>
@@ -559,6 +683,135 @@
               </button>
             </div>
 
+            <!-- TAB: Store -->
+            <div class="staff-tab" id="tab-store">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-brands fa-discord"></i>
+                  <div>
+                    <h4>Discord Invite URL</h4>
+                    <p>Used by Discord buttons across the site</p>
+                  </div>
+                </div>
+                <input type="url" id="discordUrlInput" placeholder="https://discord.gg/..." />
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-store"></i>
+                  <div>
+                    <h4>Tebex Store URL</h4>
+                    <p>Base store link for Buy / footer</p>
+                  </div>
+                </div>
+                <input type="url" id="tebexUrlInput" placeholder="https://nz-roleplay.tebex.io/" />
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-star"></i>
+                  <div>
+                    <h4>Featured Product ID</h4>
+                    <p>Optional Tebex package ID to highlight with a FEATURED badge</p>
+                  </div>
+                </div>
+                <input type="number" id="featuredPackageInput" placeholder="e.g. 123456" />
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <div>
+                    <h4>Maintenance Mode</h4>
+                    <p>Shows a full-page notice (staff panel still works)</p>
+                  </div>
+                </div>
+                <select id="maintenanceActive">
+                  <option value="false">○ Off — site normal</option>
+                  <option value="true">● On — maintenance overlay</option>
+                </select>
+                <textarea id="maintenanceMsgInput" rows="2" style="margin-top:10px;" placeholder="We're upgrading the store. Back soon."></textarea>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-moon"></i>
+                  <div>
+                    <h4>Forced Theme</h4>
+                    <p>Override visitor theme (leave Auto for free choice)</p>
+                  </div>
+                </div>
+                <select id="forcedThemeSelect">
+                  <option value="">Auto / visitor choice</option>
+                  <option value="cyber">Cyber Neon</option>
+                  <option value="midnight">Midnight</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="crimson">Crimson</option>
+                  <option value="christmas">Christmas</option>
+                  <option value="halloween">Halloween</option>
+                  <option value="valentine">Valentine</option>
+                  <option value="newyear">New Year</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary btn-lg staff-save-btn" id="saveStoreBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Store Settings
+              </button>
+            </div>
+
+            <!-- TAB: Tools -->
+            <div class="staff-tab" id="tab-tools">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-file-export"></i>
+                  <div>
+                    <h4>Export Settings</h4>
+                    <p>Download all staff settings as JSON backup</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary" id="exportSettingsBtn">
+                  <i class="fa-solid fa-download"></i> Export JSON
+                </button>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-file-import"></i>
+                  <div>
+                    <h4>Import Settings</h4>
+                    <p>Restore from a previously exported JSON file</p>
+                  </div>
+                </div>
+                <input type="file" id="importSettingsInput" accept="application/json,.json" />
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-trash"></i>
+                  <div>
+                    <h4>Reset Site Settings</h4>
+                    <p>Clears promo, branding, store overrides in this browser</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary" id="resetSettingsBtn" style="border-color:rgba(239,68,68,0.4);color:#f87171;">
+                  <i class="fa-solid fa-rotate-left"></i> Reset all settings
+                </button>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-key"></i>
+                  <div>
+                    <h4>Session</h4>
+                    <p>Clear Cfx login cache on this browser</p>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary" id="clearCfxSessionBtn">
+                  <i class="fa-solid fa-user-xmark"></i> Clear Cfx session
+                </button>
+              </div>
+            </div>
+
             <!-- TAB: Info -->
             <div class="staff-tab" id="tab-info">
               <div class="staff-info-grid">
@@ -580,7 +833,17 @@
                 <div class="staff-info-card">
                   <i class="fa-solid fa-hard-drive"></i>
                   <h4>Local Save</h4>
-                  <p>Settings store in this browser</p>
+                  <p>Settings store in this browser only</p>
+                </div>
+                <div class="staff-info-card">
+                  <i class="fa-solid fa-star"></i>
+                  <h4>Featured ID</h4>
+                  <p>Set in Store tab to badge one package</p>
+                </div>
+                <div class="staff-info-card">
+                  <i class="fa-solid fa-screwdriver-wrench"></i>
+                  <h4>Tools</h4>
+                  <p>Export / import settings for backup</p>
                 </div>
               </div>
             </div>
