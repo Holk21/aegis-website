@@ -54,11 +54,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCfxAuth();
   initScrollReveal();
   initNextLevelFX();
+  initExtraFeatures();
   // Load shared settings.json so maintenance (and other public flags) match on every device
   await loadSharedSettings();
   applySiteSettings();
+  renderCustomerWall();
+  renderDocs();
+  checkSystemStatus();
+  renderRecentlyViewed();
   loadProducts();
   handleAuthReturn();
+  // Keep shared settings in sync across devices (poll)
+  setInterval(() => loadSharedSettings().then(() => applySiteSettings()), 60000);
 });
 
 /* ========== NEXT-LEVEL FX ========== */
@@ -365,6 +372,25 @@ function initStoreControls() {
       updateCartUI();
     });
   }
+
+  // Sort
+  const sortSelect = document.getElementById('sortSelect');
+  if (sortSelect) {
+    sortSelect.value = localStorage.getItem('aegis-sort') || 'default';
+    sortSelect.addEventListener('change', () => {
+      localStorage.setItem('aegis-sort', sortSelect.value);
+      if (allPackages.length) {
+        const activeCat = document.querySelector('.filter-btn.active')?.dataset.category || 'all';
+        filterProducts(activeCat, document.getElementById('searchInput')?.value || '');
+      }
+    });
+  }
+
+  document.getElementById('clearRecentBtn')?.addEventListener('click', () => {
+    localStorage.removeItem('aegis-recent');
+    renderRecentlyViewed();
+  });
+
   updateCurrencyNote();
 }
 
@@ -612,6 +638,10 @@ function applySiteSettings() {
       banner.style.display = 'none';
     });
   }
+
+  // Refresh content driven by shared settings
+  if (typeof renderCustomerWall === 'function') renderCustomerWall();
+  if (typeof renderDocs === 'function') renderDocs(document.getElementById('docsSearch')?.value || '');
 }
 
 function saveSettings(opts = {}) {
@@ -996,13 +1026,33 @@ async function loadProducts(isRefresh = false) {
 
 function filterProducts(category, search = '') {
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.category === category));
-  let filtered = allPackages;
+  let filtered = allPackages.slice();
   if (category !== 'all') filtered = filtered.filter(p => p.category?.name === category);
   if (search.trim()) {
     const q = search.toLowerCase();
     filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
   }
+  const sort = document.getElementById('sortSelect')?.value || localStorage.getItem('aegis-sort') || 'default';
+  filtered = sortPackages(filtered, sort);
   renderProducts(filtered);
+}
+
+function sortPackages(list, sort) {
+  const arr = list.slice();
+  switch (sort) {
+    case 'price-asc':
+      return arr.sort((a, b) => (a.total_price || 0) - (b.total_price || 0));
+    case 'price-desc':
+      return arr.sort((a, b) => (b.total_price || 0) - (a.total_price || 0));
+    case 'name-asc':
+      return arr.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    case 'name-desc':
+      return arr.sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+    case 'newest':
+      return arr.sort((a, b) => Number(b.id) - Number(a.id));
+    default:
+      return arr;
+  }
 }
 
 function currencySymbol() {
@@ -1127,6 +1177,9 @@ function openProductDetail(packageId) {
   const overlay = document.getElementById('productModalOverlay');
   if (!modal || !overlay) return;
 
+  trackRecentlyViewed(pkg);
+  unlockAchievement('viewer', 'Window Shopper', 'Viewed your first script');
+
   const isFree = pkg.total_price === 0;
   const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
   const priceHtml = hasDiscount
@@ -1149,6 +1202,7 @@ function openProductDetail(packageId) {
   document.getElementById('productModalTitle').textContent = pkg.name;
   document.getElementById('productModalPrice').innerHTML = `<span class="${isFree ? 'free' : ''}">${priceHtml}</span>`;
   document.getElementById('productModalDesc').innerHTML = descHtml;
+  fillProductRequirements(pkg);
   document.getElementById('productModalActions').innerHTML = `
     <button class="btn btn-primary btn-lg" onclick="addToCart(${pkg.id}); closeProductDetail();">
       <i class="fa-solid fa-cart-plus"></i> Add to Cart
@@ -1163,6 +1217,27 @@ function openProductDetail(packageId) {
   document.body.style.overflow = 'hidden';
 }
 
+function fillProductRequirements(pkg) {
+  const wrap = document.getElementById('productRequirements');
+  const list = document.getElementById('productRequirementsList');
+  if (!wrap || !list) return;
+
+  const perProduct = (siteSettings.packageRequirements || {})[String(pkg.id)];
+  const defaults = siteSettings.defaultRequirements || [
+    'OneSync Infinity recommended',
+    'Latest server artifacts',
+    'QBCore, ESX, or QBX (see product page)',
+    'Basic server.cfg setup knowledge'
+  ];
+  const items = (Array.isArray(perProduct) && perProduct.length ? perProduct : defaults).filter(Boolean);
+  if (!items.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+  list.innerHTML = items.map(i => `<li><i class="fa-solid fa-circle-check"></i> ${String(i).replace(/</g, '&lt;')}</li>`).join('');
+  wrap.style.display = 'block';
+}
+
 function closeProductDetail() {
   document.getElementById('productModal')?.classList.remove('open');
   document.getElementById('productModalOverlay')?.classList.remove('open');
@@ -1175,7 +1250,39 @@ function initCartUI() {
   document.getElementById('cartClose').addEventListener('click', closeCart);
   document.getElementById('cartOverlay').addEventListener('click', closeCart);
   document.getElementById('checkoutBtn').addEventListener('click', startCheckout);
+
+  const giftToggle = document.getElementById('giftToggle');
+  const giftFields = document.getElementById('giftFields');
+  if (giftToggle && giftFields) {
+    const saved = JSON.parse(localStorage.getItem('aegis-gift') || 'null');
+    if (saved?.enabled) {
+      giftToggle.checked = true;
+      giftFields.style.display = 'block';
+      if (document.getElementById('giftCfxId')) document.getElementById('giftCfxId').value = saved.cfxId || '';
+      if (document.getElementById('giftNote')) document.getElementById('giftNote').value = saved.note || '';
+    }
+    giftToggle.addEventListener('change', () => {
+      giftFields.style.display = giftToggle.checked ? 'block' : 'none';
+      saveGiftState();
+      if (giftToggle.checked) unlockAchievement('gifter', 'Generous', 'Opened gift checkout options');
+    });
+    document.getElementById('giftCfxId')?.addEventListener('input', saveGiftState);
+    document.getElementById('giftNote')?.addEventListener('input', saveGiftState);
+  }
+
   updateCartUI();
+}
+
+function saveGiftState() {
+  const enabled = !!document.getElementById('giftToggle')?.checked;
+  const cfxId = document.getElementById('giftCfxId')?.value.trim() || '';
+  const note = document.getElementById('giftNote')?.value.trim() || '';
+  localStorage.setItem('aegis-gift', JSON.stringify({ enabled, cfxId, note }));
+}
+
+function getGiftState() {
+  try { return JSON.parse(localStorage.getItem('aegis-gift') || 'null') || { enabled: false }; }
+  catch { return { enabled: false }; }
 }
 
 function openCart() {
@@ -1198,6 +1305,7 @@ function addToCart(packageId) {
   saveCart();
   updateCartUI();
   openCart();
+  unlockAchievement('cart', 'Cart Starter', 'Added your first script to cart');
 }
 
 function removeFromCart(packageId) {
@@ -1244,6 +1352,15 @@ function updateCartUI() {
 async function startCheckout() {
   if (cart.length === 0) return;
   if (!requireLogin('checkout')) return;
+  const gift = getGiftState();
+  if (gift.enabled) {
+    if (!gift.cfxId) {
+      alert('Gift mode is on — enter your friend\'s Cfx.re username or ID.');
+      return;
+    }
+    alert(`Gift checkout for: ${gift.cfxId}${gift.note ? '\nNote: ' + gift.note : ''}\n\nAfter payment, assign the package to them in Keymaster / Tebex if needed.`);
+    unlockAchievement('gifted', 'Gift Giver', 'Started a gift checkout');
+  }
   await completePurchase();
 }
 
@@ -1451,6 +1568,7 @@ async function onTicketSubmit(e) {
     success.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ticket <strong>${ticket.id}</strong> submitted${webhookOk ? ' and sent to staff Discord' : ''}.`;
     setTimeout(() => { success.style.display = 'none'; }, 8000);
   }
+  unlockAchievement('ticket', 'Support Scout', 'Submitted your first support ticket');
 
   if (btn) {
     btn.disabled = false;
@@ -1663,3 +1781,185 @@ function escapeHtml(str) {
 }
 
 window.openTicketModal = openTicketModal;
+
+/* ========== EXTRA FEATURES PACK ========== */
+function initExtraFeatures() {
+  document.getElementById('docsSearch')?.addEventListener('input', (e) => {
+    renderDocs(e.target.value);
+  });
+  // Welcome achievement
+  setTimeout(() => unlockAchievement('welcome', 'Welcome Aboard', 'Opened the Aegis store'), 1200);
+}
+
+/* --- Recently viewed --- */
+function trackRecentlyViewed(pkg) {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('aegis-recent') || '[]'); } catch { recent = []; }
+  recent = recent.filter(r => Number(r.id) !== Number(pkg.id));
+  recent.unshift({
+    id: pkg.id,
+    name: pkg.name,
+    price: pkg.total_price,
+    image: pkg.image || (pkg.media && pkg.media[0]?.url) || '',
+    category: pkg.category?.name || 'Script'
+  });
+  recent = recent.slice(0, 8);
+  localStorage.setItem('aegis-recent', JSON.stringify(recent));
+  renderRecentlyViewed();
+}
+
+function renderRecentlyViewed() {
+  const wrap = document.getElementById('recentlyViewedWrap');
+  const grid = document.getElementById('recentlyViewedGrid');
+  if (!wrap || !grid) return;
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('aegis-recent') || '[]'); } catch { recent = []; }
+  if (!recent.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  grid.innerHTML = recent.map(r => `
+    <button type="button" class="recent-card" data-id="${r.id}">
+      ${r.image ? `<img src="${r.image}" alt="" loading="lazy" />` : `<div class="recent-ph"><i class="fa-solid fa-code"></i></div>`}
+      <div class="recent-meta">
+        <strong>${escapeHtml(r.name)}</strong>
+        <span>${escapeHtml(r.category)} · ${r.price === 0 ? 'FREE' : formatPrice(r.price)}</span>
+      </div>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.recent-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.id);
+      if (allPackages.find(p => Number(p.id) === id)) openProductDetail(id);
+      else document.getElementById('store')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
+
+/* --- Customer wall --- */
+function renderCustomerWall() {
+  const grid = document.getElementById('customersGrid');
+  if (!grid) return;
+  const customers = siteSettings.customers || [
+    { name: 'Nova Roleplay', tag: 'QBCore', blurb: 'Full city economy stack' },
+    { name: 'Aether RP', tag: 'QBX', blurb: 'High-pop serious RP' },
+    { name: 'Horizon Framework', tag: 'ESX', blurb: 'Custom framework hybrid' },
+    { name: 'Pulse Networks', tag: 'Multi', blurb: 'Network of 4 servers' }
+  ];
+  if (!customers.length) {
+    grid.innerHTML = '<p class="staff-muted" style="text-align:center;grid-column:1/-1;">Customer wall is empty. Add entries in settings.json → customers.</p>';
+    return;
+  }
+  grid.innerHTML = customers.map(c => `
+    <div class="customer-card reveal">
+      <div class="customer-avatar">${escapeHtml((c.name || '?').slice(0, 1).toUpperCase())}</div>
+      <div>
+        <h4>${escapeHtml(c.name || 'Server')}</h4>
+        <span class="customer-tag">${escapeHtml(c.tag || 'FiveM')}</span>
+        <p>${escapeHtml(c.blurb || '')}</p>
+      </div>
+    </div>
+  `).join('');
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('visible'), i * 80));
+  });
+}
+
+/* --- Knowledge base --- */
+function defaultDocs() {
+  return [
+    { title: 'Installing a script', body: 'Download from Keymaster after purchase, drop the resource into your resources folder, ensure it in server.cfg, then restart the resource or server.', tags: 'install setup keymaster' },
+    { title: 'Framework compatibility', body: 'Most Aegis scripts support QBCore, ESX, and QBX. Check the product requirements list and config for framework toggles.', tags: 'qb esx qbx framework' },
+    { title: 'OneSync & performance', body: 'OneSync Infinity is recommended. Keep idle resmon low by following the config defaults and avoiding duplicate loops in other resources.', tags: 'onesync performance resmon' },
+    { title: 'Common errors', body: 'Missing dependencies, wrong framework bridge, or outdated artifacts cause most issues. Update artifacts, verify dependencies, then check the F8 console.', tags: 'errors fix troubleshoot' },
+    { title: 'Refunds & support', body: 'Open a ticket on this site or Discord with your Tebex transaction ID, server framework, and a short description of the issue.', tags: 'support refund ticket' },
+    { title: 'Updating scripts', body: 'Back up your config, replace the resource files, re-apply your config values, then restart. Never overwrite configs blindly.', tags: 'update upgrade' }
+  ];
+}
+
+function renderDocs(query = '') {
+  const grid = document.getElementById('docsGrid');
+  if (!grid) return;
+  const docs = siteSettings.docs && siteSettings.docs.length ? siteSettings.docs : defaultDocs();
+  const q = (query || '').toLowerCase().trim();
+  const filtered = !q ? docs : docs.filter(d =>
+    (d.title || '').toLowerCase().includes(q) ||
+    (d.body || '').toLowerCase().includes(q) ||
+    (d.tags || '').toLowerCase().includes(q)
+  );
+  if (!filtered.length) {
+    grid.innerHTML = '<p class="staff-muted" style="grid-column:1/-1;text-align:center;">No docs matched your search.</p>';
+    return;
+  }
+  grid.innerHTML = filtered.map(d => `
+    <article class="doc-card">
+      <h3>${escapeHtml(d.title)}</h3>
+      <p>${escapeHtml(d.body)}</p>
+    </article>
+  `).join('');
+}
+
+/* --- Status page --- */
+async function checkSystemStatus() {
+  const setStatus = (key, state, detail) => {
+    const card = document.querySelector(`.status-card[data-status="${key}"]`);
+    if (!card) return;
+    card.dataset.state = state;
+    const p = card.querySelector('.status-detail');
+    if (p) p.textContent = detail;
+  };
+
+  setStatus('site', 'ok', 'Online');
+
+  try {
+    const res = await fetch(`${API_BASE}/packages`, { method: 'GET' });
+    if (res.ok) setStatus('tebex', 'ok', 'API reachable');
+    else setStatus('tebex', 'warn', `HTTP ${res.status}`);
+  } catch {
+    setStatus('tebex', 'down', 'Unreachable');
+  }
+
+  try {
+    const res = await fetch('settings.json?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) setStatus('settings', 'ok', 'settings.json loaded');
+    else setStatus('settings', 'warn', 'No shared settings.json (local only)');
+  } catch {
+    setStatus('settings', 'warn', 'Local settings only');
+  }
+
+  const discord = getDiscordUrl();
+  setStatus('discord', 'ok', discord.replace('https://', ''));
+
+  const el = document.getElementById('statusUpdated');
+  if (el) el.textContent = 'Last checked ' + new Date().toLocaleTimeString();
+}
+
+/* --- Achievements --- */
+function unlockAchievement(id, title, detail) {
+  let unlocked = {};
+  try { unlocked = JSON.parse(localStorage.getItem('aegis-achievements') || '{}'); } catch { unlocked = {}; }
+  if (unlocked[id]) return;
+  unlocked[id] = { title, detail, at: Date.now() };
+  localStorage.setItem('aegis-achievements', JSON.stringify(unlocked));
+  showAchievementToast(title, detail);
+}
+
+function showAchievementToast(title, detail) {
+  const el = document.getElementById('achievementToast');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="ach-icon"><i class="fa-solid fa-trophy"></i></div>
+    <div>
+      <strong>Achievement unlocked</strong>
+      <span class="ach-title">${escapeHtml(title)}</span>
+      <span class="ach-detail">${escapeHtml(detail)}</span>
+    </div>
+  `;
+  el.classList.add('show');
+  clearTimeout(showAchievementToast._t);
+  showAchievementToast._t = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+/* Ticket achievement hook */
+const _origInitTicket = typeof initTicketSystem === 'function' ? initTicketSystem : null;
