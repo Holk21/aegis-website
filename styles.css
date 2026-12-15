@@ -2005,9 +2005,10 @@ h1, h2, h3, h4 {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.96);
-  width: 820px;
+  width: 900px;
   max-width: 96vw;
-  max-height: 88vh;
+  height: min(880px, 90vh);
+  max-height: 90vh;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -2018,6 +2019,8 @@ h1, h2, h3, h4 {
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 .staff-panel.open {
   opacity: 1;
@@ -2089,8 +2092,26 @@ h1, h2, h3, h4 {
 .staff-shell {
   display: grid;
   grid-template-columns: 220px 1fr;
-  min-height: 520px;
-  max-height: 88vh;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+#staffDashboard {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#staffDashboard.is-open,
+#staffDashboard[style*="display: block"],
+#staffDashboard[style*="display:block"],
+#staffDashboard[style*="display: flex"],
+#staffDashboard[style*="display:flex"] {
+  display: flex !important;
+  flex-direction: column;
 }
 
 .staff-sidebar {
@@ -2100,6 +2121,9 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .staff-brand {
@@ -2191,6 +2215,7 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -2228,7 +2253,25 @@ h1, h2, h3, h4 {
 .staff-body {
   padding: 22px 24px 28px;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+.staff-body::-webkit-scrollbar {
+  width: 8px;
+}
+.staff-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.staff-body::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 99px;
+}
+.staff-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.22);
 }
 
 .staff-tab {
@@ -2334,6 +2377,8 @@ h1, h2, h3, h4 {
 @media (max-width: 700px) {
   .staff-shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100%;
   }
   .staff-sidebar {
     flex-direction: row;
@@ -2342,6 +2387,8 @@ h1, h2, h3, h4 {
     border-right: none;
     border-bottom: 1px solid var(--border);
     padding: 12px;
+    max-height: 30vh;
+    overflow-y: auto;
   }
   .staff-brand { display: none; }
   .staff-nav {
@@ -3347,11 +3394,22 @@ h1, h2, h3, h4 {
   padding: 10px 14px;
 }
 .staff-product-list {
-  max-height: 280px;
+  max-height: min(420px, 45vh);
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 4px;
+}
+.staff-product-list::-webkit-scrollbar {
+  width: 6px;
+}
+.staff-product-list::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 99px;
 }
 .staff-product-row {
   display: grid;
