@@ -457,6 +457,27 @@
       <p class="cart-empty">Your cart is empty</p>
     </div>
     <div class="cart-footer">
+      <div class="cart-gift" id="cartGiftSection">
+        <label class="cart-gift-toggle">
+          <input type="checkbox" id="giftToggle" />
+          <span class="cart-gift-toggle-ui">
+            <i class="fa-solid fa-gift"></i>
+            <span>Purchase as a gift</span>
+          </span>
+        </label>
+        <div class="cart-gift-fields" id="giftFields" hidden>
+          <label class="cart-gift-label" for="giftUsername">Recipient Cfx.re username</label>
+          <input
+            type="text"
+            id="giftUsername"
+            class="cart-gift-input"
+            placeholder="e.g. TheirCfxUsername"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p class="cart-gift-hint">Scripts will be delivered to their Keymaster account, not yours.</p>
+        </div>
+      </div>
       <div class="cart-total">
         <span>Total</span>
         <strong id="cartTotal">$0.00</strong>
