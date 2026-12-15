@@ -3,6 +3,16 @@
 const PUBLIC_TOKEN = 'rplc-83931bb48ccde275897f968f4ba42e86da0073df';
 const API_BASE = `https://headless.tebex.io/api/accounts/${PUBLIC_TOKEN}`;
 const STAFF_PASSWORD = 'Spookers19911991';   // <-- Staff password
+const STAFF_SESSION_KEY = 'aegis-staff-session';
+
+function isStaffSession() {
+  return sessionStorage.getItem(STAFF_SESSION_KEY) === '1';
+}
+
+function setStaffSession(active) {
+  if (active) sessionStorage.setItem(STAFF_SESSION_KEY, '1');
+  else sessionStorage.removeItem(STAFF_SESSION_KEY);
+}
 
 let allPackages = [];
 let cart = JSON.parse(localStorage.getItem('aegis-cart') || '[]');
@@ -399,16 +409,31 @@ function applySiteSettings() {
     }
   }
 
-  // Maintenance
+  // Maintenance — visible to everyone except authenticated staff
   const maint = document.getElementById('maintenanceOverlay');
   const maintMsg = document.getElementById('maintenanceMsg');
   if (maint) {
-    if (siteSettings.maintenanceActive) {
+    const showMaint = !!siteSettings.maintenanceActive && !isStaffSession();
+    if (showMaint) {
       if (maintMsg) maintMsg.textContent = siteSettings.maintenanceMsg || "We're upgrading the store. Please check back soon.";
       maint.style.display = 'flex';
     } else {
       maint.style.display = 'none';
     }
+  }
+  // Optional staff-bypass badge in footer area
+  let badge = document.getElementById('staffBypassBadge');
+  if (siteSettings.maintenanceActive && isStaffSession()) {
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'staffBypassBadge';
+      badge.className = 'staff-bypass-badge';
+      badge.innerHTML = '<i class="fa-solid fa-user-shield"></i> Staff view — maintenance is on for visitors';
+      document.body.appendChild(badge);
+    }
+    badge.style.display = 'flex';
+  } else if (badge) {
+    badge.style.display = 'none';
   }
 
   // Hero message
@@ -540,6 +565,19 @@ function refreshStaffDashboard() {
   }).join('');
 }
 
+function syncStaffLoginUI() {
+  const loginEl = document.getElementById('staffLogin');
+  const dashEl = document.getElementById('staffDashboard');
+  if (!loginEl || !dashEl) return;
+  if (isStaffSession()) {
+    loginEl.style.display = 'none';
+    dashEl.style.display = 'block';
+  } else {
+    loginEl.style.display = 'block';
+    dashEl.style.display = 'none';
+  }
+}
+
 function openStaffPanel() {
   const overlay = document.getElementById('staffOverlay');
   const panel = document.getElementById('staffPanel');
@@ -549,6 +587,7 @@ function openStaffPanel() {
   }
   overlay.classList.add('open');
   panel.classList.add('open');
+  syncStaffLoginUI();
   try { fillStaffForm(); } catch (e) { console.warn('fillStaffForm', e); }
 }
 // Expose globally so the maintenance button (and inline handlers) always work
@@ -601,19 +640,25 @@ function initStaffPanel() {
 
   function tryLogin() {
     if (passwordInput.value === STAFF_PASSWORD) {
+      setStaffSession(true);
       document.getElementById('staffLogin').style.display = 'none';
       document.getElementById('staffDashboard').style.display = 'block';
       document.getElementById('staffError').style.display = 'none';
       refreshStaffDashboard();
+      // Unlock the live site for this staff session while maintenance stays on for visitors
+      applySiteSettings();
     } else {
       document.getElementById('staffError').style.display = 'block';
     }
   }
 
   logoutBtn.addEventListener('click', () => {
+    setStaffSession(false);
     document.getElementById('staffLogin').style.display = 'block';
     document.getElementById('staffDashboard').style.display = 'none';
     passwordInput.value = '';
+    // Re-apply so maintenance overlay returns if still active
+    applySiteSettings();
   });
 
   // Tab navigation
