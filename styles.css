@@ -414,6 +414,9 @@ h1, h2, h3, h4 {
   align-items: center;
   justify-content: center;
   transition: var(--transition);
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
 }
 .theme-menu-btn:hover,
 .theme-menu.open .theme-menu-btn {
@@ -1646,12 +1649,14 @@ h1, h2, h3, h4 {
   z-index: 1100;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: var(--transition);
 }
 
 .cart-overlay.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .cart-sidebar {
@@ -1910,6 +1915,9 @@ h1, h2, h3, h4 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 .staff-btn:hover {
   border-color: var(--border-hover);
@@ -1940,7 +1948,6 @@ h1, h2, h3, h4 {
   transform: translate(-50%, -50%) scale(0.96);
   width: 820px;
   max-width: 96vw;
-  height: 88vh;
   max-height: 88vh;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
@@ -1960,6 +1967,8 @@ h1, h2, h3, h4 {
   visibility: visible;
   pointer-events: auto;
   transform: translate(-50%, -50%) scale(1);
+  height: 88vh;
+  max-height: 88vh;
 }
 
 /* Login */
@@ -2681,12 +2690,14 @@ h1, h2, h3, h4 {
   z-index: 1300;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.25s ease, visibility 0.25s ease;
 }
 
 .product-modal-overlay.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .product-modal {
@@ -2705,6 +2716,7 @@ h1, h2, h3, h4 {
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), var(--glow);
 }
@@ -2712,6 +2724,7 @@ h1, h2, h3, h4 {
 .product-modal.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -3679,11 +3692,13 @@ h1, h2, h3, h4 {
   z-index: 1500;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: 0.25s ease;
 }
 .ticket-modal-overlay.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 .ticket-modal {
   position: fixed;
