@@ -1175,6 +1175,26 @@ function initCartUI() {
   document.getElementById('cartClose').addEventListener('click', closeCart);
   document.getElementById('cartOverlay').addEventListener('click', closeCart);
   document.getElementById('checkoutBtn').addEventListener('click', startCheckout);
+
+  const giftToggle = document.getElementById('giftToggle');
+  const giftFields = document.getElementById('giftFields');
+  const giftUsername = document.getElementById('giftUsername');
+
+  if (giftToggle && giftFields) {
+    giftToggle.addEventListener('change', () => {
+      giftFields.hidden = !giftToggle.checked;
+      if (giftToggle.checked) {
+        giftUsername?.focus();
+      } else if (giftUsername) {
+        giftUsername.value = '';
+      }
+      updateCartUI();
+    });
+  }
+  if (giftUsername) {
+    giftUsername.addEventListener('input', () => updateCartUI());
+  }
+
   updateCartUI();
 }
 
@@ -1185,6 +1205,16 @@ function openCart() {
 function closeCart() {
   document.getElementById('cartSidebar').classList.remove('open');
   document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function isGiftPurchase() {
+  const toggle = document.getElementById('giftToggle');
+  return !!(toggle && toggle.checked);
+}
+
+function getGiftUsername() {
+  const input = document.getElementById('giftUsername');
+  return (input?.value || '').trim();
 }
 
 function addToCart(packageId) {
@@ -1215,8 +1245,11 @@ function updateCartUI() {
   const itemsEl = document.getElementById('cartItems');
   const totalEl = document.getElementById('cartTotal');
   const checkoutBtn = document.getElementById('checkoutBtn');
+  const giftSection = document.getElementById('cartGiftSection');
 
   countEl.textContent = cart.length;
+  if (giftSection) giftSection.style.display = cart.length === 0 ? 'none' : '';
+
   if (cart.length === 0) {
     itemsEl.innerHTML = `<p class="cart-empty">Your cart is empty</p>`;
     totalEl.textContent = '$0.00';
@@ -1224,26 +1257,53 @@ function updateCartUI() {
     return;
   }
 
+  const gifting = isGiftPurchase();
+  const giftUser = getGiftUsername();
+
   let total = 0;
   itemsEl.innerHTML = cart.map(item => {
     total += item.price;
+    const giftBadge = gifting
+      ? `<span class="cart-item-gift"><i class="fa-solid fa-gift"></i> Gift${giftUser ? ` → ${escapeHtml(giftUser)}` : ''}</span>`
+      : '';
     return `
       <div class="cart-item">
         <div class="cart-item-info">
-          <h4>${item.name}</h4>
+          <h4>${escapeHtml(item.name)}</h4>
           <div class="price">${item.price === 0 ? 'FREE' : formatPrice(item.price)}</div>
+          ${giftBadge}
         </div>
         <button class="cart-item-remove" onclick="removeFromCart(${item.id})"><i class="fa-solid fa-trash"></i></button>
       </div>`;
   }).join('');
   totalEl.textContent = total === 0 ? 'FREE' : formatPrice(Number(total.toFixed(2)));
-  checkoutBtn.disabled = false;
+
+  // Disable checkout if gifting without a recipient username
+  const giftReady = !gifting || giftUser.length > 0;
+  checkoutBtn.disabled = !giftReady;
+  if (gifting && !giftUser) {
+    checkoutBtn.innerHTML = '<i class="fa-solid fa-gift"></i> Enter recipient username';
+  } else if (gifting) {
+    checkoutBtn.innerHTML = '<i class="fa-solid fa-gift"></i> Checkout as Gift';
+  } else {
+    checkoutBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Checkout';
+  }
 }
 
 /* ========== CHECKOUT ========== */
 async function startCheckout() {
   if (cart.length === 0) return;
   if (!requireLogin('checkout')) return;
+
+  if (isGiftPurchase()) {
+    const recipient = getGiftUsername();
+    if (!recipient) {
+      alert('Please enter the recipient\'s Cfx.re username to gift this purchase.');
+      document.getElementById('giftUsername')?.focus();
+      return;
+    }
+  }
+
   await completePurchase();
 }
 
@@ -1258,13 +1318,21 @@ async function completePurchase() {
 
   try {
     const basketIdent = cfxAuth.basketIdent;
+    const gifting = isGiftPurchase();
+    const giftUsername = gifting ? getGiftUsername() : '';
 
-    // Add packages to authorized basket
+    // Add packages to authorized basket (with optional gift target)
     for (const item of cart) {
+      const payload = { package_id: item.ident, quantity: 1 };
+      if (gifting && giftUsername) {
+        // Tebex delivers the package to this Cfx.re username instead of the buyer
+        payload.target_username = giftUsername;
+      }
+
       const res = await fetch(`https://headless.tebex.io/api/baskets/${basketIdent}/packages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ package_id: item.ident, quantity: 1 })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -1279,12 +1347,28 @@ async function completePurchase() {
           startCfxLogin();
           return;
         }
+        // Gift-related validation (unknown username, gifting disabled, etc.)
+        const msg = err?.detail || err?.message || err?.title || '';
+        if (gifting && (res.status === 400 || res.status === 422 || /gift|username|target/i.test(String(msg)))) {
+          alert('Could not gift this package. Check the recipient Cfx.re username is correct, and that gifting is enabled on your Tebex store (Settings → Checkout → Allow Gifting).');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-gift"></i> Checkout as Gift';
+          }
+          return;
+        }
       }
     }
 
-    // Clear local cart then go to Tebex checkout
+    // Clear local cart + gift form then go to Tebex checkout
     cart = [];
     saveCart();
+    const giftToggle = document.getElementById('giftToggle');
+    const giftUsernameEl = document.getElementById('giftUsername');
+    const giftFields = document.getElementById('giftFields');
+    if (giftToggle) giftToggle.checked = false;
+    if (giftUsernameEl) giftUsernameEl.value = '';
+    if (giftFields) giftFields.hidden = true;
     updateCartUI();
     closeCart();
 
@@ -1306,7 +1390,10 @@ async function completePurchase() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-lock"></i> Checkout';
+      const stillGifting = isGiftPurchase();
+      btn.innerHTML = stillGifting
+        ? '<i class="fa-solid fa-gift"></i> Checkout as Gift'
+        : '<i class="fa-solid fa-lock"></i> Checkout';
     }
   }
 }
