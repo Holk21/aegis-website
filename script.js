@@ -1,1103 +1,1665 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="cyber">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aegis Development — Premium FiveM Scripts</title>
-  <meta name="description" content="Premium, highly-optimized FiveM roleplay resources by Aegis Development. Buy directly on this website." />
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  
-  <!-- Tebex.js -->
-  <script defer src="https://js.tebex.io/v/1.js"></script>
-  
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
-  <div id="themeParticles" class="theme-particles" aria-hidden="true"></div>
-  <!-- Custom cursor (desktop) -->
-  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
-  <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
+/* Aegis Development — Live Store + Staff Panel */
 
-  <!-- Promo Banner (Animated) -->
-  <div id="promoBanner" class="promo-banner" style="display:none;">
-    <div class="promo-track">
-      <div class="promo-content" id="promoContent">
-        <span id="promoText"></span>
-        <span class="promo-code-wrap" id="promoCodeWrap" style="display:none;">
-          Use code: <strong id="promoCode"></strong>
-        </span>
-      </div>
-      <!-- Duplicate for seamless loop -->
-      <div class="promo-content" aria-hidden="true">
-        <span id="promoText2"></span>
-        <span class="promo-code-wrap" id="promoCodeWrap2" style="display:none;">
-          Use code: <strong id="promoCode2"></strong>
-        </span>
-      </div>
-    </div>
-    <button class="promo-close" id="promoClose" title="Dismiss"><i class="fa-solid fa-xmark"></i></button>
-  </div>
+const PUBLIC_TOKEN = 'rplc-83931bb48ccde275897f968f4ba42e86da0073df';
+const API_BASE = `https://headless.tebex.io/api/accounts/${PUBLIC_TOKEN}`;
+const STAFF_PASSWORD = 'Spookers19911991';   // <-- Staff password
+const STAFF_SESSION_KEY = 'aegis-staff-session';
 
-  <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="#home" class="logo">
-        <div class="logo-icon" id="logoIcon"><i class="fa-solid fa-shield-halved"></i></div>
-        <span id="logoText">AEGIS<span class="logo-accent">DEV</span></span>
-      </a>
+function isStaffSession() {
+  return sessionStorage.getItem(STAFF_SESSION_KEY) === '1';
+}
 
-      <div class="nav-links" id="navLinks">
-        <a href="#home" class="nav-link active">Home</a>
-        <a href="#store" class="nav-link">Store</a>
-        <a href="#docs" class="nav-link">Docs</a>
-        <a href="#customers" class="nav-link">Customers</a>
-        <a href="#status" class="nav-link">Status</a>
-        <a href="#support" class="nav-link">Support</a>
-        <a href="#tickets" class="nav-link">Tickets</a>
-        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="nav-link discord-btn">
-          <i class="fa-brands fa-discord"></i> Discord
-        </a>
-      </div>
+function setStaffSession(active) {
+  if (active) sessionStorage.setItem(STAFF_SESSION_KEY, '1');
+  else sessionStorage.removeItem(STAFF_SESSION_KEY);
+}
 
-      <div class="nav-actions">
-        <button class="cfx-login-btn" id="cfxLoginBtn" title="Login with Cfx.re">
-          <i class="fa-solid fa-user-lock"></i>
-          <span id="cfxLoginLabel">Login Cfx.re</span>
-        </button>
+let allPackages = [];
+let cart = JSON.parse(localStorage.getItem('aegis-cart') || '[]');
+let siteSettings = JSON.parse(localStorage.getItem('aegis-settings') || '{}');
 
-        <button class="cart-btn" id="cartBtn" title="Cart">
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span class="cart-count" id="cartCount">0</span>
-        </button>
+// Approx rates from USD (display only — Tebex handles real payment currency)
+const RATES = {
+  USD: 1,
+  EUR: 0.92,
+  GBP: 0.79,
+  NZD: 1.68,
+  AUD: 1.53,
+  CAD: 1.36
+};
+const SYMBOLS = {
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  NZD: 'NZ$',
+  AUD: 'A$',
+  CAD: 'C$'
+};
 
-        <div class="theme-menu" id="themeMenu">
-          <button type="button" class="theme-menu-btn" id="themeMenuBtn" title="Themes" aria-expanded="false">
-            <i class="fa-solid fa-palette"></i>
-          </button>
-          <div class="theme-switcher" id="themeSwitcher" hidden>
-            <button class="theme-btn" data-theme="auto" title="Auto (Holiday)"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
-            <button class="theme-btn active" data-theme="cyber" title="Cyber Neon"><i class="fa-solid fa-bolt"></i></button>
-            <button class="theme-btn" data-theme="midnight" title="Midnight"><i class="fa-solid fa-moon"></i></button>
-            <button class="theme-btn" data-theme="emerald" title="Emerald"><i class="fa-solid fa-leaf"></i></button>
-            <button class="theme-btn" data-theme="crimson" title="Crimson"><i class="fa-solid fa-fire"></i></button>
-            <button class="theme-btn" data-theme="christmas" title="Christmas"><i class="fa-solid fa-tree"></i></button>
-            <button class="theme-btn" data-theme="halloween" title="Halloween"><i class="fa-solid fa-ghost"></i></button>
-            <button class="theme-btn" data-theme="valentine" title="Valentine"><i class="fa-solid fa-heart"></i></button>
-            <button class="theme-btn" data-theme="newyear" title="New Year"><i class="fa-solid fa-champagne-glasses"></i></button>
-          </div>
-        </div>
-        
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </nav>
+let userCurrency = localStorage.getItem('aegis-user-currency') || 'USD';
 
-  <!-- Login required banner -->
-  <div id="loginBanner" class="login-banner">
-    <div class="login-banner-inner">
-      <i class="fa-solid fa-shield-halved"></i>
-      <span>Login with your <strong>Cfx.re</strong> account to add scripts to your cart and purchase.</span>
-      <button class="btn btn-primary" id="cfxLoginBannerBtn"><i class="fa-solid fa-right-to-bracket"></i> Login with Cfx.re</button>
-    </div>
-  </div>
+// Cfx.re auth state (basket must be authorized before purchases)
+let cfxAuth = null;
+try { cfxAuth = JSON.parse(localStorage.getItem('aegis-cfx-auth') || 'null'); } catch (e) { cfxAuth = null; }
 
-  <!-- Staff announcement strip -->
-  <div id="announceBar" class="announce-bar" style="display:none;">
-    <div class="announce-bar-inner">
-      <i class="fa-solid fa-circle-info"></i>
-      <span id="announceBarText"></span>
-    </div>
-  </div>
+document.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
+  initNav();
+  initCartUI();
+  initProductModal();
+  initStaffPanel();
+  initStoreControls();
+  initFAQ();
+  initTicketSystem();
+  initCfxAuth();
+  initScrollReveal();
+  initNextLevelFX();
+  // Load shared settings.json so maintenance (and other public flags) match on every device
+  await loadSharedSettings();
+  applySiteSettings();
+  loadProducts();
+  handleAuthReturn();
+});
 
-  <!-- Maintenance overlay -->
-  <div id="maintenanceOverlay" class="maintenance-overlay" style="display:none;">
-    <div class="maintenance-card">
-      <div class="maintenance-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-      <h2>Under Maintenance</h2>
-      <p id="maintenanceMsg">We're upgrading the store. Please check back soon.</p>
-      <p class="maintenance-note">Staff can log in below to access the full site.</p>
+/* ========== NEXT-LEVEL FX ========== */
+function initNextLevelFX() {
+  // Skip heavy FX on touch / reduced motion
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!finePointer || reduceMotion) {
+    document.body.classList.add('no-custom-cursor');
+    return;
+  }
 
-      <button type="button" id="maintenanceStaffBtn" class="btn btn-secondary maintenance-staff-btn" onclick="window.openStaffPanel && window.openStaffPanel()">
-        <i class="fa-solid fa-user-shield"></i> Staff Access
-      </button>
+  document.body.classList.add('has-custom-cursor');
 
-    </div>
-  </div>
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  if (!dot || !ring) return;
 
-  <!-- Hero -->
-  <section id="home" class="hero">
-    <div class="hero-orb hero-orb-1"></div>
-    <div class="hero-orb hero-orb-2"></div>
-    <div class="hero-content">
-      <div class="hero-badge"><span class="pulse"></span> Live Store · Instant Keymaster Delivery</div>
-      <h1 class="hero-title">
-        Engineer.<br>Develop.<br>
-        <span class="gradient-text">Elevate.</span>
-      </h1>
-      <p class="hero-desc">
-        Performance-first FiveM scripts with cinematic UI polish. Buy here — secured by Tebex, delivered to Keymaster in seconds.
-      </p>
-      <div class="hero-buttons">
-        <a href="#store" class="btn btn-primary btn-lg btn-glow">
-          <i class="fa-solid fa-bag-shopping"></i> Browse Scripts
-        </a>
-        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg">
-          <i class="fa-brands fa-discord"></i> Join Discord
-        </a>
-      </div>
-      <div class="hero-stats">
-        <div class="stat">
-          <span class="stat-value">0.00ms</span>
-          <span class="stat-label">Idle Resmon</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value">QB · ESX · QBX</span>
-          <span class="stat-label">Frameworks</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value">Instant</span>
-          <span class="stat-label">Delivery</span>
-        </div>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="shield-container">
-        <div class="shield-ring"></div>
-        <div class="shield"><i class="fa-solid fa-shield-halved"></i></div>
-        <div class="orbit orbit-1"><span class="orbit-dot"></span></div>
-        <div class="orbit orbit-2"><span class="orbit-dot"></span></div>
-        <div class="orbit orbit-3"><span class="orbit-dot"></span></div>
-      </div>
-    </div>
-  </section>
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  let hovering = false;
 
-  <!-- Trust strip -->
-  <div class="trust-strip">
-    <div class="trust-inner">
-      <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Tebex Secured</div>
-      <div class="trust-item"><i class="fa-solid fa-bolt"></i> Instant Keymaster</div>
-      <div class="trust-item"><i class="fa-solid fa-code"></i> Open Configs</div>
-      <div class="trust-item"><i class="fa-solid fa-gauge-high"></i> Zero Idle Resmon</div>
-      <div class="trust-item"><i class="fa-brands fa-discord"></i> Active Support</div>
-    </div>
-  </div>
+  window.addEventListener('mousemove', (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px)`;
+  }, { passive: true });
 
-  <!-- LIVE STORE -->
-  <section id="store" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Live Store</span>
-        <h2 class="section-title">Scripts That Hit Different</h2>
-        <p class="section-desc">Live from Tebex. Premium packages, instant delivery — no leaving the site.</p>
-      </div>
+  function tickRing() {
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px, ${ry}px) scale(${hovering ? 1.55 : 1})`;
+    requestAnimationFrame(tickRing);
+  }
+  requestAnimationFrame(tickRing);
 
-      <div class="store-controls">
-        <div class="search-box">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="searchInput" placeholder="Search scripts..." autocomplete="off" />
-        </div>
-        <div class="store-actions">
-          <div class="currency-select-wrap">
-            <i class="fa-solid fa-arrow-down-short-wide"></i>
-            <select id="sortSelect" title="Sort products">
-              <option value="default">Sort: Default</option>
-              <option value="price-asc">Price: Low → High</option>
-              <option value="price-desc">Price: High → Low</option>
-              <option value="name-asc">Name: A → Z</option>
-              <option value="name-desc">Name: Z → A</option>
-              <option value="newest">Newest first</option>
-            </select>
-          </div>
-          <div class="currency-select-wrap">
-            <i class="fa-solid fa-coins"></i>
-            <select id="userCurrencySelect" title="Display currency">
-              <option value="USD">$ USD</option>
-              <option value="EUR">€ EUR</option>
-              <option value="GBP">£ GBP</option>
-              <option value="NZD">NZ$ NZD</option>
-              <option value="AUD">A$ AUD</option>
-              <option value="CAD">C$ CAD</option>
-            </select>
-          </div>
-          <button class="btn btn-secondary btn-refresh" id="refreshStoreBtn" title="Refresh products from Tebex">
-            <i class="fa-solid fa-arrows-rotate"></i> Refresh
-          </button>
-        </div>
-      </div>
-      <div class="filter-tabs" id="categoryTabs" style="margin-bottom:28px;">
-        <button class="filter-btn active" data-category="all">All</button>
-      </div>
-      <p class="currency-note" id="currencyNote">Prices shown in USD. Payment currency is handled securely by Tebex at checkout.</p>
+  const hoverSelector = 'a, button, .product-card, .feature-card, .btn, .nav-link, .staff-btn, input, select, textarea, [role="button"]';
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest(hoverSelector)) {
+      hovering = true;
+      document.body.classList.add('cursor-hover');
+    }
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest(hoverSelector)) {
+      hovering = false;
+      document.body.classList.remove('cursor-hover');
+    }
+  });
 
-      <div id="recentlyViewedWrap" class="recently-viewed" style="display:none;">
-        <div class="recently-viewed-head">
-          <h3><i class="fa-solid fa-clock-rotate-left"></i> Recently viewed</h3>
-          <button type="button" class="btn btn-secondary btn-sm" id="clearRecentBtn">Clear</button>
-        </div>
-        <div id="recentlyViewedGrid" class="recently-viewed-grid"></div>
-      </div>
+  // 3D tilt on product cards (delegated, re-applied after render via helper)
+  window.enableCardTilt = enableCardTilt;
+}
 
-      <div id="productsLoading" class="loading-state">
-        <div class="spinner"></div>
-        <p>Loading scripts from Tebex...</p>
-      </div>
+function enableCardTilt(root = document) {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      <div id="productsGrid" class="products-grid" style="display:none;"></div>
-      
-      <div id="productsError" class="error-state" style="display:none;">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-        <p>Could not load products. Please refresh the page.</p>
-      </div>
-    </div>
-  </section>
+  root.querySelectorAll('.product-card:not([data-tilt])').forEach(card => {
+    card.setAttribute('data-tilt', '1');
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rotY = (x - 0.5) * 12;
+      const rotX = (0.5 - y) * 10;
+      card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-6px) scale(1.02)`;
+      card.style.setProperty('--shine-x', `${x * 100}%`);
+      card.style.setProperty('--shine-y', `${y * 100}%`);
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
 
-  <!-- Features -->
-  <section id="features" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Why Aegis</span>
-        <h2 class="section-title">Built to Dominate</h2>
-        <p class="section-desc">Zero-bloat performance, glassmorphic UX, and support that actually shows up — made for real servers.</p>
-      </div>
-      <div class="features-grid">
-        <div class="feature-card reveal">
-          <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
-          <h3>Zero Idle Resmon</h3>
-          <p>Strictly optimized. 0.00ms idle on every resource — no frame-time tax on your server.</p>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><i class="fa-solid fa-palette"></i></div>
-          <h3>Glassmorphic UI</h3>
-          <p>Modern NUI with clean dark-mode experiences that feel native to FiveM.</p>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><i class="fa-solid fa-code"></i></div>
-          <h3>Open Configs</h3>
-          <p>Unencrypted configs + full translation support so you stay in control.</p>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
-          <h3>Multi-Framework</h3>
-          <p>QBCore • QBX • ESX Legacy • Standalone — drop in and go.</p>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
-          <h3>Real Support</h3>
-          <p>Active Discord help before and after purchase. No ghost towns.</p>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"><i class="fa-solid fa-rocket"></i></div>
-          <h3>Instant Delivery</h3>
-          <p>Paid → Keymaster in seconds. Install and run the same session.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+/**
+ * Shared site config (maintenance, promos, etc.) lives in settings.json next to index.html.
+ * Every visitor loads it, so maintenance is the same on phone, laptop, and all browsers.
+ * Staff still edit via the panel; on save we also download settings.json to upload to the host.
+ */
+async function loadSharedSettings() {
+  try {
+    const res = await fetch('settings.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return;
+    siteSettings = { ...siteSettings, ...data };
+    localStorage.setItem('aegis-settings', JSON.stringify(siteSettings));
+  } catch (e) {
+    // No settings.json yet or offline — fall back to this browser's localStorage only
+  }
+}
 
-  <!-- CTA Banner -->
-  <section class="cta-banner">
-    <div class="cta-inner">
-      <div class="cta-copy">
-        <h2>Ready to run the best?</h2>
-        <p>Browse the live store, add scripts to cart, and checkout with Cfx.re — or buy direct on Tebex.</p>
-      </div>
-      <div class="cta-actions">
-        <a href="#store" class="btn btn-primary btn-lg btn-glow"><i class="fa-solid fa-bag-shopping"></i> Open Store</a>
-        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg"><i class="fa-brands fa-discord"></i> Discord</a>
-      </div>
-    </div>
-  </section>
+function downloadSettingsJson() {
+  const blob = new Blob([JSON.stringify(siteSettings, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'settings.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
-  <!-- Knowledge base / Docs -->
-  <section id="docs" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Knowledge Base</span>
-        <h2 class="section-title">Docs &amp; Guides</h2>
-        <p class="section-desc">Setup tips, requirements, and answers before you open a ticket.</p>
-      </div>
-      <div class="docs-search-wrap">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="search" id="docsSearch" placeholder="Search docs..." autocomplete="off" />
-      </div>
-      <div class="docs-grid" id="docsGrid"></div>
-    </div>
-  </section>
+function initScrollReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach((el) => io.observe(el));
+}
 
-  <!-- Customer wall -->
-  <section id="customers" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Trusted By</span>
-        <h2 class="section-title">Customer Wall</h2>
-        <p class="section-desc">Servers running Aegis scripts in production.</p>
-      </div>
-      <div class="customers-grid" id="customersGrid"></div>
-    </div>
-  </section>
+function isLoggedIn() {
+  return !!(cfxAuth && cfxAuth.basketIdent);
+}
 
-  <!-- Status page -->
-  <section id="status" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Systems</span>
-        <h2 class="section-title">Status</h2>
-        <p class="section-desc">Live health checks for the store and related services.</p>
-      </div>
-      <div class="status-grid" id="statusGrid">
-        <div class="status-card" data-status="site">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Website</h4>
-            <p class="status-detail">Checking…</p>
-          </div>
-        </div>
-        <div class="status-card" data-status="tebex">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Tebex Store API</h4>
-            <p class="status-detail">Checking…</p>
-          </div>
-        </div>
-        <div class="status-card" data-status="settings">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Shared Settings</h4>
-            <p class="status-detail">Checking…</p>
-          </div>
-        </div>
-        <div class="status-card" data-status="discord">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Discord</h4>
-            <p class="status-detail">Community link</p>
-          </div>
-        </div>
-      </div>
-      <p class="status-updated" id="statusUpdated"></p>
-    </div>
-  </section>
+function initCfxAuth() {
+  updateLoginUI();
+  document.getElementById('cfxLoginBtn')?.addEventListener('click', startCfxLogin);
+  document.getElementById('cfxLoginBannerBtn')?.addEventListener('click', startCfxLogin);
+}
 
-  <!-- FAQ / Before You Check Out -->
-  <section id="support" class="section faq-section">
-    <div class="container">
-      <div class="faq-layout">
-        <div class="faq-left">
-          <span class="faq-label">GOOD TO KNOW</span>
-          <h2 class="faq-title">
-            BEFORE<br>
-            YOU<br>
-            <span class="faq-title-accent">CHECK<br>OUT.</span>
-          </h2>
-          <p class="faq-subtitle">
-            Questions about a product? Ask before you buy and we'll help you find the right fit.
-          </p>
-          <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="faq-discord-link">
-            ASK US ON DISCORD <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
+function updateLoginUI() {
+  const btn = document.getElementById('cfxLoginBtn');
+  const label = document.getElementById('cfxLoginLabel');
+  const banner = document.getElementById('loginBanner');
 
-        <div class="faq-right">
-          <div class="faq-item">
-            <button class="faq-question">
-              <span>How do I receive my purchase?</span>
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <div class="faq-answer">
-              <p>After payment, your package is delivered instantly through Cfx.re Keymaster. You'll get access in your Keymaster account and can install it on your server right away.</p>
-            </div>
-          </div>
+  if (isLoggedIn()) {
+    if (btn) btn.classList.add('logged-in');
+    if (label) label.textContent = cfxAuth.username ? cfxAuth.username : 'Logged in';
+    if (banner) banner.classList.add('hidden');
+  } else {
+    if (btn) btn.classList.remove('logged-in');
+    if (label) label.textContent = 'Login Cfx.re';
+    if (banner) banner.classList.remove('hidden');
+  }
+}
 
-          <div class="faq-item">
-            <button class="faq-question">
-              <span>Which frameworks are supported?</span>
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <div class="faq-answer">
-              <p>Most of our resources support QBCore, QBX, ESX Legacy, and Standalone. Check each product page for specific framework compatibility.</p>
-            </div>
-          </div>
+async function startCfxLogin() {
+  if (isLoggedIn()) {
+    // Allow logout
+    if (confirm('Log out of Cfx.re on this site?')) {
+      cfxAuth = null;
+      localStorage.removeItem('aegis-cfx-auth');
+      localStorage.removeItem('aegis-pending-cart');
+      localStorage.removeItem('aegis-pending-basket');
+      updateLoginUI();
+    }
+    return;
+  }
 
-          <div class="faq-item">
-            <button class="faq-question">
-              <span>Can I use a resource on multiple servers?</span>
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <div class="faq-answer">
-              <p>Licenses are typically tied to one server / Keymaster asset. If you need multi-server use, open a ticket on Discord and we can discuss options.</p>
-            </div>
-          </div>
+  const btn = document.getElementById('cfxLoginBtn');
+  const bannerBtn = document.getElementById('cfxLoginBannerBtn');
+  if (btn) btn.disabled = true;
+  if (bannerBtn) bannerBtn.disabled = true;
 
-          <div class="faq-item">
-            <button class="faq-question">
-              <span>Can you make something custom?</span>
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <div class="faq-answer">
-              <p>Yes. We take custom commissions depending on workload. Join Discord, open a ticket, and tell us what you need — we'll get back to you with details and pricing.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  try {
+    const cleanUrl = window.location.origin + window.location.pathname;
 
-  <!-- Support Tickets -->
-  <section id="tickets" class="section section-alt tickets-section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Support Desk</span>
-        <h2 class="section-title">Open a Ticket</h2>
-        <p class="section-desc">Need help with a purchase, install, or custom work? Submit a ticket and our team will respond.</p>
-      </div>
+    const basketRes = await fetch(`${API_BASE}/baskets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        complete_url: cleanUrl + '?success=1',
+        cancel_url: cleanUrl
+      })
+    });
+    if (!basketRes.ok) throw new Error('Basket create failed');
+    const basketData = await basketRes.json();
+    const basketIdent = basketData.data.ident;
 
-      <div class="tickets-layout">
-        <div class="ticket-form-card">
-          <h3><i class="fa-solid fa-ticket"></i> New Ticket</h3>
-          <form id="ticketForm" autocomplete="on">
-            <div class="ticket-form-grid">
-              <div class="form-field">
-                <label for="ticketName">Your name</label>
-                <input type="text" id="ticketName" required maxlength="80" placeholder="Display name" />
-              </div>
-              <div class="form-field">
-                <label for="ticketContact">Discord or email</label>
-                <input type="text" id="ticketContact" required maxlength="120" placeholder="user#0000 or email@example.com" />
-              </div>
-              <div class="form-field">
-                <label for="ticketCategory">Category</label>
-                <select id="ticketCategory" required>
-                  <option value="purchase">Purchase / Payment</option>
-                  <option value="install">Install / Setup</option>
-                  <option value="bug">Bug report</option>
-                  <option value="custom">Custom work</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="ticketProduct">Related product (optional)</label>
-                <input type="text" id="ticketProduct" maxlength="120" placeholder="Script name or package ID" />
-              </div>
-              <div class="form-field form-field-full">
-                <label for="ticketSubject">Subject</label>
-                <input type="text" id="ticketSubject" required maxlength="140" placeholder="Short summary" />
-              </div>
-              <div class="form-field form-field-full">
-                <label for="ticketMessage">Message</label>
-                <textarea id="ticketMessage" required rows="5" maxlength="4000" placeholder="Describe your issue or request in detail..."></textarea>
-              </div>
-            </div>
-            <div class="ticket-form-actions">
-              <button type="submit" class="btn btn-primary btn-lg" id="ticketSubmitBtn">
-                <i class="fa-solid fa-paper-plane"></i> Submit Ticket
+    localStorage.setItem('aegis-pending-basket', basketIdent);
+
+    // Put the basket ident in the return URL too, so login still works if storage is lost on the way back
+    const returnUrl = cleanUrl + '?cfx_auth=1&basket=' + encodeURIComponent(basketIdent);
+
+    const authRes = await fetch(
+      `${API_BASE}/baskets/${basketIdent}/auth?returnUrl=${encodeURIComponent(returnUrl)}`
+    );
+    if (!authRes.ok) throw new Error('Auth link failed');
+    const authData = await authRes.json();
+    const providers = Array.isArray(authData) ? authData : (authData.data || []);
+    const fivem = providers.find(p => /fivem|cfx/i.test(p.name || '')) || providers[0];
+
+    if (!fivem?.url) throw new Error('No Cfx login provider');
+    window.location.href = fivem.url;
+  } catch (err) {
+    console.error(err);
+    alert('Could not start Cfx.re login. Please try again or use Buy on Tebex.');
+    if (btn) btn.disabled = false;
+    if (bannerBtn) bannerBtn.disabled = false;
+  }
+}
+
+async function handleAuthReturn() {
+  const params = new URLSearchParams(window.location.search);
+
+  // Returned from Cfx login (be lenient: Tebex can mangle the query string)
+  const rawSearch = window.location.search;
+  if (rawSearch.includes('cfx_auth')) {
+    const urlBasket = (rawSearch.match(/basket=([A-Za-z0-9_-]+)/) || [])[1];
+    const basketIdent = urlBasket || localStorage.getItem('aegis-pending-basket');
+    window.history.replaceState({}, '', window.location.pathname);
+
+    let loginOk = false;
+    if (basketIdent) {
+      try {
+        const res = await fetch(`${API_BASE}/baskets/${basketIdent}`);
+        if (res.ok) {
+          const data = await res.json();
+          const basket = data.data || data;
+          // Only count as logged in if Tebex actually attached a Cfx.re user to the basket
+          if (basket.username || basket.username_id) {
+            cfxAuth = {
+              basketIdent,
+              username: basket.username || null,
+              usernameId: basket.username_id || null
+            };
+            localStorage.setItem('aegis-cfx-auth', JSON.stringify(cfxAuth));
+            localStorage.removeItem('aegis-pending-basket');
+            loginOk = true;
+          } else {
+            console.warn('Basket has no username yet - Cfx.re login not completed', basket);
+          }
+        } else {
+          console.error('Basket fetch failed', res.status, await res.text().catch(() => ''));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    } else {
+      console.error('Returned from Cfx.re but no basket ident found');
+    }
+    updateLoginUI();
+
+    if (!loginOk) {
+      alert('Cfx.re login did not complete. Please try again (open the browser console with F12 for details).');
+      return;
+    }
+
+    // If they had a pending checkout cart, continue
+    const pending = JSON.parse(localStorage.getItem('aegis-pending-cart') || '[]');
+    if (pending.length && isLoggedIn()) {
+      cart = pending;
+      saveCart();
+      updateCartUI();
+      localStorage.removeItem('aegis-pending-cart');
+      await completePurchase();
+    }
+    return;
+  }
+
+  // Legacy auth_return support
+  if (params.get('auth_return') === '1') {
+    await finishCheckoutAfterAuth();
+  }
+}
+
+function requireLogin(actionName = 'purchase') {
+  if (isLoggedIn()) return true;
+  alert('Please login with your Cfx.re account first before you can ' + actionName + '.');
+  startCfxLogin();
+  return false;
+}
+
+function initFAQ() {
+  document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+}
+
+function initStoreControls() {
+  // Refresh button
+  const refreshBtn = document.getElementById('refreshStoreBtn');
+  refreshBtn?.addEventListener('click', async () => {
+    refreshBtn.classList.add('spinning');
+    refreshBtn.disabled = true;
+    await loadProducts(true);
+    refreshBtn.classList.remove('spinning');
+    refreshBtn.disabled = false;
+  });
+
+  // User currency selector
+  const curSelect = document.getElementById('userCurrencySelect');
+  if (curSelect) {
+    curSelect.value = userCurrency;
+    curSelect.addEventListener('change', () => {
+      userCurrency = curSelect.value;
+      localStorage.setItem('aegis-user-currency', userCurrency);
+      updateCurrencyNote();
+      if (allPackages.length) {
+        const activeCat = document.querySelector('.filter-btn.active')?.dataset.category || 'all';
+        filterProducts(activeCat, document.getElementById('searchInput')?.value || '');
+      }
+      updateCartUI();
+    });
+  }
+  updateCurrencyNote();
+}
+
+function updateCurrencyNote() {
+  const note = document.getElementById('currencyNote');
+  if (!note) return;
+  const name = userCurrency;
+  note.textContent = `Prices shown in ${name} (approx). Final payment currency is handled securely by Tebex at checkout.`;
+}
+
+/* ========== THEME ========== */
+function getHolidayTheme() {
+  const now = new Date();
+  const month = now.getMonth() + 1; // 1-12
+  const day = now.getDate();
+
+  // Christmas: Dec 1 – Dec 26
+  if (month === 12 && day <= 26) return 'christmas';
+  // New Year: Dec 27 – Jan 3
+  if ((month === 12 && day >= 27) || (month === 1 && day <= 3)) return 'newyear';
+  // Valentine: Feb 1 – Feb 15
+  if (month === 2 && day <= 15) return 'valentine';
+  // Halloween: Oct 15 – Nov 2
+  if ((month === 10 && day >= 15) || (month === 11 && day <= 2)) return 'halloween';
+
+  return 'cyber'; // default outside holidays
+}
+
+function initTheme() {
+  const btns = document.querySelectorAll('.theme-btn');
+  let saved = localStorage.getItem('aegis-theme') || 'auto';
+
+  const resolved = saved === 'auto' ? getHolidayTheme() : saved;
+  applyTheme(resolved, saved);
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const choice = btn.dataset.theme;
+      localStorage.setItem('aegis-theme', choice);
+      const resolved = choice === 'auto' ? getHolidayTheme() : choice;
+      applyTheme(resolved, choice);
+    });
+  });
+}
+
+function applyTheme(theme, selectedKey) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('.theme-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === selectedKey);
+  });
+  spawnThemeParticles(theme);
+}
+
+/* ========== THEME PARTICLES ========== */
+function spawnThemeParticles(theme) {
+  const container = document.getElementById('themeParticles');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const configs = {
+    christmas: { chars: ['❄', '❅', '❆', '🎄'], count: 35, duration: [8, 16] },
+    halloween: { chars: ['🎃', '👻', '🦇', '🍂'], count: 28, duration: [7, 14] },
+    valentine: { chars: ['❤', '💕', '💗', '✨'], count: 30, duration: [8, 15] },
+    newyear:   { chars: ['✨', '★', '✦', '🎇'], count: 40, duration: [6, 12] },
+    cyber:     { chars: ['·', '✦', '•'], count: 18, duration: [10, 18] },
+    midnight:  { chars: ['·', '•'], count: 15, duration: [12, 20] },
+    emerald:   { chars: ['🍃', '·'], count: 20, duration: [9, 16] },
+    crimson:   { chars: ['·', '•'], count: 16, duration: [10, 17] }
+  };
+
+  const cfg = configs[theme] || configs.cyber;
+
+  for (let i = 0; i < cfg.count; i++) {
+    const el = document.createElement('span');
+    el.className = 'particle';
+    el.textContent = cfg.chars[Math.floor(Math.random() * cfg.chars.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (10 + Math.random() * 14) + 'px';
+    el.style.animationDuration = (cfg.duration[0] + Math.random() * (cfg.duration[1] - cfg.duration[0])) + 's';
+    el.style.animationDelay = (Math.random() * 8) + 's';
+    el.style.opacity = 0.4 + Math.random() * 0.5;
+    container.appendChild(el);
+  }
+}
+
+/* ========== NAV ========== */
+function initNav() {
+  const navbar = document.getElementById('navbar');
+  const mobileToggle = document.getElementById('mobileToggle');
+  const navLinks = document.getElementById('navLinks');
+
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 40));
+  mobileToggle?.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks?.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+}
+
+/* ========== SITE SETTINGS / PROMO ========== */
+function getDiscordUrl() {
+  return siteSettings.discordUrl || 'https://discord.gg/JWvzgqJDh5';
+}
+function getTebexBase() {
+  const base = (siteSettings.tebexUrl || 'https://nz-roleplay.tebex.io/').replace(/\/?$/, '/');
+  return base;
+}
+
+function applySiteSettings() {
+  const banner = document.getElementById('promoBanner');
+  const text1 = document.getElementById('promoText');
+  const text2 = document.getElementById('promoText2');
+  const codeWrap1 = document.getElementById('promoCodeWrap');
+  const codeWrap2 = document.getElementById('promoCodeWrap2');
+  const code1 = document.getElementById('promoCode');
+  const code2 = document.getElementById('promoCode2');
+
+  if (siteSettings.promoActive && siteSettings.promoText) {
+    text1.textContent = siteSettings.promoText;
+    text2.textContent = siteSettings.promoText;
+
+    if (siteSettings.promoCode) {
+      code1.textContent = siteSettings.promoCode;
+      code2.textContent = siteSettings.promoCode;
+      codeWrap1.style.display = 'inline-flex';
+      codeWrap2.style.display = 'inline-flex';
+    } else {
+      codeWrap1.style.display = 'none';
+      codeWrap2.style.display = 'none';
+    }
+
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  // Announcement bar
+  const announceBar = document.getElementById('announceBar');
+  const announceText = document.getElementById('announceBarText');
+  if (announceBar && announceText) {
+    if (siteSettings.announceActive && siteSettings.announceText) {
+      announceText.textContent = siteSettings.announceText;
+      announceBar.style.display = 'block';
+    } else {
+      announceBar.style.display = 'none';
+    }
+  }
+
+  // Maintenance — visible to everyone except authenticated staff
+  const maint = document.getElementById('maintenanceOverlay');
+  const maintMsg = document.getElementById('maintenanceMsg');
+  if (maint) {
+    const showMaint = !!siteSettings.maintenanceActive && !isStaffSession();
+    if (showMaint) {
+      if (maintMsg) maintMsg.textContent = siteSettings.maintenanceMsg || "We're upgrading the store. Please check back soon.";
+      maint.style.display = 'flex';
+    } else {
+      maint.style.display = 'none';
+    }
+  }
+  // Optional staff-bypass badge in footer area
+  let badge = document.getElementById('staffBypassBadge');
+  if (siteSettings.maintenanceActive && isStaffSession()) {
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'staffBypassBadge';
+      badge.className = 'staff-bypass-badge';
+      badge.innerHTML = '<i class="fa-solid fa-user-shield"></i> Staff view — maintenance is on for visitors';
+      document.body.appendChild(badge);
+    }
+    badge.style.display = 'flex';
+  } else if (badge) {
+    badge.style.display = 'none';
+  }
+
+  // Hero message
+  const heroDesc = document.querySelector('.hero-desc');
+  if (heroDesc) {
+    if (siteSettings.heroMsg) heroDesc.textContent = siteSettings.heroMsg;
+  }
+
+  // Hero gradient word
+  const gradient = document.querySelector('.hero-title .gradient-text');
+  if (gradient) {
+    gradient.textContent = siteSettings.heroTitleWord || 'Elevate.';
+  }
+
+  // Footer tagline
+  const footerBrandP = document.querySelector('.footer-brand p');
+  if (footerBrandP && siteSettings.footerTagline) {
+    footerBrandP.textContent = siteSettings.footerTagline;
+  }
+
+  // Discord / Tebex links across page
+  const discord = getDiscordUrl();
+  const tebex = getTebexBase().replace(/\/$/, '');
+  document.querySelectorAll('a[href*="discord.gg"], a[href*="discord.com"]').forEach(a => {
+    a.href = discord;
+  });
+  document.querySelectorAll('a[href*="tebex.io"]').forEach(a => {
+    // Keep package-specific links; only update plain store links without /package/
+    if (!/\/package\//.test(a.getAttribute('href') || '')) {
+      a.href = tebex;
+    }
+  });
+
+  // Forced theme
+  if (siteSettings.forcedTheme) {
+    document.documentElement.setAttribute('data-theme', siteSettings.forcedTheme);
+    document.querySelectorAll('.theme-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === siteSettings.forcedTheme);
+    });
+  }
+
+  // Branding - site name
+  const logoText = document.getElementById('logoText');
+  if (logoText && siteSettings.siteName) {
+    logoText.innerHTML = siteSettings.siteName;
+  } else if (logoText && !siteSettings.siteName) {
+    logoText.innerHTML = 'AEGIS<span class="logo-accent">DEV</span>';
+  }
+
+  // Branding - logo image
+  const logoIcon = document.getElementById('logoIcon');
+  if (logoIcon) {
+    if (siteSettings.logoData || siteSettings.logoUrl) {
+      const src = siteSettings.logoData || siteSettings.logoUrl;
+      logoIcon.innerHTML = `<img src="${src}" alt="Logo" />`;
+      logoIcon.classList.add('has-image');
+    } else {
+      logoIcon.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+      logoIcon.classList.remove('has-image');
+    }
+  }
+
+  // Update document title
+  if (siteSettings.siteName) {
+    document.title = siteSettings.siteName + ' — Premium FiveM Scripts';
+  }
+
+  // Dismiss promo (only once)
+  const closeBtn = document.getElementById('promoClose');
+  if (closeBtn && !closeBtn.dataset.bound) {
+    closeBtn.dataset.bound = '1';
+    closeBtn.addEventListener('click', () => {
+      banner.style.display = 'none';
+    });
+  }
+}
+
+function saveSettings(opts = {}) {
+  localStorage.setItem('aegis-settings', JSON.stringify(siteSettings));
+  applySiteSettings();
+  // When public/shared flags change, offer the file every device must load
+  if (opts.downloadShared !== false && opts.shared) {
+    downloadSettingsJson();
+  }
+}
+
+/* ========== STAFF PANEL ========== */
+function fillStaffForm() {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  set('promoInput', siteSettings.promoText || '');
+  set('promoCodeInput', siteSettings.promoCode || '');
+  set('promoActive', siteSettings.promoActive ? 'true' : 'false');
+  set('heroMsgInput', siteSettings.heroMsg || '');
+  set('heroTitleInput', siteSettings.heroTitleWord || '');
+  set('announceInput', siteSettings.announceText || '');
+  set('announceActive', siteSettings.announceActive ? 'true' : 'false');
+  set('footerTaglineInput', siteSettings.footerTagline || '');
+  set('siteNameInput', siteSettings.siteName || '');
+  set('logoUrlInput', siteSettings.logoUrl || '');
+  set('currencySelect', siteSettings.currency || '$');
+  set('discordUrlInput', siteSettings.discordUrl || '');
+  set('tebexUrlInput', siteSettings.tebexUrl || '');
+  set('featuredPackageInput', siteSettings.featuredPackageId || '');
+  set('maintenanceActive', siteSettings.maintenanceActive ? 'true' : 'false');
+  set('maintenanceMsgInput', siteSettings.maintenanceMsg || '');
+  set('forcedThemeSelect', siteSettings.forcedTheme || '');
+  refreshStaffDashboard();
+}
+
+function refreshStaffDashboard() {
+  const products = document.getElementById('statProducts');
+  const cartEl = document.getElementById('statCart');
+  const promo = document.getElementById('statPromo');
+  const maint = document.getElementById('statMaint');
+  if (products) products.textContent = String(allPackages.length);
+  if (cartEl) cartEl.textContent = String(cart.length);
+  if (promo) promo.textContent = siteSettings.promoActive ? 'Live' : 'Off';
+  if (maint) maint.textContent = siteSettings.maintenanceActive ? 'ON' : 'Off';
+
+  const list = document.getElementById('staffProductList');
+  if (!list) return;
+  if (!allPackages.length) {
+    list.innerHTML = '<p class="staff-muted">No products loaded yet. Click Refresh products.</p>';
+    return;
+  }
+  list.innerHTML = allPackages.map(p => {
+    const featured = Number(siteSettings.featuredPackageId) === Number(p.id);
+    return `<div class="staff-product-row">
+      <span class="spid">#${p.id}</span>
+      <span class="spname">${p.name}${featured ? ' <em>FEATURED</em>' : ''}</span>
+      <span class="spprice">${formatPrice(p.total_price)}</span>
+    </div>`;
+  }).join('');
+}
+
+function syncStaffLoginUI() {
+  const loginEl = document.getElementById('staffLogin');
+  const dashEl = document.getElementById('staffDashboard');
+  if (!loginEl || !dashEl) return;
+  if (isStaffSession()) {
+    loginEl.style.display = 'none';
+    dashEl.style.display = 'block';
+  } else {
+    loginEl.style.display = 'block';
+    dashEl.style.display = 'none';
+  }
+}
+
+function openStaffPanel() {
+  const overlay = document.getElementById('staffOverlay');
+  const panel = document.getElementById('staffPanel');
+  if (!overlay || !panel) {
+    console.error('Staff panel elements not found');
+    return;
+  }
+  overlay.classList.add('open');
+  panel.classList.add('open');
+  syncStaffLoginUI();
+  try { fillStaffForm(); } catch (e) { console.warn('fillStaffForm', e); }
+}
+// Expose globally so the maintenance button (and inline handlers) always work
+window.openStaffPanel = openStaffPanel;
+
+function initStaffPanel() {
+  const staffBtn = document.getElementById('staffBtn');
+  const maintenanceStaffBtn = document.getElementById('maintenanceStaffBtn');
+  const overlay = document.getElementById('staffOverlay');
+  const panel = document.getElementById('staffPanel');
+  const closeBtn = document.getElementById('staffClose');
+  const loginBtn = document.getElementById('staffLoginBtn');
+  const passwordInput = document.getElementById('staffPassword');
+  const logoutBtn = document.getElementById('staffLogout');
+
+  staffBtn?.addEventListener('click', openStaffPanel);
+  maintenanceStaffBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openStaffPanel();
+  });
+
+  // Logo file upload → base64
+  document.getElementById('logoFileInput')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      siteSettings.logoData = reader.result;
+      siteSettings.logoUrl = '';
+      document.getElementById('logoUrlInput').value = '';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function closeStaff() {
+    overlay.classList.remove('open');
+    panel.classList.remove('open');
+    document.getElementById('staffError').style.display = 'none';
+    passwordInput.value = '';
+  }
+
+  closeBtn.addEventListener('click', closeStaff);
+  overlay.addEventListener('click', closeStaff);
+
+  loginBtn.addEventListener('click', tryLogin);
+  passwordInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryLogin();
+  });
+
+  function tryLogin() {
+    if (passwordInput.value === STAFF_PASSWORD) {
+      setStaffSession(true);
+      document.getElementById('staffLogin').style.display = 'none';
+      document.getElementById('staffDashboard').style.display = 'block';
+      document.getElementById('staffError').style.display = 'none';
+      refreshStaffDashboard();
+      // Unlock the live site for this staff session while maintenance stays on for visitors
+      applySiteSettings();
+    } else {
+      document.getElementById('staffError').style.display = 'block';
+    }
+  }
+
+  logoutBtn.addEventListener('click', () => {
+    setStaffSession(false);
+    document.getElementById('staffLogin').style.display = 'block';
+    document.getElementById('staffDashboard').style.display = 'none';
+    passwordInput.value = '';
+    // Re-apply so maintenance overlay returns if still active
+    applySiteSettings();
+  });
+
+  // Tab navigation
+  const tabTitles = {
+    dashboard: 'Dashboard',
+    promo: 'Promotions',
+    content: 'Content',
+    branding: 'Branding',
+    store: 'Store',
+    tickets: 'Tickets',
+    tools: 'Tools',
+    info: 'Info'
+  };
+  document.querySelectorAll('.staff-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.staff-nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.staff-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + tab)?.classList.add('active');
+      const titleEl = document.getElementById('staffTabTitle');
+      if (titleEl) titleEl.textContent = tabTitles[tab] || 'Staff';
+      if (tab === 'dashboard') refreshStaffDashboard();
+      if (tab === 'tickets') {
+        const wh = document.getElementById('ticketWebhookInput');
+        if (wh) wh.value = siteSettings.ticketWebhook || '';
+        renderStaffTickets();
+      }
+    });
+  });
+
+  document.getElementById('saveTicketWebhookBtn')?.addEventListener('click', () => {
+    siteSettings.ticketWebhook = document.getElementById('ticketWebhookInput')?.value.trim() || '';
+    saveSettings();
+    alert('Webhook saved.');
+  });
+  document.getElementById('staffRefreshTicketsBtn')?.addEventListener('click', renderStaffTickets);
+  document.getElementById('staffTicketFilter')?.addEventListener('change', renderStaffTickets);
+
+  // Save promo
+  document.getElementById('savePromoBtn')?.addEventListener('click', () => {
+    siteSettings.promoText = document.getElementById('promoInput').value.trim();
+    siteSettings.promoCode = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+    siteSettings.promoActive = document.getElementById('promoActive').value === 'true';
+    saveSettings();
+    refreshStaffDashboard();
+    alert('Promotion saved!');
+  });
+
+  // Save content
+  document.getElementById('saveHeroBtn')?.addEventListener('click', () => {
+    siteSettings.heroMsg = document.getElementById('heroMsgInput').value.trim();
+    siteSettings.heroTitleWord = document.getElementById('heroTitleInput').value.trim();
+    siteSettings.announceText = document.getElementById('announceInput').value.trim();
+    siteSettings.announceActive = document.getElementById('announceActive').value === 'true';
+    siteSettings.footerTagline = document.getElementById('footerTaglineInput').value.trim();
+    saveSettings();
+    alert('Content saved!');
+  });
+
+  // Save branding
+  document.getElementById('saveBrandingBtn')?.addEventListener('click', () => {
+    siteSettings.siteName = document.getElementById('siteNameInput').value.trim();
+    const url = document.getElementById('logoUrlInput').value.trim();
+    if (url) {
+      siteSettings.logoUrl = url;
+      siteSettings.logoData = '';
+    }
+    siteSettings.currency = document.getElementById('currencySelect').value || '$';
+    saveSettings();
+    if (allPackages.length) renderProducts(allPackages);
+    updateCartUI();
+    alert('Branding saved!');
+  });
+
+  // Save store
+  document.getElementById('saveStoreBtn')?.addEventListener('click', () => {
+    siteSettings.discordUrl = document.getElementById('discordUrlInput').value.trim();
+    siteSettings.tebexUrl = document.getElementById('tebexUrlInput').value.trim();
+    const feat = document.getElementById('featuredPackageInput').value.trim();
+    siteSettings.featuredPackageId = feat ? Number(feat) : '';
+    siteSettings.maintenanceActive = document.getElementById('maintenanceActive').value === 'true';
+    siteSettings.maintenanceMsg = document.getElementById('maintenanceMsgInput').value.trim();
+    siteSettings.forcedTheme = document.getElementById('forcedThemeSelect').value || '';
+    saveSettings({ shared: true });
+    if (allPackages.length) renderProducts(allPackages);
+    refreshStaffDashboard();
+    alert('Store settings saved!\n\nA settings.json file was downloaded.\nUpload it next to index.html on your host so phones and other devices get the same maintenance mode.');
+  });
+
+  // Quick actions
+  document.getElementById('staffRefreshProducts')?.addEventListener('click', async () => {
+    await loadProducts(true);
+    refreshStaffDashboard();
+    alert('Products refreshed.');
+  });
+  document.getElementById('staffClearCart')?.addEventListener('click', () => {
+    cart = [];
+    saveCart();
+    updateCartUI();
+    refreshStaffDashboard();
+    alert('Cart cleared.');
+  });
+  document.getElementById('staffTogglePromo')?.addEventListener('click', () => {
+    siteSettings.promoActive = !siteSettings.promoActive;
+    if (siteSettings.promoActive && !siteSettings.promoText) {
+      siteSettings.promoText = 'Special offer live — check the store!';
+    }
+    saveSettings();
+    fillStaffForm();
+  });
+  document.getElementById('staffToggleMaint')?.addEventListener('click', () => {
+    siteSettings.maintenanceActive = !siteSettings.maintenanceActive;
+    saveSettings({ shared: true });
+    fillStaffForm();
+    alert(
+      (siteSettings.maintenanceActive ? 'Maintenance ON' : 'Maintenance OFF') +
+      ' for this browser.\n\nsettings.json was downloaded — upload it next to index.html on your host so every device (phone, other PCs) sees the same status.'
+    );
+  });
+
+  // Tools
+  document.getElementById('exportSettingsBtn')?.addEventListener('click', () => {
+    downloadSettingsJson();
+    alert('Downloaded settings.json\n\nUpload this file next to index.html on your website host so all devices share the same settings (including maintenance mode).');
+  });
+  document.getElementById('importSettingsInput')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || typeof data !== 'object') throw new Error('Invalid');
+        siteSettings = data;
+        saveSettings();
+        fillStaffForm();
+        if (allPackages.length) renderProducts(allPackages);
+        alert('Settings imported.');
+      } catch (err) {
+        alert('Could not import settings file.');
+      }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('resetSettingsBtn')?.addEventListener('click', () => {
+    if (!confirm('Reset all site settings in this browser?')) return;
+    siteSettings = {};
+    localStorage.removeItem('aegis-settings');
+    applySiteSettings();
+    fillStaffForm();
+    if (allPackages.length) renderProducts(allPackages);
+    alert('Settings reset.');
+  });
+  document.getElementById('clearCfxSessionBtn')?.addEventListener('click', () => {
+    cfxAuth = null;
+    localStorage.removeItem('aegis-cfx-auth');
+    localStorage.removeItem('aegis-pending-basket');
+    localStorage.removeItem('aegis-pending-cart');
+    updateLoginUI();
+    alert('Cfx session cleared.');
+  });
+}
+
+/* ========== LOAD PRODUCTS ========== */
+let storeEventsBound = false;
+
+async function loadProducts(isRefresh = false) {
+  const loading = document.getElementById('productsLoading');
+  const grid = document.getElementById('productsGrid');
+  const error = document.getElementById('productsError');
+
+  if (!isRefresh) {
+    loading.style.display = 'block';
+    grid.style.display = 'none';
+    error.style.display = 'none';
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/packages`);
+    if (!res.ok) throw new Error('Failed to fetch');
+    const json = await res.json();
+    allPackages = json.data || [];
+
+    // Rebuild category tabs
+    const tabs = document.getElementById('categoryTabs');
+    const currentCat = tabs.querySelector('.filter-btn.active')?.dataset.category || 'all';
+    tabs.innerHTML = '<button class="filter-btn" data-category="all">All</button>';
+
+    const cats = new Set();
+    allPackages.forEach(p => { if (p.category?.name) cats.add(p.category.name); });
+    cats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn';
+      btn.dataset.category = cat;
+      btn.textContent = cat;
+      tabs.appendChild(btn);
+    });
+
+    // Bind tab clicks
+    tabs.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => filterProducts(btn.dataset.category));
+      if (btn.dataset.category === currentCat) btn.classList.add('active');
+    });
+    if (!tabs.querySelector('.filter-btn.active')) {
+      tabs.querySelector('[data-category="all"]')?.classList.add('active');
+    }
+
+    // Search (bind once)
+    if (!storeEventsBound) {
+      document.getElementById('searchInput')?.addEventListener('input', (e) => {
+        filterProducts(document.querySelector('.filter-btn.active')?.dataset.category || 'all', e.target.value);
+      });
+      storeEventsBound = true;
+    }
+
+    const active = document.querySelector('.filter-btn.active')?.dataset.category || 'all';
+    filterProducts(active, document.getElementById('searchInput')?.value || '');
+    loading.style.display = 'none';
+    grid.style.display = 'grid';
+    error.style.display = 'none';
+  } catch (err) {
+    console.error(err);
+    loading.style.display = 'none';
+    if (!allPackages.length) error.style.display = 'block';
+  }
+}
+
+function filterProducts(category, search = '') {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.category === category));
+  let filtered = allPackages;
+  if (category !== 'all') filtered = filtered.filter(p => p.category?.name === category);
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
+  }
+  renderProducts(filtered);
+}
+
+function currencySymbol() {
+  return SYMBOLS[userCurrency] || siteSettings.currency || '$';
+}
+
+function convertPrice(usdAmount) {
+  const rate = RATES[userCurrency] || 1;
+  return Math.round(usdAmount * rate * 100) / 100;
+}
+
+function formatPrice(usdAmount) {
+  if (usdAmount === 0) return 'FREE';
+  const converted = convertPrice(usdAmount);
+  return currencySymbol() + converted;
+}
+
+function renderProducts(packages) {
+  const grid = document.getElementById('productsGrid');
+  if (packages.length === 0) {
+    grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;">No scripts found.</p>`;
+    return;
+  }
+
+  const tebexBase = getTebexBase();
+  const featuredId = Number(siteSettings.featuredPackageId) || null;
+
+  grid.innerHTML = packages.map(pkg => {
+    const isFree = pkg.total_price === 0;
+    const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
+    const isFeatured = featuredId && Number(pkg.id) === featuredId;
+    const priceHtml = hasDiscount
+      ? `<span class="original">${formatPrice(pkg.base_price)}</span>${formatPrice(pkg.total_price)}`
+      : formatPrice(pkg.total_price);
+
+    const image = pkg.image || (pkg.media && pkg.media[0]?.url);
+    const desc = (pkg.description || '').replace(/<[^>]*>/g, '').slice(0, 110);
+    const cat = pkg.category?.name || 'Script';
+
+    return `
+      <div class="product-card reveal${isFeatured ? ' featured' : ''}" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
+        ${isFeatured ? '<div class="featured-badge">FEATURED</div>' : ''}
+        ${hasDiscount ? '<div class="sale-badge">SALE</div>' : ''}
+        ${image 
+          ? `<img src="${image}" alt="${pkg.name}" class="product-image" loading="lazy" />`
+          : `<div class="product-image-placeholder"><i class="fa-solid fa-code"></i></div>`}
+        <span class="product-view-hint"><i class="fa-solid fa-expand"></i> View details</span>
+        <div class="product-body">
+          <div class="product-category">${cat}</div>
+          <h3>${pkg.name}</h3>
+          <p class="product-desc">${desc || 'Premium FiveM resource'}</p>
+          <div class="product-footer">
+            <span class="product-price ${isFree ? 'free' : ''}">${priceHtml}</span>
+            <div class="product-actions">
+              <button class="btn btn-primary btn-buy" onclick="event.stopPropagation(); addToCart(${pkg.id})">
+                <i class="fa-solid fa-cart-plus"></i> Add
               </button>
-              <p class="ticket-form-note">You'll get a ticket ID to track status. For urgent help, also reach us on Discord.</p>
+              <a class="btn btn-secondary btn-buy" href="${tebexBase}package/${pkg.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+                <i class="fa-solid fa-bolt"></i> Buy
+              </a>
             </div>
-            <div id="ticketFormSuccess" class="ticket-success" style="display:none;"></div>
-          </form>
-        </div>
-
-        <div class="ticket-list-card">
-          <div class="ticket-list-head">
-            <h3><i class="fa-solid fa-inbox"></i> Your Tickets</h3>
-            <button type="button" class="btn btn-secondary btn-sm" id="refreshMyTicketsBtn" title="Refresh">
-              <i class="fa-solid fa-arrows-rotate"></i>
-            </button>
-          </div>
-          <div id="myTicketsList" class="my-tickets-list">
-            <p class="staff-muted">No tickets yet. Submit one on the left.</p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    `;
+  }).join('');
 
-  <!-- Ticket detail modal -->
-  <div class="ticket-modal-overlay" id="ticketModalOverlay"></div>
-  <div class="ticket-modal" id="ticketModal" role="dialog" aria-modal="true">
-    <button class="ticket-modal-close" id="ticketModalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-    <div class="ticket-modal-body" id="ticketModalBody"></div>
-  </div>
+  // Click / keyboard open product details
+  grid.querySelectorAll('.product-card').forEach(card => {
+    const open = () => openProductDetail(Number(card.dataset.packageId));
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+  // Stagger reveal for newly rendered cards
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.product-card.reveal').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), Math.min(i * 60, 480));
+    });
+    if (typeof enableCardTilt === 'function') enableCardTilt(grid);
+  });
+}
 
-  <!-- Product Detail Modal -->
-  <div class="product-modal-overlay" id="productModalOverlay"></div>
-  <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
-    <button class="product-modal-close" id="productModalClose" title="Close" aria-label="Close product details">
-      <i class="fa-solid fa-xmark"></i>
+/* ========== PRODUCT DETAIL MODAL ========== */
+function initProductModal() {
+  const overlay = document.getElementById('productModalOverlay');
+  const closeBtn = document.getElementById('productModalClose');
+  if (overlay) overlay.addEventListener('click', closeProductDetail);
+  if (closeBtn) closeBtn.addEventListener('click', closeProductDetail);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('productModal')?.classList.contains('open')) {
+      closeProductDetail();
+    }
+  });
+}
+
+function sanitizeProductHtml(html) {
+  if (!html) return '';
+  // Allow a safe subset of tags commonly used in Tebex descriptions
+  const allowed = /<\/?(?:p|br|ul|ol|li|strong|b|em|i|u|h[1-6]|a|span|div|img)(?:\s[^>]*)?>/gi;
+  let out = String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
+    .replace(/javascript:/gi, '');
+  // Strip disallowed tags while keeping text
+  out = out.replace(/<\/?([a-z0-9]+)(?:\s[^>]*)?>/gi, (match, tag) => {
+    if (/^(p|br|ul|ol|li|strong|b|em|i|u|h[1-6]|a|span|div|img)$/i.test(tag)) return match;
+    return '';
+  });
+  return out;
+}
+
+function openProductDetail(packageId) {
+  const pkg = allPackages.find(p => p.id === packageId);
+  if (!pkg) return;
+
+  const modal = document.getElementById('productModal');
+  const overlay = document.getElementById('productModalOverlay');
+  if (!modal || !overlay) return;
+
+  const isFree = pkg.total_price === 0;
+  const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
+  const priceHtml = hasDiscount
+    ? `<span class="original">${formatPrice(pkg.base_price)}</span> ${formatPrice(pkg.total_price)}`
+    : formatPrice(pkg.total_price);
+
+  const image = pkg.image || (pkg.media && pkg.media[0]?.url);
+  const cat = pkg.category?.name || 'Script';
+  const rawDesc = pkg.description || '';
+  const hasHtml = /<[a-z][\s\S]*>/i.test(rawDesc);
+  const descHtml = hasHtml
+    ? sanitizeProductHtml(rawDesc)
+    : `<p>${(rawDesc || 'Premium FiveM resource').replace(/</g, '&lt;')}</p>`;
+
+  document.getElementById('productModalMedia').innerHTML = image
+    ? `<img src="${image}" alt="${pkg.name.replace(/"/g, '&quot;')}" />`
+    : `<div class="product-modal-placeholder"><i class="fa-solid fa-code"></i></div>`;
+
+  document.getElementById('productModalCategory').textContent = cat;
+  document.getElementById('productModalTitle').textContent = pkg.name;
+  document.getElementById('productModalPrice').innerHTML = `<span class="${isFree ? 'free' : ''}">${priceHtml}</span>`;
+  document.getElementById('productModalDesc').innerHTML = descHtml;
+  document.getElementById('productModalActions').innerHTML = `
+    <button class="btn btn-primary btn-lg" onclick="addToCart(${pkg.id}); closeProductDetail();">
+      <i class="fa-solid fa-cart-plus"></i> Add to Cart
     </button>
-    <div class="product-modal-media" id="productModalMedia"></div>
-    <div class="product-modal-body">
-      <div class="product-modal-category" id="productModalCategory"></div>
-      <h2 class="product-modal-title" id="productModalTitle"></h2>
-      <div class="product-modal-price" id="productModalPrice"></div>
-      <div class="product-modal-desc" id="productModalDesc"></div>
-      <div class="product-requirements" id="productRequirements" style="display:none;">
-        <h4><i class="fa-solid fa-list-check"></i> Requirements</h4>
-        <ul id="productRequirementsList"></ul>
-      </div>
-      <div class="product-modal-actions" id="productModalActions"></div>
-    </div>
-  </div>
+    <a class="btn btn-secondary btn-lg" href="${getTebexBase()}package/${pkg.id}" target="_blank" rel="noopener">
+      <i class="fa-solid fa-bolt"></i> Buy on Tebex
+    </a>
+  `;
 
-  <!-- Cart Sidebar -->
-  <div class="cart-overlay" id="cartOverlay"></div>
-  <aside class="cart-sidebar" id="cartSidebar">
-    <div class="cart-header">
-      <h3>Your Cart</h3>
-      <button class="cart-close" id="cartClose"><i class="fa-solid fa-xmark"></i></button>
+  modal.classList.add('open');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProductDetail() {
+  document.getElementById('productModal')?.classList.remove('open');
+  document.getElementById('productModalOverlay')?.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ========== CART ========== */
+function initCartUI() {
+  document.getElementById('cartBtn').addEventListener('click', openCart);
+  document.getElementById('cartClose').addEventListener('click', closeCart);
+  document.getElementById('cartOverlay').addEventListener('click', closeCart);
+  document.getElementById('checkoutBtn').addEventListener('click', startCheckout);
+  updateCartUI();
+}
+
+function openCart() {
+  document.getElementById('cartSidebar').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('cartSidebar').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function addToCart(packageId) {
+  if (!requireLogin('add scripts to your cart')) return;
+
+  const pkg = allPackages.find(p => p.id === packageId);
+  if (!pkg) return;
+  if (!cart.find(i => i.id === packageId)) {
+    cart.push({ id: pkg.id, ident: pkg.ident, name: pkg.name, price: pkg.total_price });
+  }
+  saveCart();
+  updateCartUI();
+  openCart();
+}
+
+function removeFromCart(packageId) {
+  cart = cart.filter(i => i.id !== packageId);
+  saveCart();
+  updateCartUI();
+}
+
+function saveCart() {
+  localStorage.setItem('aegis-cart', JSON.stringify(cart));
+}
+
+function updateCartUI() {
+  const countEl = document.getElementById('cartCount');
+  const itemsEl = document.getElementById('cartItems');
+  const totalEl = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  countEl.textContent = cart.length;
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<p class="cart-empty">Your cart is empty</p>`;
+    totalEl.textContent = '$0.00';
+    checkoutBtn.disabled = true;
+    return;
+  }
+
+  let total = 0;
+  itemsEl.innerHTML = cart.map(item => {
+    total += item.price;
+    return `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <h4>${item.name}</h4>
+          <div class="price">${item.price === 0 ? 'FREE' : formatPrice(item.price)}</div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${item.id})"><i class="fa-solid fa-trash"></i></button>
+      </div>`;
+  }).join('');
+  totalEl.textContent = total === 0 ? 'FREE' : formatPrice(Number(total.toFixed(2)));
+  checkoutBtn.disabled = false;
+}
+
+/* ========== CHECKOUT ========== */
+async function startCheckout() {
+  if (cart.length === 0) return;
+  if (!requireLogin('checkout')) return;
+  await completePurchase();
+}
+
+async function completePurchase() {
+  if (!isLoggedIn() || cart.length === 0) return;
+
+  const btn = document.getElementById('checkoutBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Adding to basket...';
+  }
+
+  try {
+    const basketIdent = cfxAuth.basketIdent;
+
+    // Add packages to authorized basket
+    for (const item of cart) {
+      const res = await fetch(`https://headless.tebex.io/api/baskets/${basketIdent}/packages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ package_id: item.ident, quantity: 1 })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.error('Add package failed', err);
+        // If basket expired / not authorized, force re-login
+        if (res.status === 422 || res.status === 401 || res.status === 403) {
+          cfxAuth = null;
+          localStorage.removeItem('aegis-cfx-auth');
+          updateLoginUI();
+          localStorage.setItem('aegis-pending-cart', JSON.stringify(cart));
+          alert('Your Cfx.re session expired. Please login again.');
+          startCfxLogin();
+          return;
+        }
+      }
+    }
+
+    // Clear local cart then go to Tebex checkout
+    cart = [];
+    saveCart();
+    updateCartUI();
+    closeCart();
+
+    if (window.Tebex?.checkout) {
+      window.Tebex.checkout.init({ ident: basketIdent });
+      window.Tebex.checkout.launch();
+    } else {
+      window.location.href = `https://checkout.tebex.io/checkout/${basketIdent}`;
+    }
+
+    // After checkout starts, clear auth basket (one-time use)
+    cfxAuth = null;
+    localStorage.removeItem('aegis-cfx-auth');
+    updateLoginUI();
+  } catch (err) {
+    console.error(err);
+    alert('Checkout failed. Opening main Tebex store...');
+    window.open('https://nz-roleplay.tebex.io', '_blank');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-lock"></i> Checkout';
+    }
+  }
+}
+
+// Legacy support
+async function finishCheckoutAfterAuth() {
+  // handled by handleAuthReturn
+}
+
+window.addToCart = addToCart;
+window.removeFromCart = removeFromCart;
+
+/* ========== TICKET SYSTEM ========== */
+const TICKETS_KEY = 'aegis-tickets';
+const MY_TICKET_IDS_KEY = 'aegis-my-ticket-ids';
+
+function loadAllTickets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TICKETS_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAllTickets(tickets) {
+  localStorage.setItem(TICKETS_KEY, JSON.stringify(tickets));
+}
+
+function loadMyTicketIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MY_TICKET_IDS_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveMyTicketIds(ids) {
+  localStorage.setItem(MY_TICKET_IDS_KEY, JSON.stringify(ids));
+}
+
+function generateTicketId() {
+  const n = Date.now().toString(36).toUpperCase();
+  const r = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `AGS-${n.slice(-4)}${r}`;
+}
+
+function categoryLabel(cat) {
+  const map = {
+    purchase: 'Purchase / Payment',
+    install: 'Install / Setup',
+    bug: 'Bug report',
+    custom: 'Custom work',
+    other: 'Other'
+  };
+  return map[cat] || cat || 'Other';
+}
+
+function statusBadge(status) {
+  const s = status || 'open';
+  return `<span class="ticket-status ticket-status-${s}">${s}</span>`;
+}
+
+function formatTicketDate(iso) {
+  try {
+    return new Date(iso).toLocaleString();
+  } catch (e) {
+    return iso;
+  }
+}
+
+function initTicketSystem() {
+  const form = document.getElementById('ticketForm');
+  form?.addEventListener('submit', onTicketSubmit);
+  document.getElementById('refreshMyTicketsBtn')?.addEventListener('click', renderMyTickets);
+  document.getElementById('ticketModalClose')?.addEventListener('click', closeTicketModal);
+  document.getElementById('ticketModalOverlay')?.addEventListener('click', closeTicketModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('ticketModal')?.classList.contains('open')) {
+      closeTicketModal();
+    }
+  });
+  renderMyTickets();
+}
+
+async function onTicketSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('ticketSubmitBtn');
+  const success = document.getElementById('ticketFormSuccess');
+
+  const ticket = {
+    id: generateTicketId(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    status: 'open',
+    name: document.getElementById('ticketName').value.trim(),
+    contact: document.getElementById('ticketContact').value.trim(),
+    category: document.getElementById('ticketCategory').value,
+    product: document.getElementById('ticketProduct').value.trim(),
+    subject: document.getElementById('ticketSubject').value.trim(),
+    message: document.getElementById('ticketMessage').value.trim(),
+    staffNote: '',
+    replies: []
+  };
+
+  if (!ticket.name || !ticket.contact || !ticket.subject || !ticket.message) {
+    alert('Please fill in all required fields.');
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+  }
+
+  const tickets = loadAllTickets();
+  tickets.unshift(ticket);
+  saveAllTickets(tickets);
+
+  const myIds = loadMyTicketIds();
+  if (!myIds.includes(ticket.id)) {
+    myIds.unshift(ticket.id);
+    saveMyTicketIds(myIds);
+  }
+
+  // Optional Discord webhook
+  let webhookOk = false;
+  if (siteSettings.ticketWebhook) {
+    try {
+      webhookOk = await sendTicketToDiscord(ticket);
+    } catch (err) {
+      console.warn('Webhook failed', err);
+    }
+  }
+
+  document.getElementById('ticketForm')?.reset();
+  renderMyTickets();
+
+  if (success) {
+    success.style.display = 'block';
+    success.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ticket <strong>${ticket.id}</strong> submitted${webhookOk ? ' and sent to staff Discord' : ''}.`;
+    setTimeout(() => { success.style.display = 'none'; }, 8000);
+  }
+
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Ticket';
+  }
+}
+
+async function sendTicketToDiscord(ticket) {
+  const url = siteSettings.ticketWebhook;
+  if (!url) return false;
+
+  const embed = {
+    title: `New Ticket · ${ticket.id}`,
+    color: 0x00f0ff,
+    fields: [
+      { name: 'Subject', value: ticket.subject.slice(0, 1024) },
+      { name: 'Category', value: categoryLabel(ticket.category), inline: true },
+      { name: 'Product', value: ticket.product || '—', inline: true },
+      { name: 'From', value: `${ticket.name}\n${ticket.contact}` },
+      { name: 'Message', value: ticket.message.slice(0, 1024) }
+    ],
+    timestamp: ticket.createdAt,
+    footer: { text: 'Aegis Support Desk' }
+  };
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      content: '🎫 New support ticket',
+      embeds: [embed]
+    })
+  });
+  return res.ok;
+}
+
+function renderMyTickets() {
+  const el = document.getElementById('myTicketsList');
+  if (!el) return;
+
+  const myIds = loadMyTicketIds();
+  const all = loadAllTickets();
+  const mine = myIds.map(id => all.find(t => t.id === id)).filter(Boolean);
+
+  if (!mine.length) {
+    el.innerHTML = '<p class="staff-muted">No tickets yet. Submit one on the left.</p>';
+    return;
+  }
+
+  el.innerHTML = mine.map(t => `
+    <button type="button" class="ticket-row" data-ticket-id="${t.id}">
+      <div class="ticket-row-top">
+        <strong>${t.id}</strong>
+        ${statusBadge(t.status)}
+      </div>
+      <div class="ticket-row-subject">${escapeHtml(t.subject)}</div>
+      <div class="ticket-row-meta">${categoryLabel(t.category)} · ${formatTicketDate(t.createdAt)}</div>
+    </button>
+  `).join('');
+
+  el.querySelectorAll('.ticket-row').forEach(btn => {
+    btn.addEventListener('click', () => openTicketModal(btn.dataset.ticketId, false));
+  });
+}
+
+function renderStaffTickets() {
+  const el = document.getElementById('staffTicketsList');
+  if (!el) return;
+
+  const filter = document.getElementById('staffTicketFilter')?.value || 'all';
+  let tickets = loadAllTickets();
+  if (filter !== 'all') tickets = tickets.filter(t => t.status === filter);
+
+  if (!tickets.length) {
+    el.innerHTML = '<p class="staff-muted">No tickets in this browser yet. Configure a Discord webhook so live tickets reach your team.</p>';
+    return;
+  }
+
+  el.innerHTML = tickets.map(t => `
+    <div class="staff-ticket-row">
+      <div class="staff-ticket-main">
+        <div class="ticket-row-top">
+          <strong>${t.id}</strong>
+          ${statusBadge(t.status)}
+        </div>
+        <div class="ticket-row-subject">${escapeHtml(t.subject)}</div>
+        <div class="ticket-row-meta">${escapeHtml(t.name)} · ${categoryLabel(t.category)} · ${formatTicketDate(t.createdAt)}</div>
+      </div>
+      <div class="staff-ticket-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-view="${t.id}">View</button>
+        <select data-status-for="${t.id}" class="staff-status-select">
+          <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
+          <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>Pending</option>
+          <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+          <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
+        </select>
+      </div>
     </div>
-    <div class="cart-items" id="cartItems">
-      <p class="cart-empty">Your cart is empty</p>
+  `).join('');
+
+  el.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => openTicketModal(btn.dataset.view, true));
+  });
+  el.querySelectorAll('[data-status-for]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      updateTicketStatus(sel.dataset.statusFor, sel.value);
+    });
+  });
+}
+
+function updateTicketStatus(id, status) {
+  const tickets = loadAllTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+  t.status = status;
+  t.updatedAt = new Date().toISOString();
+  saveAllTickets(tickets);
+  renderMyTickets();
+  renderStaffTickets();
+}
+
+function updateTicketStaffNote(id, note) {
+  const tickets = loadAllTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+  t.staffNote = note;
+  t.updatedAt = new Date().toISOString();
+  saveAllTickets(tickets);
+}
+
+function openTicketModal(id, isStaff) {
+  const tickets = loadAllTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+
+  const body = document.getElementById('ticketModalBody');
+  const modal = document.getElementById('ticketModal');
+  const overlay = document.getElementById('ticketModalOverlay');
+  if (!body || !modal || !overlay) return;
+
+  body.innerHTML = `
+    <div class="ticket-detail-head">
+      <div>
+        <div class="ticket-detail-id">${t.id} ${statusBadge(t.status)}</div>
+        <h3>${escapeHtml(t.subject)}</h3>
+      </div>
     </div>
-    <div class="cart-footer">
-      <div class="gift-box">
-        <label class="gift-toggle">
-          <input type="checkbox" id="giftToggle" />
-          <span><i class="fa-solid fa-gift"></i> Gift / buy for a friend</span>
-        </label>
-        <div id="giftFields" class="gift-fields" style="display:none;">
-          <input type="text" id="giftCfxId" placeholder="Friend's Cfx.re username or ID" autocomplete="off" />
-          <input type="text" id="giftNote" placeholder="Optional gift note" autocomplete="off" />
-          <p class="gift-hint">We'll show this at checkout so you can assign the package to them.</p>
+    <div class="ticket-detail-meta">
+      <div><span>From</span><strong>${escapeHtml(t.name)}</strong></div>
+      <div><span>Contact</span><strong>${escapeHtml(t.contact)}</strong></div>
+      <div><span>Category</span><strong>${categoryLabel(t.category)}</strong></div>
+      <div><span>Product</span><strong>${escapeHtml(t.product || '—')}</strong></div>
+      <div><span>Created</span><strong>${formatTicketDate(t.createdAt)}</strong></div>
+      <div><span>Updated</span><strong>${formatTicketDate(t.updatedAt)}</strong></div>
+    </div>
+    <div class="ticket-detail-message">
+      <h4>Message</h4>
+      <p>${escapeHtml(t.message).replace(/\n/g, '<br>')}</p>
+    </div>
+    ${isStaff ? `
+      <div class="ticket-staff-note">
+        <h4>Staff note</h4>
+        <textarea id="ticketStaffNoteInput" rows="3" placeholder="Internal note...">${escapeHtml(t.staffNote || '')}</textarea>
+        <div class="ticket-staff-note-actions">
+          <select id="ticketDetailStatus">
+            <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
+            <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+            <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="saveTicketStaffBtn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
         </div>
       </div>
-      <div class="cart-total">
-        <span>Total</span>
-        <strong id="cartTotal">$0.00</strong>
+    ` : (t.staffNote ? `
+      <div class="ticket-staff-note public-note">
+        <h4>Staff reply / note</h4>
+        <p>${escapeHtml(t.staffNote).replace(/\n/g, '<br>')}</p>
       </div>
-      <button class="btn btn-primary btn-lg" id="checkoutBtn" disabled>
-        <i class="fa-solid fa-lock"></i> Checkout
-      </button>
-      <p class="cart-note">Login with Cfx.re is required before checkout.<br>
-      Prefer Tebex directly? Use the <strong>Buy</strong> button on any script.</p>
-    </div>
-  </aside>
+    ` : '')}
+  `;
 
-  <!-- Achievement toast -->
-  <div id="achievementToast" class="achievement-toast" aria-live="polite"></div>
+  modal.classList.add('open');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="#home" class="logo">
-            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
-            <span>AEGIS<span class="logo-accent">DEV</span></span>
-          </a>
-          <p>Premium FiveM scripts. Optimized, glassmorphic, and built for real roleplay servers.</p>
-        </div>
-        <div class="footer-links">
-          <h4>Navigate</h4>
-          <a href="#home">Home</a>
-          <a href="#store">Store</a>
-          <a href="#features">Features</a>
-          <a href="#support">Support</a>
-        </div>
-        <div class="footer-links">
-          <h4>Connect</h4>
-          <a href="https://discord.gg/JWvzgqJDh5" target="_blank"><i class="fa-brands fa-discord"></i> Discord</a>
-          <a href="https://nz-roleplay.tebex.io/" target="_blank"><i class="fa-solid fa-store"></i> Tebex Store</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2026 Aegis Development • Payments & fulfilment by Tebex Limited</p>
-        <button id="staffBtn" class="staff-btn" title="Staff Panel"><i class="fa-solid fa-user-shield"></i> Staff</button>
-      </div>
-    </div>
-  </footer>
+  if (isStaff) {
+    document.getElementById('saveTicketStaffBtn')?.addEventListener('click', () => {
+      const note = document.getElementById('ticketStaffNoteInput')?.value || '';
+      const status = document.getElementById('ticketDetailStatus')?.value || t.status;
+      updateTicketStaffNote(t.id, note);
+      updateTicketStatus(t.id, status);
+      openTicketModal(t.id, true);
+      alert('Ticket updated.');
+    });
+  }
+}
 
-  <!-- STAFF PANEL -->
-  <div class="staff-overlay" id="staffOverlay"></div>
-  <div class="staff-panel" id="staffPanel">
-    <!-- LOGIN VIEW -->
-    <div id="staffLogin" class="staff-login">
-      <div class="staff-login-icon"><i class="fa-solid fa-shield-halved"></i></div>
-      <h2>Aegis Staff</h2>
-      <p>Secure access only</p>
-      <div class="staff-login-form">
-        <input type="password" id="staffPassword" placeholder="Enter password" autocomplete="off" />
-        <button class="btn btn-primary btn-lg" id="staffLoginBtn">
-          <i class="fa-solid fa-lock-open"></i> Unlock Panel
-        </button>
-        <p class="staff-error" id="staffError" style="display:none;"><i class="fa-solid fa-circle-exclamation"></i> Incorrect password</p>
-      </div>
-    </div>
+function closeTicketModal() {
+  document.getElementById('ticketModal')?.classList.remove('open');
+  document.getElementById('ticketModalOverlay')?.classList.remove('open');
+  document.body.style.overflow = '';
+}
 
-    <!-- DASHBOARD VIEW -->
-    <div id="staffDashboard" style="display:none;">
-      <div class="staff-shell">
-        <!-- Sidebar -->
-        <aside class="staff-sidebar">
-          <div class="staff-brand">
-            <i class="fa-solid fa-shield-halved"></i>
-            <div>
-              <strong>Aegis</strong>
-              <span>Staff Panel</span>
-            </div>
-          </div>
-          <nav class="staff-nav">
-            <button class="staff-nav-btn active" data-tab="dashboard">
-              <i class="fa-solid fa-chart-line"></i> Dashboard
-            </button>
-            <button class="staff-nav-btn" data-tab="promo">
-              <i class="fa-solid fa-bullhorn"></i> Promotions
-            </button>
-            <button class="staff-nav-btn" data-tab="content">
-              <i class="fa-solid fa-pen-to-square"></i> Content
-            </button>
-            <button class="staff-nav-btn" data-tab="branding">
-              <i class="fa-solid fa-palette"></i> Branding
-            </button>
-            <button class="staff-nav-btn" data-tab="store">
-              <i class="fa-solid fa-store"></i> Store
-            </button>
-            <button class="staff-nav-btn" data-tab="tickets">
-              <i class="fa-solid fa-ticket"></i> Tickets
-            </button>
-            <button class="staff-nav-btn" data-tab="tools">
-              <i class="fa-solid fa-screwdriver-wrench"></i> Tools
-            </button>
-            <button class="staff-nav-btn" data-tab="info">
-              <i class="fa-solid fa-circle-info"></i> Info
-            </button>
-          </nav>
-          <button class="staff-logout-btn" id="staffLogout">
-            <i class="fa-solid fa-right-from-bracket"></i> Logout
-          </button>
-        </aside>
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
-        <!-- Main -->
-        <div class="staff-main">
-          <div class="staff-topbar">
-            <h3 id="staffTabTitle">Dashboard</h3>
-            <button class="staff-close" id="staffClose"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-
-          <div class="staff-body">
-            <!-- TAB: Dashboard -->
-            <div class="staff-tab active" id="tab-dashboard">
-              <div class="staff-stats-grid" id="staffStatsGrid">
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Products</span>
-                  <strong id="statProducts">—</strong>
-                </div>
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Cart items</span>
-                  <strong id="statCart">—</strong>
-                </div>
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Promo</span>
-                  <strong id="statPromo">—</strong>
-                </div>
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Maintenance</span>
-                  <strong id="statMaint">—</strong>
-                </div>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-bolt"></i>
-                  <div>
-                    <h4>Quick Actions</h4>
-                    <p>Common staff tasks</p>
-                  </div>
-                </div>
-                <div class="staff-quick-actions">
-                  <button type="button" class="btn btn-secondary" id="staffRefreshProducts">
-                    <i class="fa-solid fa-arrows-rotate"></i> Refresh products
-                  </button>
-                  <button type="button" class="btn btn-secondary" id="staffClearCart">
-                    <i class="fa-solid fa-cart-shopping"></i> Clear visitor cart
-                  </button>
-                  <button type="button" class="btn btn-secondary" id="staffTogglePromo">
-                    <i class="fa-solid fa-bullhorn"></i> Toggle promo banner
-                  </button>
-                  <button type="button" class="btn btn-secondary" id="staffToggleMaint">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Toggle maintenance
-                  </button>
-                </div>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-box"></i>
-                  <div>
-                    <h4>Live product list</h4>
-                    <p>Packages currently loaded from Tebex</p>
-                  </div>
-                </div>
-                <div class="staff-product-list" id="staffProductList">
-                  <p class="staff-muted">Open panel after products load, or use Refresh.</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB: Promotions -->
-            <div class="staff-tab" id="tab-promo">
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-scroll"></i>
-                  <div>
-                    <h4>Banner Text</h4>
-                    <p>Shown at the top of the site in an animated bar</p>
-                  </div>
-                </div>
-                <input type="text" id="promoInput" placeholder="🔥 BLACK FRIDAY — 50% OFF EVERYTHING" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-ticket"></i>
-                  <div>
-                    <h4>Discount Code</h4>
-                    <p>Optional code shown inside the banner</p>
-                  </div>
-                </div>
-                <input type="text" id="promoCodeInput" placeholder="AEGIS50" style="text-transform:uppercase;" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-toggle-on"></i>
-                  <div>
-                    <h4>Banner Status</h4>
-                    <p>Turn the promotion bar on or off</p>
-                  </div>
-                </div>
-                <select id="promoActive">
-                  <option value="true">● Live — Banner visible</option>
-                  <option value="false">○ Hidden — Banner off</option>
-                </select>
-              </div>
-
-              <button class="btn btn-primary btn-lg staff-save-btn" id="savePromoBtn">
-                <i class="fa-solid fa-floppy-disk"></i> Save Promotion
-              </button>
-            </div>
-
-            <!-- TAB: Content -->
-            <div class="staff-tab" id="tab-content">
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-align-left"></i>
-                  <div>
-                    <h4>Hero Subtitle</h4>
-                    <p>Text under the main homepage title</p>
-                  </div>
-                </div>
-                <textarea id="heroMsgInput" rows="3" placeholder="Premium FiveM scripts. Buy directly here..."></textarea>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-heading"></i>
-                  <div>
-                    <h4>Hero Title Line</h4>
-                    <p>Optional override for the big gradient word (default: Elevate.)</p>
-                  </div>
-                </div>
-                <input type="text" id="heroTitleInput" placeholder="Elevate." />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-message"></i>
-                  <div>
-                    <h4>Site Announcement</h4>
-                    <p>Shown as a notice strip under the navbar (separate from promo banner)</p>
-                  </div>
-                </div>
-                <textarea id="announceInput" rows="2" placeholder="New scripts dropped this week — check the store!"></textarea>
-                <select id="announceActive" style="margin-top:10px;">
-                  <option value="false">○ Hidden</option>
-                  <option value="true">● Visible</option>
-                </select>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-quote-left"></i>
-                  <div>
-                    <h4>Footer Tagline</h4>
-                    <p>Short text under the logo in the footer</p>
-                  </div>
-                </div>
-                <textarea id="footerTaglineInput" rows="2" placeholder="Premium FiveM scripts..."></textarea>
-              </div>
-
-              <button class="btn btn-primary btn-lg staff-save-btn" id="saveHeroBtn">
-                <i class="fa-solid fa-floppy-disk"></i> Save Content
-              </button>
-            </div>
-
-            <!-- TAB: Branding -->
-            <div class="staff-tab" id="tab-branding">
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-signature"></i>
-                  <div>
-                    <h4>Site Name</h4>
-                    <p>Appears in the navbar logo area</p>
-                  </div>
-                </div>
-                <input type="text" id="siteNameInput" placeholder="Aegis Development" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-image"></i>
-                  <div>
-                    <h4>Logo</h4>
-                    <p>URL or upload an image file</p>
-                  </div>
-                </div>
-                <input type="text" id="logoUrlInput" placeholder="https://example.com/logo.png" />
-                <input type="file" id="logoFileInput" accept="image/*" style="margin-top:10px;" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-coins"></i>
-                  <div>
-                    <h4>Default Currency Symbol</h4>
-                    <p>Display only — Tebex controls real payments</p>
-                  </div>
-                </div>
-                <select id="currencySelect">
-                  <option value="$">$ USD</option>
-                  <option value="€">€ EUR</option>
-                  <option value="£">£ GBP</option>
-                  <option value="NZ$">NZ$ NZD</option>
-                  <option value="A$">A$ AUD</option>
-                  <option value="C$">C$ CAD</option>
-                </select>
-              </div>
-
-              <button class="btn btn-primary btn-lg staff-save-btn" id="saveBrandingBtn">
-                <i class="fa-solid fa-floppy-disk"></i> Save Branding
-              </button>
-            </div>
-
-            <!-- TAB: Store -->
-            <div class="staff-tab" id="tab-store">
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-brands fa-discord"></i>
-                  <div>
-                    <h4>Discord Invite URL</h4>
-                    <p>Used by Discord buttons across the site</p>
-                  </div>
-                </div>
-                <input type="url" id="discordUrlInput" placeholder="https://discord.gg/..." />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-store"></i>
-                  <div>
-                    <h4>Tebex Store URL</h4>
-                    <p>Base store link for Buy / footer</p>
-                  </div>
-                </div>
-                <input type="url" id="tebexUrlInput" placeholder="https://nz-roleplay.tebex.io/" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-star"></i>
-                  <div>
-                    <h4>Featured Product ID</h4>
-                    <p>Optional Tebex package ID to highlight with a FEATURED badge</p>
-                  </div>
-                </div>
-                <input type="number" id="featuredPackageInput" placeholder="e.g. 123456" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-triangle-exclamation"></i>
-                  <div>
-                    <h4>Maintenance Mode</h4>
-                    <p>Shows a full-page notice (staff panel still works)</p>
-                  </div>
-                </div>
-                <select id="maintenanceActive">
-                  <option value="false">○ Off — site normal</option>
-                  <option value="true">● On — maintenance overlay</option>
-                </select>
-                <textarea id="maintenanceMsgInput" rows="2" style="margin-top:10px;" placeholder="We're upgrading the store. Back soon."></textarea>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-moon"></i>
-                  <div>
-                    <h4>Forced Theme</h4>
-                    <p>Override visitor theme (leave Auto for free choice)</p>
-                  </div>
-                </div>
-                <select id="forcedThemeSelect">
-                  <option value="">Auto / visitor choice</option>
-                  <option value="cyber">Cyber Neon</option>
-                  <option value="midnight">Midnight</option>
-                  <option value="emerald">Emerald</option>
-                  <option value="crimson">Crimson</option>
-                  <option value="christmas">Christmas</option>
-                  <option value="halloween">Halloween</option>
-                  <option value="valentine">Valentine</option>
-                  <option value="newyear">New Year</option>
-                </select>
-              </div>
-
-              <button class="btn btn-primary btn-lg staff-save-btn" id="saveStoreBtn">
-                <i class="fa-solid fa-floppy-disk"></i> Save Store Settings
-              </button>
-            </div>
-
-            <!-- TAB: Tickets -->
-            <div class="staff-tab" id="tab-tickets">
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-brands fa-discord"></i>
-                  <div>
-                    <h4>Discord Webhook</h4>
-                    <p>New tickets are posted here so staff see them in Discord (recommended)</p>
-                  </div>
-                </div>
-                <input type="url" id="ticketWebhookInput" placeholder="https://discord.com/api/webhooks/..." />
-                <button type="button" class="btn btn-primary" id="saveTicketWebhookBtn" style="margin-top:10px;">
-                  <i class="fa-solid fa-floppy-disk"></i> Save Webhook
-                </button>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-filter"></i>
-                  <div>
-                    <h4>Ticket Queue</h4>
-                    <p>Tickets stored in this browser + any submitted here</p>
-                  </div>
-                </div>
-                <div class="staff-ticket-filters">
-                  <select id="staffTicketFilter">
-                    <option value="all">All statuses</option>
-                    <option value="open">Open</option>
-                    <option value="pending">Pending</option>
-                    <option value="resolved">Resolved</option>
-                    <option value="closed">Closed</option>
-                  </select>
-                  <button type="button" class="btn btn-secondary" id="staffRefreshTicketsBtn">
-                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
-                  </button>
-                </div>
-                <div id="staffTicketsList" class="staff-tickets-list">
-                  <p class="staff-muted">No tickets yet.</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB: Tools -->
-            <div class="staff-tab" id="tab-tools">
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-file-export"></i>
-                  <div>
-                    <h4>Export Shared Settings</h4>
-                    <p>Download settings.json — upload next to index.html so phones &amp; all visitors share maintenance / promos</p>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-secondary" id="exportSettingsBtn">
-                  <i class="fa-solid fa-download"></i> Download settings.json
-                </button>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-file-import"></i>
-                  <div>
-                    <h4>Import Settings</h4>
-                    <p>Restore from a previously exported JSON file</p>
-                  </div>
-                </div>
-                <input type="file" id="importSettingsInput" accept="application/json,.json" />
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-trash"></i>
-                  <div>
-                    <h4>Reset Site Settings</h4>
-                    <p>Clears promo, branding, store overrides in this browser</p>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-secondary" id="resetSettingsBtn" style="border-color:rgba(239,68,68,0.4);color:#f87171;">
-                  <i class="fa-solid fa-rotate-left"></i> Reset all settings
-                </button>
-              </div>
-
-              <div class="staff-card">
-                <div class="staff-card-head">
-                  <i class="fa-solid fa-key"></i>
-                  <div>
-                    <h4>Session</h4>
-                    <p>Clear Cfx login cache on this browser</p>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-secondary" id="clearCfxSessionBtn">
-                  <i class="fa-solid fa-user-xmark"></i> Clear Cfx session
-                </button>
-              </div>
-            </div>
-
-            <!-- TAB: Info -->
-            <div class="staff-tab" id="tab-info">
-              <div class="staff-info-grid">
-                <div class="staff-info-card">
-                  <i class="fa-solid fa-rotate"></i>
-                  <h4>Live Tebex Sync</h4>
-                  <p>New packages appear after Refresh or page load</p>
-                </div>
-                <div class="staff-info-card">
-                  <i class="fa-solid fa-tags"></i>
-                  <h4>Sale Badges</h4>
-                  <p>Tebex discounts show automatically as SALE</p>
-                </div>
-                <div class="staff-info-card">
-                  <i class="fa-solid fa-wand-magic-sparkles"></i>
-                  <h4>Holiday Themes</h4>
-                  <p>Auto mode switches themes by date</p>
-                </div>
-                <div class="staff-info-card">
-                  <i class="fa-solid fa-hard-drive"></i>
-                  <h4>Local Save</h4>
-                  <p>Settings store in this browser only</p>
-                </div>
-                <div class="staff-info-card">
-                  <i class="fa-solid fa-star"></i>
-                  <h4>Featured ID</h4>
-                  <p>Set in Store tab to badge one package</p>
-                </div>
-                <div class="staff-info-card">
-                  <i class="fa-solid fa-screwdriver-wrench"></i>
-                  <h4>Tools</h4>
-                  <p>Export / import settings for backup</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
-</body>
-</html>
+window.openTicketModal = openTicketModal;
