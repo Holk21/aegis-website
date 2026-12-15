@@ -8,8 +8,8 @@
     "Basic server.cfg knowledge"
   ],
   "customers": [
-    { "name": "RPX Xclusive", "tag": "QBCore", "blurb": "Full And Epic Scripts And MLOS" },
-    { "name": "Royal London V3", "tag": "QBX", "blurb": "High-pop serious RP" }
+    { "name": "RPX Xclusive", "tag": "QBCore", "blurb": "Full and epic scripts and MLOs powering a high-energy city.", "link": "" },
+    { "name": "Royal London V3", "tag": "QBX", "blurb": "High-pop serious RP with strict economy and custom jobs.", "link": "" }
   ],
   "docs": [
     {
