@@ -4752,3 +4752,57 @@ h1, h2, h3, h4 {
 }
 .discord-widget-fallback h3 { margin: 0; color: var(--text-primary); }
 .discord-widget-fallback p { margin: 0 0 8px; color: var(--text-secondary); }
+
+/* ========== NAVBAR FIT FIX (everything stays visible) ========== */
+.nav-container {
+  max-width: 1680px;
+  padding: 0 20px;
+  gap: 14px;
+}
+.logo {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 1.05rem;
+}
+.logo span { white-space: nowrap; }
+.nav-links {
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-width: 0;
+}
+.nav-link {
+  white-space: nowrap;
+  padding: 8px 11px;
+  font-size: 0.88rem;
+}
+.nav-link.discord-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-actions {
+  gap: 8px;
+}
+.nav-actions .cfx-login-btn {
+  white-space: nowrap;
+  padding: 8px 12px;
+}
+.theme-switcher {
+  max-width: none;
+  flex-shrink: 0;
+}
+
+@media (min-width: 769px) and (max-width: 1500px) {
+  .keymaster-btn span { display: none; }   /* icon only */
+  .nav-link { padding: 8px 8px; font-size: 0.82rem; }
+  .theme-btn { width: 28px; height: 28px; }
+  .theme-switcher { max-width: 150px; flex-shrink: 1; }
+  .nav-actions .cfx-login-btn { max-width: 130px; }
+}
+@media (min-width: 769px) and (max-width: 1150px) {
+  .logo { font-size: 0.9rem; }
+  .logo-icon { width: 34px; height: 34px; }
+  .nav-link { padding: 8px 6px; font-size: 0.78rem; }
+  .nav-link.discord-btn { font-size: 0; gap: 0; }   /* Discord becomes icon only */
+  .nav-link.discord-btn i { font-size: 1.1rem; }
+}
