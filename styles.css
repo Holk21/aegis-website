@@ -423,7 +423,7 @@ h1, h2, h3, h4 {
 }
 
 .theme-switcher {
-  display: none;
+  display: none !important;
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
@@ -437,8 +437,12 @@ h1, h2, h3, h4 {
   flex-wrap: wrap;
   width: 200px;
 }
-.theme-menu.open .theme-switcher {
-  display: flex;
+.theme-menu.open .theme-switcher,
+.theme-switcher:not([hidden]) {
+  display: flex !important;
+}
+.theme-switcher[hidden] {
+  display: none !important;
 }
 .theme-switcher::-webkit-scrollbar {
   display: none;
@@ -4480,4 +4484,31 @@ h1, h2, h3, h4 {
     font-size: 0.75rem;
     padding: 8px 10px;
   }
+}
+
+/* CRITICAL: keep Login Cfx.re visible */
+.navbar {
+  overflow: visible !important;
+}
+.nav-container {
+  overflow: visible !important;
+}
+.nav-actions {
+  margin-left: auto;
+  flex-shrink: 0 !important;
+  max-width: none !important;
+}
+.cfx-login-btn {
+  order: 0;
+  z-index: 5;
+}
+.cart-btn {
+  order: 1;
+  z-index: 5;
+}
+.theme-menu {
+  order: 2;
+}
+.mobile-toggle {
+  order: 3;
 }
