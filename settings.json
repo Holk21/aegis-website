@@ -1,4 +1,48 @@
 {
-  "maintenanceActive": false,
-  "maintenanceMsg": "We're upgrading the store. Please check back soon."
+  "maintenanceActive": true,
+  "maintenanceMsg": "We're upgrading the store. Please check back soon.",
+  "defaultRequirements": [
+    "OneSync Infinity recommended",
+    "Latest server artifacts",
+    "QBCore, ESX, or QBX (check product page)",
+    "Basic server.cfg knowledge"
+  ],
+  "customers": [
+    { "name": "Nova Roleplay", "tag": "QBCore", "blurb": "Full city economy stack" },
+    { "name": "Aether RP", "tag": "QBX", "blurb": "High-pop serious RP" },
+    { "name": "Horizon Framework", "tag": "ESX", "blurb": "Custom framework hybrid" },
+    { "name": "Pulse Networks", "tag": "Multi", "blurb": "Network of 4 servers" }
+  ],
+  "docs": [
+    {
+      "title": "Installing a script",
+      "body": "Download from Keymaster after purchase, drop the resource into your resources folder, ensure it in server.cfg, then restart.",
+      "tags": "install setup keymaster"
+    },
+    {
+      "title": "Framework compatibility",
+      "body": "Most Aegis scripts support QBCore, ESX, and QBX. Check requirements and config toggles on each product.",
+      "tags": "qb esx qbx framework"
+    },
+    {
+      "title": "OneSync & performance",
+      "body": "OneSync Infinity is recommended. Keep idle resmon low with default configs and avoid duplicate loops.",
+      "tags": "onesync performance resmon"
+    },
+    {
+      "title": "Common errors",
+      "body": "Missing dependencies, wrong framework bridge, or outdated artifacts cause most issues. Check the F8 console.",
+      "tags": "errors fix troubleshoot"
+    },
+    {
+      "title": "Refunds & support",
+      "body": "Open a ticket with your Tebex transaction ID, framework, and a short description of the issue.",
+      "tags": "support refund ticket"
+    },
+    {
+      "title": "Updating scripts",
+      "body": "Back up your config, replace resource files, re-apply config values, then restart. Never overwrite configs blindly.",
+      "tags": "update upgrade"
+    }
+  ]
 }
