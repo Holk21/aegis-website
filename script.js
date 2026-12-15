@@ -686,7 +686,7 @@ function syncStaffLoginUI() {
   if (!loginEl || !dashEl) return;
   if (isStaffSession()) {
     loginEl.style.display = 'none';
-    dashEl.style.display = 'block';
+    dashEl.style.display = 'flex';
   } else {
     loginEl.style.display = 'block';
     dashEl.style.display = 'none';
@@ -757,7 +757,7 @@ function initStaffPanel() {
     if (passwordInput.value === STAFF_PASSWORD) {
       setStaffSession(true);
       document.getElementById('staffLogin').style.display = 'none';
-      document.getElementById('staffDashboard').style.display = 'block';
+      document.getElementById('staffDashboard').style.display = 'flex';
       document.getElementById('staffError').style.display = 'none';
       refreshStaffDashboard();
       // Unlock the live site for this staff session while maintenance stays on for visitors
