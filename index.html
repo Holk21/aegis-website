@@ -69,6 +69,11 @@
           <span id="cfxLoginLabel">Login Cfx.re</span>
         </button>
 
+        <a class="cfx-login-btn keymaster-btn" id="keymasterNavBtn" href="https://keymaster.fivem.net/asset-grants" target="_blank" rel="noopener" title="Download your purchases on Keymaster" hidden>
+          <i class="fa-solid fa-download"></i>
+          <span>Downloads</span>
+        </a>
+
         <button class="wishlist-btn" id="wishlistBtn" title="Wishlist">
           <i class="fa-solid fa-heart"></i>
           <span class="wishlist-count" id="wishlistCount">0</span>
@@ -296,6 +301,39 @@
         <button type="button" class="btn btn-secondary" id="partnersToggleBtn" style="display:none;">
           <i class="fa-solid fa-chevron-down"></i> Show more
         </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Community / Discord widget -->
+  <section id="community" class="section section-alt community-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Community</span>
+        <h2 class="section-title">Join the Aegis Discord</h2>
+        <p class="section-desc">Get support, see updates first, and chat with other server owners.</p>
+      </div>
+      <div class="community-grid">
+        <div class="community-card keymaster-card">
+          <i class="fa-solid fa-key"></i>
+          <h3>Download your scripts</h3>
+          <p>Bought something? Your files are in Cfx.re Keymaster under Asset Grants, usually within seconds of payment.</p>
+          <a href="https://keymaster.fivem.net/asset-grants" target="_blank" rel="noopener" class="btn btn-primary">
+            <i class="fa-solid fa-download"></i> Open Keymaster
+          </a>
+        </div>
+        <div class="community-card discord-widget-card">
+          <iframe id="discordWidget" title="Aegis Discord server" width="350" height="400" allowtransparency="true" frameborder="0"
+                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" hidden></iframe>
+          <div class="discord-widget-fallback" id="discordWidgetFallback">
+            <i class="fa-brands fa-discord"></i>
+            <h3>Talk to us on Discord</h3>
+            <p>Active help before and after you buy.</p>
+            <a href="https://discord.gg/JWvzgqJDh5" target="_blank" rel="noopener" class="btn btn-secondary">
+              <i class="fa-brands fa-discord"></i> Join Discord
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -588,6 +626,7 @@
           <h4>Connect</h4>
           <a href="https://discord.gg/JWvzgqJDh5" target="_blank"><i class="fa-brands fa-discord"></i> Discord</a>
           <a href="https://nz-roleplay.tebex.io/" target="_blank"><i class="fa-solid fa-store"></i> Tebex Store</a>
+          <a href="https://keymaster.fivem.net/asset-grants" target="_blank" rel="noopener"><i class="fa-solid fa-key"></i> Keymaster Downloads</a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -881,6 +920,17 @@
                   </div>
                 </div>
                 <input type="url" id="discordUrlInput" placeholder="https://discord.gg/..." />
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-brands fa-discord"></i>
+                  <div>
+                    <h4>Discord Server ID (widget)</h4>
+                    <p>Shows the live Discord widget. Turn on Server Settings → Widget in Discord first</p>
+                  </div>
+                </div>
+                <input type="text" id="discordServerIdInput" inputmode="numeric" placeholder="e.g. 123456789012345678" />
               </div>
 
               <div class="staff-card">
