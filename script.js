@@ -212,6 +212,8 @@ function updateLoginUI() {
   const btn = document.getElementById('cfxLoginBtn');
   const label = document.getElementById('cfxLoginLabel');
   const banner = document.getElementById('loginBanner');
+  const kmBtn = document.getElementById('keymasterNavBtn');
+  if (kmBtn) kmBtn.hidden = !isLoggedIn();
 
   if (isLoggedIn()) {
     if (btn) btn.classList.add('logged-in');
@@ -495,6 +497,27 @@ function initNav() {
 }
 
 /* ========== SITE SETTINGS / PROMO ========== */
+function getDiscordServerId() {
+  const id = String(siteSettings.discordServerId || '').trim();
+  return /^\d{15,25}$/.test(id) ? id : '';
+}
+
+function updateDiscordWidget() {
+  const frame = document.getElementById('discordWidget');
+  const fallback = document.getElementById('discordWidgetFallback');
+  if (!frame || !fallback) return;
+  const id = getDiscordServerId();
+  if (id) {
+    const src = 'https://discord.com/widget?id=' + id + '&theme=dark';
+    if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    frame.hidden = false;
+    fallback.hidden = true;
+  } else {
+    frame.hidden = true;
+    fallback.hidden = false;
+  }
+}
+
 function getDiscordUrl() {
   return siteSettings.discordUrl || 'https://discord.gg/JWvzgqJDh5';
 }
@@ -588,6 +611,8 @@ function applySiteSettings() {
     footerBrandP.textContent = siteSettings.footerTagline;
   }
 
+  updateDiscordWidget();
+
   // Discord / Tebex links across page
   const discord = getDiscordUrl();
   const tebex = getTebexBase().replace(/\/$/, '');
@@ -669,6 +694,7 @@ function fillStaffForm() {
   set('logoUrlInput', siteSettings.logoUrl || '');
   set('currencySelect', siteSettings.currency || '$');
   set('discordUrlInput', siteSettings.discordUrl || '');
+  set('discordServerIdInput', siteSettings.discordServerId || '');
   set('tebexUrlInput', siteSettings.tebexUrl || '');
   set('featuredPackageInput', siteSettings.featuredPackageId || '');
   set('maintenanceActive', siteSettings.maintenanceActive ? 'true' : 'false');
@@ -875,6 +901,7 @@ function initStaffPanel() {
   // Save store
   document.getElementById('saveStoreBtn')?.addEventListener('click', () => {
     siteSettings.discordUrl = document.getElementById('discordUrlInput').value.trim();
+    siteSettings.discordServerId = (document.getElementById('discordServerIdInput')?.value || '').trim();
     siteSettings.tebexUrl = document.getElementById('tebexUrlInput').value.trim();
     const feat = document.getElementById('featuredPackageInput').value.trim();
     siteSettings.featuredPackageId = feat ? Number(feat) : '';
