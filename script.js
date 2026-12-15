@@ -432,7 +432,19 @@ function initTheme() {
       localStorage.setItem('aegis-theme', choice);
       const resolved = choice === 'auto' ? getHolidayTheme() : choice;
       applyTheme(resolved, choice);
+      document.getElementById('themeMenu')?.classList.remove('open');
     });
+  });
+
+  // Compact theme dropdown (keeps Cfx login visible)
+  const themeMenu = document.getElementById('themeMenu');
+  const themeMenuBtn = document.getElementById('themeMenuBtn');
+  themeMenuBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themeMenu?.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (themeMenu && !themeMenu.contains(e.target)) themeMenu.classList.remove('open');
   });
 }
 
