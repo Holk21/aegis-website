@@ -388,27 +388,39 @@ h1, h2, h3, h4 {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+/* Keep CFX / wishlist / cart always visible */
+.nav-actions > .cfx-login-btn,
+.nav-actions > .wishlist-btn,
+.nav-actions > .cart-btn {
+  flex-shrink: 0;
 }
 
 .theme-switcher {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   background: rgba(255, 255, 255, 0.04);
-  padding: 4px;
+  padding: 3px;
   border-radius: 10px;
   border: 1px solid var(--border);
   overflow-x: auto;
-  max-width: 340px;
+  max-width: 220px;
   scrollbar-width: none;
+  flex-shrink: 1;
+  min-width: 0;
 }
 .theme-switcher::-webkit-scrollbar {
   display: none;
 }
 
 .theme-btn {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -2626,6 +2638,14 @@ h1, h2, h3, h4 {
   cursor: pointer;
   transition: var(--transition);
   font-family: inherit;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cfx-login-btn #cfxLoginLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
 }
 .cfx-login-btn:hover {
   border-color: var(--border-hover);
@@ -4583,5 +4603,42 @@ h1, h2, h3, h4 {
   }
   .partners-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+
+/* Navbar: keep action buttons visible on medium screens */
+@media (max-width: 1200px) {
+  .theme-switcher {
+    max-width: 160px;
+  }
+  .theme-btn.theme-seasonal {
+    display: none;
+  }
+  /* Still show seasonal if it is the active theme */
+  .theme-btn.theme-seasonal.active {
+    display: flex;
+  }
+  .nav-link {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 1024px) {
+  .theme-switcher {
+    max-width: 120px;
+  }
+  .cfx-login-btn {
+    max-width: 130px;
+    padding: 8px 10px;
+  }
+  .cfx-login-btn #cfxLoginLabel {
+    max-width: 80px;
+  }
+}
+@media (max-width: 900px) {
+  /* On smaller desktops, hide theme switcher in bar — still usable via mobile menu if needed */
+  .theme-switcher {
+    display: none;
   }
 }
