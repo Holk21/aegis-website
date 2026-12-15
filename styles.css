@@ -1940,6 +1940,7 @@ h1, h2, h3, h4 {
   transform: translate(-50%, -50%) scale(0.96);
   width: 820px;
   max-width: 96vw;
+  height: 88vh;
   max-height: 88vh;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
@@ -1951,6 +1952,8 @@ h1, h2, h3, h4 {
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 .staff-panel.open {
   opacity: 1;
@@ -1963,6 +1966,10 @@ h1, h2, h3, h4 {
 .staff-login {
   padding: 56px 40px;
   text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .staff-login-icon {
   width: 72px;
@@ -2018,12 +2025,25 @@ h1, h2, h3, h4 {
   gap: 8px;
 }
 
+/* Dashboard wrapper fills panel when visible */
+#staffDashboard {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex; /* overridden by inline none when hidden; set to flex when shown */
+  flex-direction: column;
+}
+
 /* Shell layout */
 .staff-shell {
   display: grid;
   grid-template-columns: 220px 1fr;
-  min-height: 520px;
-  max-height: 88vh;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
 }
 
 .staff-sidebar {
@@ -2033,6 +2053,8 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .staff-brand {
@@ -2124,6 +2146,7 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -2133,6 +2156,7 @@ h1, h2, h3, h4 {
   justify-content: space-between;
   padding: 18px 24px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .staff-topbar h3 {
   font-size: 1.15rem;
@@ -2161,7 +2185,25 @@ h1, h2, h3, h4 {
 .staff-body {
   padding: 22px 24px 28px;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Nice scrollbar for staff body */
+.staff-body::-webkit-scrollbar {
+  width: 8px;
+}
+.staff-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.staff-body::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 4px;
+}
+.staff-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.2);
 }
 
 .staff-tab {
