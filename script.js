@@ -540,6 +540,20 @@ function refreshStaffDashboard() {
   }).join('');
 }
 
+function openStaffPanel() {
+  const overlay = document.getElementById('staffOverlay');
+  const panel = document.getElementById('staffPanel');
+  if (!overlay || !panel) {
+    console.error('Staff panel elements not found');
+    return;
+  }
+  overlay.classList.add('open');
+  panel.classList.add('open');
+  try { fillStaffForm(); } catch (e) { console.warn('fillStaffForm', e); }
+}
+// Expose globally so the maintenance button (and inline handlers) always work
+window.openStaffPanel = openStaffPanel;
+
 function initStaffPanel() {
   const staffBtn = document.getElementById('staffBtn');
   const maintenanceStaffBtn = document.getElementById('maintenanceStaffBtn');
@@ -550,14 +564,12 @@ function initStaffPanel() {
   const passwordInput = document.getElementById('staffPassword');
   const logoutBtn = document.getElementById('staffLogout');
 
-  function openStaffPanel() {
-    overlay.classList.add('open');
-    panel.classList.add('open');
-    fillStaffForm();
-  }
-
   staffBtn?.addEventListener('click', openStaffPanel);
-  maintenanceStaffBtn?.addEventListener('click', openStaffPanel);
+  maintenanceStaffBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openStaffPanel();
+  });
 
   // Logo file upload → base64
   document.getElementById('logoFileInput')?.addEventListener('change', (e) => {
