@@ -42,7 +42,7 @@ let userCurrency = localStorage.getItem('aegis-user-currency') || 'USD';
 let cfxAuth = null;
 try { cfxAuth = JSON.parse(localStorage.getItem('aegis-cfx-auth') || 'null'); } catch (e) { cfxAuth = null; }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   initNav();
   initCartUI();
@@ -53,10 +53,39 @@ document.addEventListener('DOMContentLoaded', () => {
   initTicketSystem();
   initCfxAuth();
   initScrollReveal();
+  // Load shared settings.json so maintenance (and other public flags) match on every device
+  await loadSharedSettings();
   applySiteSettings();
   loadProducts();
   handleAuthReturn();
 });
+
+/**
+ * Shared site config (maintenance, promos, etc.) lives in settings.json next to index.html.
+ * Every visitor loads it, so maintenance is the same on phone, laptop, and all browsers.
+ * Staff still edit via the panel; on save we also download settings.json to upload to the host.
+ */
+async function loadSharedSettings() {
+  try {
+    const res = await fetch('settings.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return;
+    siteSettings = { ...siteSettings, ...data };
+    localStorage.setItem('aegis-settings', JSON.stringify(siteSettings));
+  } catch (e) {
+    // No settings.json yet or offline — fall back to this browser's localStorage only
+  }
+}
+
+function downloadSettingsJson() {
+  const blob = new Blob([JSON.stringify(siteSettings, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'settings.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 function initScrollReveal() {
   const els = document.querySelectorAll('.reveal');
@@ -511,9 +540,13 @@ function applySiteSettings() {
   }
 }
 
-function saveSettings() {
+function saveSettings(opts = {}) {
   localStorage.setItem('aegis-settings', JSON.stringify(siteSettings));
   applySiteSettings();
+  // When public/shared flags change, offer the file every device must load
+  if (opts.downloadShared !== false && opts.shared) {
+    downloadSettingsJson();
+  }
 }
 
 /* ========== STAFF PANEL ========== */
@@ -743,10 +776,10 @@ function initStaffPanel() {
     siteSettings.maintenanceActive = document.getElementById('maintenanceActive').value === 'true';
     siteSettings.maintenanceMsg = document.getElementById('maintenanceMsgInput').value.trim();
     siteSettings.forcedTheme = document.getElementById('forcedThemeSelect').value || '';
-    saveSettings();
+    saveSettings({ shared: true });
     if (allPackages.length) renderProducts(allPackages);
     refreshStaffDashboard();
-    alert('Store settings saved!');
+    alert('Store settings saved!\n\nA settings.json file was downloaded.\nUpload it next to index.html on your host so phones and other devices get the same maintenance mode.');
   });
 
   // Quick actions
@@ -772,18 +805,18 @@ function initStaffPanel() {
   });
   document.getElementById('staffToggleMaint')?.addEventListener('click', () => {
     siteSettings.maintenanceActive = !siteSettings.maintenanceActive;
-    saveSettings();
+    saveSettings({ shared: true });
     fillStaffForm();
+    alert(
+      (siteSettings.maintenanceActive ? 'Maintenance ON' : 'Maintenance OFF') +
+      ' for this browser.\n\nsettings.json was downloaded — upload it next to index.html on your host so every device (phone, other PCs) sees the same status.'
+    );
   });
 
   // Tools
   document.getElementById('exportSettingsBtn')?.addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(siteSettings, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'aegis-settings.json';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadSettingsJson();
+    alert('Downloaded settings.json\n\nUpload this file next to index.html on your website host so all devices share the same settings (including maintenance mode).');
   });
   document.getElementById('importSettingsInput')?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
