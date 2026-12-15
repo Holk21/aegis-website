@@ -1079,9 +1079,6 @@ function renderProducts(packages) {
               <button class="btn btn-primary btn-buy" onclick="event.stopPropagation(); addToCart(${pkg.id})">
                 <i class="fa-solid fa-cart-plus"></i> Add
               </button>
-              <a class="btn btn-secondary btn-buy" href="${tebexBase}package/${pkg.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-                <i class="fa-solid fa-bolt"></i> Buy
-              </a>
             </div>
           </div>
         </div>
@@ -1176,9 +1173,6 @@ function openProductDetail(packageId) {
     <button type="button" class="btn btn-secondary btn-lg wishlist-toggle-btn${inWish ? ' active' : ''}" data-wish-pkg="${pkg.id}">
       <i class="fa-solid fa-heart"></i> ${inWish ? 'In Wishlist' : 'Wishlist'}
     </button>
-    <a class="btn btn-secondary btn-lg" href="${getTebexBase()}package/${pkg.id}" target="_blank" rel="noopener">
-      <i class="fa-solid fa-bolt"></i> Buy on Tebex
-    </a>
   `;
   document.querySelector('#productModalActions .wishlist-toggle-btn')?.addEventListener('click', (e) => {
     const btn = e.currentTarget;
