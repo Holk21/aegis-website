@@ -542,6 +542,7 @@ function refreshStaffDashboard() {
 
 function initStaffPanel() {
   const staffBtn = document.getElementById('staffBtn');
+  const maintenanceStaffBtn = document.getElementById('maintenanceStaffBtn');
   const overlay = document.getElementById('staffOverlay');
   const panel = document.getElementById('staffPanel');
   const closeBtn = document.getElementById('staffClose');
@@ -549,11 +550,14 @@ function initStaffPanel() {
   const passwordInput = document.getElementById('staffPassword');
   const logoutBtn = document.getElementById('staffLogout');
 
-  staffBtn.addEventListener('click', () => {
+  function openStaffPanel() {
     overlay.classList.add('open');
     panel.classList.add('open');
     fillStaffForm();
-  });
+  }
+
+  staffBtn?.addEventListener('click', openStaffPanel);
+  maintenanceStaffBtn?.addEventListener('click', openStaffPanel);
 
   // Logo file upload → base64
   document.getElementById('logoFileInput')?.addEventListener('change', (e) => {
