@@ -55,6 +55,7 @@
         <a href="#home" class="nav-link active">Home</a>
         <a href="#store" class="nav-link">Store</a>
         <a href="#features" class="nav-link">Features</a>
+        <a href="#partners" class="nav-link">Partners</a>
         <a href="#support" class="nav-link">Support</a>
         <a href="#tickets" class="nav-link">Tickets</a>
         <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="nav-link discord-btn">
@@ -78,6 +79,11 @@
         <button class="cfx-login-btn" id="cfxLoginBtn" title="Login with Cfx.re">
           <i class="fa-solid fa-user-lock"></i>
           <span id="cfxLoginLabel">Login Cfx.re</span>
+        </button>
+
+        <button class="wishlist-btn" id="wishlistBtn" title="Wishlist">
+          <i class="fa-solid fa-heart"></i>
+          <span class="wishlist-count" id="wishlistCount">0</span>
         </button>
 
         <button class="cart-btn" id="cartBtn" title="Cart">
@@ -275,6 +281,25 @@
     </div>
   </section>
 
+  <!-- Partners / Servers Using Us -->
+  <section id="partners" class="section partners-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Trusted By</span>
+        <h2 class="section-title">Servers Running Aegis</h2>
+        <p class="section-desc">Real communities using our scripts in production. Want to be listed? Open a ticket.</p>
+      </div>
+      <div class="partners-grid" id="partnersGrid">
+        <!-- Filled by JS from settings.customers -->
+      </div>
+      <div class="partners-actions">
+        <button type="button" class="btn btn-secondary" id="partnersToggleBtn" style="display:none;">
+          <i class="fa-solid fa-chevron-down"></i> Show more
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- CTA Banner -->
   <section class="cta-banner">
     <div class="cta-inner">
@@ -442,7 +467,41 @@
       <h2 class="product-modal-title" id="productModalTitle"></h2>
       <div class="product-modal-price" id="productModalPrice"></div>
       <div class="product-modal-desc" id="productModalDesc"></div>
+      <div class="product-modal-rating" id="productModalRating"></div>
       <div class="product-modal-actions" id="productModalActions"></div>
+      <div class="product-reviews" id="productReviews">
+        <div class="product-reviews-head">
+          <h3><i class="fa-solid fa-star"></i> Customer Reviews</h3>
+        </div>
+        <div class="product-reviews-list" id="productReviewsList"></div>
+        <form class="review-form" id="reviewForm">
+          <h4>Leave a review</h4>
+          <div class="review-form-row">
+            <div class="form-field">
+              <label for="reviewName">Name</label>
+              <input type="text" id="reviewName" required maxlength="40" placeholder="Your name" />
+            </div>
+            <div class="form-field">
+              <label>Rating</label>
+              <div class="star-input" id="starInput" role="radiogroup" aria-label="Rating">
+                <button type="button" data-star="1" aria-label="1 star"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="2" aria-label="2 stars"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="3" aria-label="3 stars"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="4" aria-label="4 stars"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="5" aria-label="5 stars"><i class="fa-solid fa-star"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="reviewText">Review</label>
+            <textarea id="reviewText" required rows="3" maxlength="600" placeholder="What did you like about this script?"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="reviewSubmitBtn">
+            <i class="fa-solid fa-paper-plane"></i> Submit review
+          </button>
+          <p class="review-form-note">Reviews are stored on this device and help other buyers decide.</p>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -490,6 +549,23 @@
     </div>
   </aside>
 
+  <div class="wishlist-overlay" id="wishlistOverlay"></div>
+  <aside class="wishlist-sidebar" id="wishlistSidebar">
+    <div class="cart-header">
+      <h3><i class="fa-solid fa-heart"></i> Wishlist</h3>
+      <button class="cart-close" id="wishlistClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cart-items" id="wishlistItems">
+      <p class="cart-empty">Your wishlist is empty</p>
+    </div>
+    <div class="cart-footer">
+      <p class="cart-note">Save scripts you like and add them to cart when ready.</p>
+      <button class="btn btn-secondary btn-lg" id="clearWishlistBtn" type="button">
+        <i class="fa-solid fa-trash"></i> Clear wishlist
+      </button>
+    </div>
+  </aside>
+
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
@@ -505,6 +581,7 @@
           <a href="#home">Home</a>
           <a href="#store">Store</a>
           <a href="#features">Features</a>
+          <a href="#partners">Partners</a>
           <a href="#support">Support</a>
         </div>
         <div class="footer-links">
