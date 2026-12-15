@@ -54,9 +54,7 @@
       <div class="nav-links" id="navLinks">
         <a href="#home" class="nav-link active">Home</a>
         <a href="#store" class="nav-link">Store</a>
-        <a href="#docs" class="nav-link">Docs</a>
-        <a href="#customers" class="nav-link">Customers</a>
-        <a href="#status" class="nav-link">Status</a>
+        <a href="#features" class="nav-link">Features</a>
         <a href="#support" class="nav-link">Support</a>
         <a href="#tickets" class="nav-link">Tickets</a>
         <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="nav-link discord-btn">
@@ -65,6 +63,18 @@
       </div>
 
       <div class="nav-actions">
+        <div class="theme-switcher">
+          <button class="theme-btn" data-theme="auto" title="Auto (Holiday)"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+          <button class="theme-btn active" data-theme="cyber" title="Cyber Neon"><i class="fa-solid fa-bolt"></i></button>
+          <button class="theme-btn" data-theme="midnight" title="Midnight"><i class="fa-solid fa-moon"></i></button>
+          <button class="theme-btn" data-theme="emerald" title="Emerald"><i class="fa-solid fa-leaf"></i></button>
+          <button class="theme-btn" data-theme="crimson" title="Crimson"><i class="fa-solid fa-fire"></i></button>
+          <button class="theme-btn" data-theme="christmas" title="Christmas"><i class="fa-solid fa-tree"></i></button>
+          <button class="theme-btn" data-theme="halloween" title="Halloween"><i class="fa-solid fa-ghost"></i></button>
+          <button class="theme-btn" data-theme="valentine" title="Valentine"><i class="fa-solid fa-heart"></i></button>
+          <button class="theme-btn" data-theme="newyear" title="New Year"><i class="fa-solid fa-champagne-glasses"></i></button>
+        </div>
+        
         <button class="cfx-login-btn" id="cfxLoginBtn" title="Login with Cfx.re">
           <i class="fa-solid fa-user-lock"></i>
           <span id="cfxLoginLabel">Login Cfx.re</span>
@@ -74,25 +84,8 @@
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="cart-count" id="cartCount">0</span>
         </button>
-
-        <div class="theme-menu" id="themeMenu">
-          <button type="button" class="theme-menu-btn" id="themeMenuBtn" title="Themes" aria-expanded="false">
-            <i class="fa-solid fa-palette"></i>
-          </button>
-          <div class="theme-switcher" id="themeSwitcher" hidden>
-            <button class="theme-btn" data-theme="auto" title="Auto (Holiday)"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
-            <button class="theme-btn active" data-theme="cyber" title="Cyber Neon"><i class="fa-solid fa-bolt"></i></button>
-            <button class="theme-btn" data-theme="midnight" title="Midnight"><i class="fa-solid fa-moon"></i></button>
-            <button class="theme-btn" data-theme="emerald" title="Emerald"><i class="fa-solid fa-leaf"></i></button>
-            <button class="theme-btn" data-theme="crimson" title="Crimson"><i class="fa-solid fa-fire"></i></button>
-            <button class="theme-btn" data-theme="christmas" title="Christmas"><i class="fa-solid fa-tree"></i></button>
-            <button class="theme-btn" data-theme="halloween" title="Halloween"><i class="fa-solid fa-ghost"></i></button>
-            <button class="theme-btn" data-theme="valentine" title="Valentine"><i class="fa-solid fa-heart"></i></button>
-            <button class="theme-btn" data-theme="newyear" title="New Year"><i class="fa-solid fa-champagne-glasses"></i></button>
-          </div>
-        </div>
         
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+        <button class="mobile-toggle" id="mobileToggle">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -205,17 +198,6 @@
         </div>
         <div class="store-actions">
           <div class="currency-select-wrap">
-            <i class="fa-solid fa-arrow-down-short-wide"></i>
-            <select id="sortSelect" title="Sort products">
-              <option value="default">Sort: Default</option>
-              <option value="price-asc">Price: Low → High</option>
-              <option value="price-desc">Price: High → Low</option>
-              <option value="name-asc">Name: A → Z</option>
-              <option value="name-desc">Name: Z → A</option>
-              <option value="newest">Newest first</option>
-            </select>
-          </div>
-          <div class="currency-select-wrap">
             <i class="fa-solid fa-coins"></i>
             <select id="userCurrencySelect" title="Display currency">
               <option value="USD">$ USD</option>
@@ -235,14 +217,6 @@
         <button class="filter-btn active" data-category="all">All</button>
       </div>
       <p class="currency-note" id="currencyNote">Prices shown in USD. Payment currency is handled securely by Tebex at checkout.</p>
-
-      <div id="recentlyViewedWrap" class="recently-viewed" style="display:none;">
-        <div class="recently-viewed-head">
-          <h3><i class="fa-solid fa-clock-rotate-left"></i> Recently viewed</h3>
-          <button type="button" class="btn btn-secondary btn-sm" id="clearRecentBtn">Clear</button>
-        </div>
-        <div id="recentlyViewedGrid" class="recently-viewed-grid"></div>
-      </div>
 
       <div id="productsLoading" class="loading-state">
         <div class="spinner"></div>
@@ -312,76 +286,6 @@
         <a href="#store" class="btn btn-primary btn-lg btn-glow"><i class="fa-solid fa-bag-shopping"></i> Open Store</a>
         <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg"><i class="fa-brands fa-discord"></i> Discord</a>
       </div>
-    </div>
-  </section>
-
-  <!-- Knowledge base / Docs -->
-  <section id="docs" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Knowledge Base</span>
-        <h2 class="section-title">Docs &amp; Guides</h2>
-        <p class="section-desc">Setup tips, requirements, and answers before you open a ticket.</p>
-      </div>
-      <div class="docs-search-wrap">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="search" id="docsSearch" placeholder="Search docs..." autocomplete="off" />
-      </div>
-      <div class="docs-grid" id="docsGrid"></div>
-    </div>
-  </section>
-
-  <!-- Customer wall -->
-  <section id="customers" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Trusted By</span>
-        <h2 class="section-title">Customer Wall</h2>
-        <p class="section-desc">Servers running Aegis scripts in production.</p>
-      </div>
-      <div class="customers-grid" id="customersGrid"></div>
-    </div>
-  </section>
-
-  <!-- Status page -->
-  <section id="status" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Systems</span>
-        <h2 class="section-title">Status</h2>
-        <p class="section-desc">Live health checks for the store and related services.</p>
-      </div>
-      <div class="status-grid" id="statusGrid">
-        <div class="status-card" data-status="site">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Website</h4>
-            <p class="status-detail">Checking…</p>
-          </div>
-        </div>
-        <div class="status-card" data-status="tebex">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Tebex Store API</h4>
-            <p class="status-detail">Checking…</p>
-          </div>
-        </div>
-        <div class="status-card" data-status="settings">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Shared Settings</h4>
-            <p class="status-detail">Checking…</p>
-          </div>
-        </div>
-        <div class="status-card" data-status="discord">
-          <div class="status-dot"></div>
-          <div>
-            <h4>Discord</h4>
-            <p class="status-detail">Community link</p>
-          </div>
-        </div>
-      </div>
-      <p class="status-updated" id="statusUpdated"></p>
     </div>
   </section>
 
@@ -538,10 +442,6 @@
       <h2 class="product-modal-title" id="productModalTitle"></h2>
       <div class="product-modal-price" id="productModalPrice"></div>
       <div class="product-modal-desc" id="productModalDesc"></div>
-      <div class="product-requirements" id="productRequirements" style="display:none;">
-        <h4><i class="fa-solid fa-list-check"></i> Requirements</h4>
-        <ul id="productRequirementsList"></ul>
-      </div>
       <div class="product-modal-actions" id="productModalActions"></div>
     </div>
   </div>
@@ -557,17 +457,6 @@
       <p class="cart-empty">Your cart is empty</p>
     </div>
     <div class="cart-footer">
-      <div class="gift-box">
-        <label class="gift-toggle">
-          <input type="checkbox" id="giftToggle" />
-          <span><i class="fa-solid fa-gift"></i> Gift / buy for a friend</span>
-        </label>
-        <div id="giftFields" class="gift-fields" style="display:none;">
-          <input type="text" id="giftCfxId" placeholder="Friend's Cfx.re username or ID" autocomplete="off" />
-          <input type="text" id="giftNote" placeholder="Optional gift note" autocomplete="off" />
-          <p class="gift-hint">We'll show this at checkout so you can assign the package to them.</p>
-        </div>
-      </div>
       <div class="cart-total">
         <span>Total</span>
         <strong id="cartTotal">$0.00</strong>
@@ -579,9 +468,6 @@
       Prefer Tebex directly? Use the <strong>Buy</strong> button on any script.</p>
     </div>
   </aside>
-
-  <!-- Achievement toast -->
-  <div id="achievementToast" class="achievement-toast" aria-live="polite"></div>
 
   <footer class="footer">
     <div class="container">
