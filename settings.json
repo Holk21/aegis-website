@@ -8,10 +8,8 @@
     "Basic server.cfg knowledge"
   ],
   "customers": [
-    { "name": "Nova Roleplay", "tag": "QBCore", "blurb": "Full city economy stack" },
-    { "name": "Aether RP", "tag": "QBX", "blurb": "High-pop serious RP" },
-    { "name": "Horizon Framework", "tag": "ESX", "blurb": "Custom framework hybrid" },
-    { "name": "Pulse Networks", "tag": "Multi", "blurb": "Network of 4 servers" }
+    { "name": "RPX Xclusive", "tag": "QBCore", "blurb": "Full And Epic Scripts And MLOS" },
+    { "name": "Royal London V3", "tag": "QBX", "blurb": "High-pop serious RP" }
   ],
   "docs": [
     {
