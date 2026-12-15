@@ -53,12 +53,86 @@ document.addEventListener('DOMContentLoaded', async () => {
   initTicketSystem();
   initCfxAuth();
   initScrollReveal();
+  initNextLevelFX();
   // Load shared settings.json so maintenance (and other public flags) match on every device
   await loadSharedSettings();
   applySiteSettings();
   loadProducts();
   handleAuthReturn();
 });
+
+/* ========== NEXT-LEVEL FX ========== */
+function initNextLevelFX() {
+  // Skip heavy FX on touch / reduced motion
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!finePointer || reduceMotion) {
+    document.body.classList.add('no-custom-cursor');
+    return;
+  }
+
+  document.body.classList.add('has-custom-cursor');
+
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  if (!dot || !ring) return;
+
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  let hovering = false;
+
+  window.addEventListener('mousemove', (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px)`;
+  }, { passive: true });
+
+  function tickRing() {
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px, ${ry}px) scale(${hovering ? 1.55 : 1})`;
+    requestAnimationFrame(tickRing);
+  }
+  requestAnimationFrame(tickRing);
+
+  const hoverSelector = 'a, button, .product-card, .feature-card, .btn, .nav-link, .staff-btn, input, select, textarea, [role="button"]';
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest(hoverSelector)) {
+      hovering = true;
+      document.body.classList.add('cursor-hover');
+    }
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest(hoverSelector)) {
+      hovering = false;
+      document.body.classList.remove('cursor-hover');
+    }
+  });
+
+  // 3D tilt on product cards (delegated, re-applied after render via helper)
+  window.enableCardTilt = enableCardTilt;
+}
+
+function enableCardTilt(root = document) {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  root.querySelectorAll('.product-card:not([data-tilt])').forEach(card => {
+    card.setAttribute('data-tilt', '1');
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rotY = (x - 0.5) * 12;
+      const rotX = (0.5 - y) * 10;
+      card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-6px) scale(1.02)`;
+      card.style.setProperty('--shine-x', `${x * 100}%`);
+      card.style.setProperty('--shine-y', `${y * 100}%`);
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
 
 /**
  * Shared site config (maintenance, promos, etc.) lives in settings.json next to index.html.
@@ -1012,6 +1086,7 @@ function renderProducts(packages) {
     grid.querySelectorAll('.product-card.reveal').forEach((el, i) => {
       setTimeout(() => el.classList.add('visible'), Math.min(i * 60, 480));
     });
+    if (typeof enableCardTilt === 'function') enableCardTilt(grid);
   });
 }
 
