@@ -16,7 +16,12 @@ function setStaffSession(active) {
 
 let allPackages = [];
 let cart = JSON.parse(localStorage.getItem('aegis-cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('aegis-wishlist') || '[]');
+let reviews = JSON.parse(localStorage.getItem('aegis-reviews') || '{}'); // { [packageId]: Review[] }
 let siteSettings = JSON.parse(localStorage.getItem('aegis-settings') || '{}');
+let currentReviewRating = 0;
+let partnersExpanded = false;
+const PARTNERS_VISIBLE = 4;
 
 // Approx rates from USD (display only — Tebex handles real payment currency)
 const RATES = {
@@ -46,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   initNav();
   initCartUI();
+  initWishlistUI();
   initProductModal();
   initStaffPanel();
   initStoreControls();
@@ -54,9 +60,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCfxAuth();
   initScrollReveal();
   initNextLevelFX();
+  initReviewForm();
   // Load shared settings.json so maintenance (and other public flags) match on every device
   await loadSharedSettings();
   applySiteSettings();
+  renderPartners();
   loadProducts();
   handleAuthReturn();
 });
@@ -94,7 +102,7 @@ function initNextLevelFX() {
   }
   requestAnimationFrame(tickRing);
 
-  const hoverSelector = 'a, button, .product-card, .feature-card, .btn, .nav-link, .staff-btn, input, select, textarea, [role="button"]';
+  const hoverSelector = 'a, button, .product-card, .feature-card, .partner-card, .btn, .nav-link, .staff-btn, .wishlist-heart, input, select, textarea, [role="button"]';
   document.addEventListener('mouseover', (e) => {
     if (e.target.closest(hoverSelector)) {
       hovering = true;
@@ -987,6 +995,7 @@ async function loadProducts(isRefresh = false) {
     loading.style.display = 'none';
     grid.style.display = 'grid';
     error.style.display = 'none';
+    if (typeof updateWishlistUI === 'function') updateWishlistUI();
   } catch (err) {
     console.error(err);
     loading.style.display = 'none';
@@ -1042,10 +1051,19 @@ function renderProducts(packages) {
     const desc = (pkg.description || '').replace(/<[^>]*>/g, '').slice(0, 110);
     const cat = pkg.category?.name || 'Script';
 
+    const inWish = isInWishlist(pkg.id);
+    const rating = getPackageRating(pkg.id);
+    const ratingHtml = rating.count > 0
+      ? `<div class="product-rating-inline"><span class="stars">${'★'.repeat(Math.round(rating.avg))}${'☆'.repeat(5 - Math.round(rating.avg))}</span><span class="rating-count">(${rating.count})</span></div>`
+      : '';
+
     return `
       <div class="product-card reveal${isFeatured ? ' featured' : ''}" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
         ${isFeatured ? '<div class="featured-badge">FEATURED</div>' : ''}
         ${hasDiscount ? '<div class="sale-badge">SALE</div>' : ''}
+        <button class="wishlist-heart${inWish ? ' active' : ''}" data-wish-id="${pkg.id}" title="${inWish ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation(); toggleWishlist(${pkg.id})">
+          <i class="fa-solid fa-heart"></i>
+        </button>
         ${image 
           ? `<img src="${image}" alt="${pkg.name}" class="product-image" loading="lazy" />`
           : `<div class="product-image-placeholder"><i class="fa-solid fa-code"></i></div>`}
@@ -1054,6 +1072,7 @@ function renderProducts(packages) {
           <div class="product-category">${cat}</div>
           <h3>${pkg.name}</h3>
           <p class="product-desc">${desc || 'Premium FiveM resource'}</p>
+          ${ratingHtml}
           <div class="product-footer">
             <span class="product-price ${isFree ? 'free' : ''}">${priceHtml}</span>
             <div class="product-actions">
@@ -1149,14 +1168,47 @@ function openProductDetail(packageId) {
   document.getElementById('productModalTitle').textContent = pkg.name;
   document.getElementById('productModalPrice').innerHTML = `<span class="${isFree ? 'free' : ''}">${priceHtml}</span>`;
   document.getElementById('productModalDesc').innerHTML = descHtml;
+  const inWish = isInWishlist(pkg.id);
   document.getElementById('productModalActions').innerHTML = `
     <button class="btn btn-primary btn-lg" onclick="addToCart(${pkg.id}); closeProductDetail();">
       <i class="fa-solid fa-cart-plus"></i> Add to Cart
+    </button>
+    <button type="button" class="btn btn-secondary btn-lg wishlist-toggle-btn${inWish ? ' active' : ''}" data-wish-pkg="${pkg.id}">
+      <i class="fa-solid fa-heart"></i> ${inWish ? 'In Wishlist' : 'Wishlist'}
     </button>
     <a class="btn btn-secondary btn-lg" href="${getTebexBase()}package/${pkg.id}" target="_blank" rel="noopener">
       <i class="fa-solid fa-bolt"></i> Buy on Tebex
     </a>
   `;
+  document.querySelector('#productModalActions .wishlist-toggle-btn')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    const id = Number(btn.dataset.wishPkg);
+    toggleWishlist(id);
+    const active = isInWishlist(id);
+    btn.classList.toggle('active', active);
+    btn.innerHTML = `<i class="fa-solid fa-heart"></i> ${active ? 'In Wishlist' : 'Wishlist'}`;
+  });
+
+  // Rating summary
+  const rating = getPackageRating(pkg.id);
+  const ratingEl = document.getElementById('productModalRating');
+  if (ratingEl) {
+    if (rating.count > 0) {
+      ratingEl.innerHTML = `<span class="stars">${'★'.repeat(Math.round(rating.avg))}${'☆'.repeat(5 - Math.round(rating.avg))}</span>
+        <span class="rating-avg">${rating.avg.toFixed(1)}</span>
+        <span class="rating-count">(${rating.count} review${rating.count === 1 ? '' : 's'})</span>`;
+      ratingEl.style.display = 'flex';
+    } else {
+      ratingEl.innerHTML = '<span class="rating-count">No reviews yet — be the first</span>';
+      ratingEl.style.display = 'flex';
+    }
+  }
+
+  renderProductReviews(pkg.id);
+  currentReviewRating = 0;
+  updateStarInputUI();
+  const reviewForm = document.getElementById('reviewForm');
+  if (reviewForm) reviewForm.dataset.packageId = String(pkg.id);
 
   modal.classList.add('open');
   overlay.classList.add('open');
@@ -1750,3 +1802,302 @@ function escapeHtml(str) {
 }
 
 window.openTicketModal = openTicketModal;
+
+
+
+/* ========== WISHLIST / FAVORITES ========== */
+function isInWishlist(packageId) {
+  return wishlist.includes(Number(packageId));
+}
+
+function saveWishlist() {
+  localStorage.setItem('aegis-wishlist', JSON.stringify(wishlist));
+  updateWishlistUI();
+}
+
+function toggleWishlist(packageId) {
+  packageId = Number(packageId);
+  const idx = wishlist.indexOf(packageId);
+  if (idx >= 0) {
+    wishlist.splice(idx, 1);
+  } else {
+    wishlist.push(packageId);
+  }
+  saveWishlist();
+  // Refresh heart icons on cards without full re-render if possible
+  document.querySelectorAll(`.wishlist-heart[data-wish-id="${packageId}"]`).forEach(btn => {
+    const active = isInWishlist(packageId);
+    btn.classList.toggle('active', active);
+    btn.title = active ? 'Remove from wishlist' : 'Add to wishlist';
+    btn.innerHTML = `<i class="fa-solid fa-heart"></i>`;
+  });
+  // Update modal button if open
+  const modalBtn = document.querySelector('#productModalActions .wishlist-toggle-btn');
+  if (modalBtn) {
+    const active = isInWishlist(packageId);
+    modalBtn.classList.toggle('active', active);
+    modalBtn.innerHTML = `<i class="fa-solid fa-heart"></i> ${active ? 'In Wishlist' : 'Wishlist'}`;
+  }
+}
+
+function updateWishlistUI() {
+  const countEl = document.getElementById('wishlistCount');
+  if (countEl) {
+    countEl.textContent = String(wishlist.length);
+    countEl.dataset.count = String(wishlist.length);
+  }
+  const itemsEl = document.getElementById('wishlistItems');
+  if (!itemsEl) return;
+
+  if (!wishlist.length) {
+    itemsEl.innerHTML = '<p class="cart-empty">Your wishlist is empty</p>';
+    return;
+  }
+
+  itemsEl.innerHTML = wishlist.map(id => {
+    const pkg = allPackages.find(p => Number(p.id) === Number(id));
+    if (!pkg) {
+      return `<div class="wishlist-item">
+        <div class="wishlist-item-placeholder"><i class="fa-solid fa-box"></i></div>
+        <div class="wishlist-item-info">
+          <h4>Package #${id}</h4>
+          <span class="price">Unavailable</span>
+        </div>
+        <div class="wishlist-item-actions">
+          <button class="btn btn-secondary" onclick="toggleWishlist(${id})"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`;
+    }
+    const image = pkg.image || (pkg.media && pkg.media[0]?.url);
+    return `<div class="wishlist-item">
+      ${image
+        ? `<img src="${image}" alt="" />`
+        : `<div class="wishlist-item-placeholder"><i class="fa-solid fa-code"></i></div>`}
+      <div class="wishlist-item-info">
+        <h4>${pkg.name}</h4>
+        <span class="price">${formatPrice(pkg.total_price)}</span>
+      </div>
+      <div class="wishlist-item-actions">
+        <button class="btn btn-primary" onclick="addToCart(${pkg.id})"><i class="fa-solid fa-cart-plus"></i></button>
+        <button class="btn btn-secondary" onclick="toggleWishlist(${pkg.id})"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openWishlist() {
+  document.getElementById('wishlistSidebar')?.classList.add('open');
+  document.getElementById('wishlistOverlay')?.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  updateWishlistUI();
+}
+
+function closeWishlist() {
+  document.getElementById('wishlistSidebar')?.classList.remove('open');
+  document.getElementById('wishlistOverlay')?.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function initWishlistUI() {
+  updateWishlistUI();
+  document.getElementById('wishlistBtn')?.addEventListener('click', openWishlist);
+  document.getElementById('wishlistClose')?.addEventListener('click', closeWishlist);
+  document.getElementById('wishlistOverlay')?.addEventListener('click', closeWishlist);
+  document.getElementById('clearWishlistBtn')?.addEventListener('click', () => {
+    if (!wishlist.length) return;
+    if (confirm('Clear your entire wishlist?')) {
+      wishlist = [];
+      saveWishlist();
+      const activeCat = document.querySelector('.filter-tab.active')?.dataset?.category || 'all';
+      const search = document.getElementById('searchInput')?.value || '';
+      if (typeof filterProducts === 'function') filterProducts(activeCat, search);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('wishlistSidebar')?.classList.contains('open')) {
+      closeWishlist();
+    }
+  });
+}
+
+/* ========== REVIEWS & RATINGS ========== */
+function getPackageReviews(packageId) {
+  const key = String(packageId);
+  return Array.isArray(reviews[key]) ? reviews[key] : [];
+}
+
+function getPackageRating(packageId) {
+  const list = getPackageReviews(packageId);
+  if (!list.length) return { avg: 0, count: 0 };
+  const sum = list.reduce((a, r) => a + (Number(r.rating) || 0), 0);
+  return { avg: sum / list.length, count: list.length };
+}
+
+function saveReviews() {
+  localStorage.setItem('aegis-reviews', JSON.stringify(reviews));
+}
+
+function renderProductReviews(packageId) {
+  const listEl = document.getElementById('productReviewsList');
+  if (!listEl) return;
+  const list = getPackageReviews(packageId).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (!list.length) {
+    listEl.innerHTML = '<p class="reviews-empty">No reviews yet. Share your experience below.</p>';
+    return;
+  }
+  listEl.innerHTML = list.map(r => {
+    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+    const dateStr = r.date ? new Date(r.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+    return `<div class="review-card">
+      <div class="review-card-head">
+        <span class="review-card-name">${escapeHtml(r.name || 'Anonymous')}</span>
+        <span class="review-card-stars">${stars}</span>
+      </div>
+      <p class="review-card-text">${escapeHtml(r.text || '')}</p>
+      ${dateStr ? `<div class="review-card-date">${dateStr}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function updateStarInputUI() {
+  document.querySelectorAll('#starInput button').forEach(btn => {
+    const n = Number(btn.dataset.star);
+    btn.classList.toggle('active', n <= currentReviewRating);
+  });
+}
+
+function initReviewForm() {
+  const starInput = document.getElementById('starInput');
+  if (starInput) {
+    starInput.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-star]');
+      if (!btn) return;
+      currentReviewRating = Number(btn.dataset.star);
+      updateStarInputUI();
+    });
+  }
+
+  const form = document.getElementById('reviewForm');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const packageId = form.dataset.packageId;
+    if (!packageId) return;
+
+    const name = (document.getElementById('reviewName')?.value || '').trim();
+    const text = (document.getElementById('reviewText')?.value || '').trim();
+    if (!name || !text) return;
+    if (!currentReviewRating || currentReviewRating < 1) {
+      alert('Please select a star rating.');
+      return;
+    }
+
+    const key = String(packageId);
+    if (!Array.isArray(reviews[key])) reviews[key] = [];
+    reviews[key].push({
+      id: 'r_' + Date.now().toString(36),
+      name: name.slice(0, 40),
+      rating: currentReviewRating,
+      text: text.slice(0, 600),
+      date: new Date().toISOString()
+    });
+    saveReviews();
+
+    // Reset form
+    form.reset();
+    currentReviewRating = 0;
+    updateStarInputUI();
+
+    // Refresh UI
+    renderProductReviews(packageId);
+    const rating = getPackageRating(packageId);
+    const ratingEl = document.getElementById('productModalRating');
+    if (ratingEl && rating.count > 0) {
+      ratingEl.innerHTML = `<span class="stars">${'★'.repeat(Math.round(rating.avg))}${'☆'.repeat(5 - Math.round(rating.avg))}</span>
+        <span class="rating-avg">${rating.avg.toFixed(1)}</span>
+        <span class="rating-count">(${rating.count} review${rating.count === 1 ? '' : 's'})</span>`;
+    }
+
+    // Soft refresh product cards ratings
+    const activeCat = document.querySelector('.filter-tab.active')?.dataset?.category || 'all';
+    const search = document.getElementById('searchInput')?.value || '';
+    filterProducts(activeCat, search);
+  });
+}
+
+/* ========== PARTNERS / SERVERS USING US ========== */
+function getCustomers() {
+  // Prefer shared settings.json customers, fall back to local siteSettings
+  const fromShared = siteSettings.customers;
+  if (Array.isArray(fromShared) && fromShared.length) return fromShared;
+  return [];
+}
+
+function renderPartners() {
+  const grid = document.getElementById('partnersGrid');
+  const toggleBtn = document.getElementById('partnersToggleBtn');
+  if (!grid) return;
+
+  const customers = getCustomers();
+  if (!customers.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Partner list coming soon.</p>';
+    if (toggleBtn) toggleBtn.style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = customers.map((c, i) => {
+    const hidden = !partnersExpanded && i >= PARTNERS_VISIBLE ? ' is-hidden' : '';
+    const linkHtml = c.link
+      ? `<a class="partner-link" href="${escapeHtml(c.link)}" target="_blank" rel="noopener">Visit server <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
+      : '';
+    return `<div class="partner-card reveal${hidden}">
+      <div class="partner-card-top">
+        <h3 class="partner-name">${escapeHtml(c.name || 'Server')}</h3>
+        ${c.tag ? `<span class="partner-tag">${escapeHtml(c.tag)}</span>` : ''}
+      </div>
+      <p class="partner-blurb">${escapeHtml(c.blurb || '')}</p>
+      ${linkHtml}
+    </div>`;
+  }).join('');
+
+  if (toggleBtn) {
+    if (customers.length > PARTNERS_VISIBLE) {
+      toggleBtn.style.display = 'inline-flex';
+      toggleBtn.innerHTML = partnersExpanded
+        ? '<i class="fa-solid fa-chevron-up"></i> Show less'
+        : `<i class="fa-solid fa-chevron-down"></i> Show more (${customers.length - PARTNERS_VISIBLE})`;
+      if (!toggleBtn.dataset.bound) {
+        toggleBtn.dataset.bound = '1';
+        toggleBtn.addEventListener('click', () => {
+          partnersExpanded = !partnersExpanded;
+          renderPartners();
+          // Re-trigger reveal
+          requestAnimationFrame(() => {
+            grid.querySelectorAll('.partner-card.reveal').forEach((el, i) => {
+              setTimeout(() => el.classList.add('visible'), Math.min(i * 50, 400));
+            });
+          });
+        });
+      }
+    } else {
+      toggleBtn.style.display = 'none';
+    }
+  }
+
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.partner-card.reveal:not(.is-hidden)').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), Math.min(i * 50, 400));
+    });
+  });
+}
+
+// Merge customers from shared settings.json into siteSettings when loaded
+const _origLoadShared = typeof loadSharedSettings === 'function' ? loadSharedSettings : null;
