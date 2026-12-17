@@ -19,6 +19,15 @@
   <link rel="stylesheet" href="epic.css" />
 </head>
 <body>
+  <div class="epic-intro" id="epicIntro" aria-hidden="true">
+    <div class="epic-intro-inner">
+      <div class="epic-intro-shield"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="epic-intro-name"><span style="--i:0">A</span><span style="--i:1">E</span><span style="--i:2">G</span><span style="--i:3">I</span><span style="--i:4">S</span><span style="--i:5" class="a">D</span><span style="--i:6" class="a">E</span><span style="--i:7" class="a">V</span></div>
+      <div class="epic-intro-tag">Premium FiveM Scripts</div>
+      <div class="epic-intro-bar"><i></i></div>
+    </div>
+    <button class="epic-intro-skip" type="button">Skip</button>
+  </div>
   <div class="bg-grid"></div>
   <div class="bg-glow"></div>
   <div id="themeParticles" class="theme-particles" aria-hidden="true"></div>
@@ -56,6 +65,7 @@
       <div class="nav-links" id="navLinks">
         <a href="#home" class="nav-link active">Home</a>
         <a href="#store" class="nav-link">Store</a>
+        <a href="#bestsellers" class="nav-link">Bestsellers</a>
         <a href="#features" class="nav-link">Features</a>
         <a href="#partners" class="nav-link">Partners</a>
         <a href="#support" class="nav-link">Support</a>
@@ -169,6 +179,18 @@
   <div class="epic-marquee" aria-hidden="true"><div class="epic-marquee-track">
     <span><i class="fa-solid fa-bolt"></i> Optimised</span><span><i class="fa-solid fa-lock-open"></i> Open configs</span><span><i class="fa-solid fa-puzzle-piece"></i> QBCore</span><span><i class="fa-solid fa-puzzle-piece"></i> ESX</span><span><i class="fa-solid fa-puzzle-piece"></i> QBox</span><span><i class="fa-solid fa-download"></i> Keymaster delivery</span><span><i class="fa-solid fa-headset"></i> Developer support</span><span><i class="fa-solid fa-language"></i> Full translations</span><span><i class="fa-solid fa-bolt"></i> Optimised</span><span><i class="fa-solid fa-lock-open"></i> Open configs</span><span><i class="fa-solid fa-puzzle-piece"></i> QBCore</span><span><i class="fa-solid fa-puzzle-piece"></i> ESX</span><span><i class="fa-solid fa-puzzle-piece"></i> QBox</span><span><i class="fa-solid fa-download"></i> Keymaster delivery</span><span><i class="fa-solid fa-headset"></i> Developer support</span><span><i class="fa-solid fa-language"></i> Full translations</span>
   </div></div>
+
+  <!-- BESTSELLERS -->
+  <section id="bestsellers" class="bs-section" hidden>
+    <div class="bs-wrap">
+      <div class="bs-head">
+        <div><span class="section-tag">Bestsellers</span><h2 class="section-title">Top picks, <em>start here.</em></h2></div>
+        <div class="bs-arrows"><button id="bsPrev" aria-label="Previous"><i class="fa-solid fa-arrow-left"></i></button><button id="bsNext" aria-label="Next"><i class="fa-solid fa-arrow-right"></i></button></div>
+      </div>
+      <div class="bs-track" id="bsTrack"></div>
+      <div class="bs-dots" id="bsDots"></div>
+    </div>
+  </section>
 
   <!-- LIVE STORE -->
   <section id="store" class="section section-alt">

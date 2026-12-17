@@ -107,3 +107,93 @@
   document.querySelectorAll('.why-grid,.steps,.partners-grid,.products-grid').forEach(g =>
     [...g.children].forEach((c, i) => c.style.setProperty('--d', (i % 6) * 0.08 + 's')));
 })();
+
+/* ===== INTRO skip + BESTSELLERS ===== */
+(function(){
+  // ---- Intro: show once per browser session; click Skip to dismiss ----
+  const intro = document.getElementById('epicIntro');
+  if (intro) {
+    let seen = false; try { seen = sessionStorage.getItem('aegisIntro') === '1'; sessionStorage.setItem('aegisIntro', '1'); } catch (e) {}
+    if (seen) intro.classList.add('skip');
+    const kill = () => intro.classList.add('skip');
+    intro.querySelector('.epic-intro-skip')?.addEventListener('click', kill);
+    setTimeout(kill, 4200); // failsafe
+  }
+
+  // ---- Bestsellers ----
+  // Pick your bestsellers: put Tebex package IDs here, in order (e.g. [1234567, 2345678]).
+  // Leave empty to auto-pick: featured package first, then most-rated, then discounted.
+  const BESTSELLER_IDS = [];
+  const MAX = 6;
+
+  const sec = document.getElementById('bestsellers');
+  const track = document.getElementById('bsTrack');
+  if (!sec || !track) return;
+  const dots = document.getElementById('bsDots');
+
+  const pick = () => {
+    const all = (typeof allPackages !== 'undefined' && allPackages) || [];
+    if (!all.length) return [];
+    if (BESTSELLER_IDS.length) return BESTSELLER_IDS.map(id => all.find(p => Number(p.id) === Number(id))).filter(Boolean);
+    const feat = Number((typeof siteSettings !== 'undefined' && siteSettings.featuredPackageId) || 0);
+    const score = p => (Number(p.id) === feat ? 1e6 : 0)
+      + ((typeof getPackageRating === 'function' ? getPackageRating(p.id).count : 0) || 0) * 100
+      + (p.base_price > p.total_price && p.total_price > 0 ? 10 : 0);
+    return [...all].filter(p => p.total_price > 0).sort((a, b) => score(b) - score(a)).slice(0, MAX);
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  let sig = '';
+  const render = () => {
+    const list = pick();
+    const key = list.map(p => p.id).join(',');
+    if (!list.length || key === sig) return;
+    sig = key;
+    track.innerHTML = list.map((p, i) => {
+      const img = p.image || (p.media && p.media[0] && p.media[0].url);
+      const sale = p.base_price > p.total_price && p.total_price > 0;
+      const desc = esc((p.description || '').replace(/<[^>]*>/g, '').slice(0, 95)) || 'Premium FiveM resource';
+      return `<article class="bs-card" data-id="${p.id}">
+        <div class="bs-img"><span class="bs-rank">${String(i + 1).padStart(2, '0')}</span><span class="bs-flame">🔥 BESTSELLER</span>
+          ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="bs-ph"><i class="fa-solid fa-code"></i></div>'}</div>
+        <div class="bs-body"><div class="bs-cat">${esc((p.category && p.category.name) || 'Script')}</div><h3>${esc(p.name)}</h3><p>${desc}</p>
+          <div class="bs-foot"><span class="bs-price">${sale ? `<s>${formatPrice(p.base_price)}</s>` : ''}${formatPrice(p.total_price)}</span>
+          <button class="btn btn-primary btn-buy" data-add="${p.id}"><i class="fa-solid fa-cart-plus"></i> Add</button></div></div></article>`;
+    }).join('');
+    dots.innerHTML = list.map((_, i) => `<i data-i="${i}"></i>`).join('');
+    sec.hidden = false; sync();
+  };
+
+  const step = () => (track.querySelector('.bs-card')?.offsetWidth || 340) + 22;
+  const sync = () => { const i = Math.round(track.scrollLeft / step()); dots.querySelectorAll('i').forEach((d, n) => d.classList.toggle('on', n === i)); };
+  track.addEventListener('scroll', sync, {passive:true});
+  document.getElementById('bsPrev').onclick = () => track.scrollBy({left: -step(), behavior:'smooth'});
+  document.getElementById('bsNext').onclick = () => track.scrollBy({left: step(), behavior:'smooth'});
+  dots.addEventListener('click', e => { const i = e.target.dataset.i; if (i != null) track.scrollTo({left: i * step(), behavior:'smooth'}); });
+
+  // drag to scroll, click to open (ignores drags)
+  let down = false, sx = 0, sl = 0, moved = 0;
+  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.target.closest('button')) return; down = true; sx = e.clientX; sl = track.scrollLeft; moved = 0; });
+  addEventListener('pointermove', e => { if (!down) return; moved = Math.abs(e.clientX - sx); if (moved > 5) track.classList.add('drag'); track.scrollLeft = sl - (e.clientX - sx); });
+  addEventListener('pointerup', () => { down = false; setTimeout(() => track.classList.remove('drag'), 0); });
+  track.addEventListener('click', e => {
+    if (moved > 5) return;
+    const add = e.target.closest('[data-add]');
+    if (add) { addToCart(Number(add.dataset.add)); return; }
+    const card = e.target.closest('.bs-card'); if (card) openProductDetail(Number(card.dataset.id));
+  });
+  track.addEventListener('mousemove', e => { const c = e.target.closest('.bs-card'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); });
+
+  // autoplay (pauses on hover/touch, off for reduced motion)
+  let hover = false;
+  sec.addEventListener('mouseenter', () => hover = true); sec.addEventListener('mouseleave', () => hover = false);
+  sec.addEventListener('touchstart', () => hover = true, {passive:true});
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    if (hover || sec.hidden) return;
+    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    track.scrollTo({left: end ? 0 : track.scrollLeft + step(), behavior:'smooth'});
+  }, 4500);
+
+  // wait for store packages to load, then render
+  let tries = 0; const t = setInterval(() => { render(); if (sig || ++tries > 60) clearInterval(t); }, 500);
+})();
