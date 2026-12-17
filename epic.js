@@ -293,3 +293,74 @@
   kb.onclick = open;
   const na = $('.nav-actions'); if (na) na.prepend(kb);
 })();
+
+/* ===== CATEGORIES 2.0: icons, counts, sort, sale/free toggles, result count ===== */
+(function(){
+  const tabs = document.getElementById('categoryTabs'), bar = document.getElementById('epicFilterbar');
+  if (!tabs || !bar || typeof filterProducts !== 'function') return;
+  const $ = id => document.getElementById(id);
+  const state = {sale:false, free:false, sort:'featured'};
+  const ICONS = [[/police|law|leo|sheriff/,'shield-halved'],[/ems|ambulance|medic|hospital|nhs/,'truck-medical'],[/fire/,'fire-extinguisher'],[/job|career|work/,'briefcase'],[/vehicle|car|garage|dealer|rental|transport|tow/,'car'],[/shop|store|market|econom|business|supermarket/,'store'],[/phone|mobile/,'mobile-screen'],[/hud|ui|interface|menu|inventory/,'table-columns'],[/mlo|map|interior|building/,'building'],[/bot|discord/,'robot'],[/free/,'gift'],[/admin|staff|tool|util/,'screwdriver-wrench'],[/bundle|pack/,'boxes-stacked'],[/crime|gang|drug|rob/,'mask'],[/sound|audio|music/,'music'],[/weather|event|season|christmas|new ?year/,'snowflake']];
+  const iconFor = c => { const k = c.toLowerCase(); const m = ICONS.find(i => i[0].test(k)); return m ? m[1] : 'layer-group'; };
+  const pk = () => (typeof allPackages !== 'undefined' && allPackages) || [];
+
+  // Decorate tab buttons (icon + live count) whenever script.js rebuilds them
+  const decorate = () => {
+    const all = pk();
+    tabs.querySelectorAll('.filter-btn').forEach(b => {
+      const cat = b.dataset.category;
+      const label = cat === 'all' ? 'All' : cat;
+      const n = cat === 'all' ? all.length : all.filter(p => p.category && p.category.name === cat).length;
+      const sig = label + '|' + n;
+      if (b.dataset.epic === sig) return;
+      b.dataset.epic = sig; b.textContent = '';
+      const i = document.createElement('i'); i.className = 'fa-solid fa-' + (cat === 'all' ? 'table-cells-large' : iconFor(cat));
+      const t = document.createElement('span'); t.textContent = label;
+      b.append(i, t);
+      if (all.length) { const c = document.createElement('span'); c.className = 'epic-n'; c.textContent = n; b.append(c); }
+    });
+  };
+  new MutationObserver(decorate).observe(tabs, {childList:true});
+  decorate();
+
+  // Replace filterProducts with a richer version (script.js looks it up by name at call time)
+  const price = p => p.total_price || 0;
+  const pct = p => (p.base_price > p.total_price && p.total_price > 0) ? (p.base_price - p.total_price) / p.base_price : 0;
+  window.filterProducts = function(category, search){
+    category = category || 'all';
+    const input = $('searchInput');
+    if (search === undefined) search = input ? input.value : '';
+    tabs.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.category === category));
+    let list = pk().slice();
+    if (category !== 'all') list = list.filter(p => p.category && p.category.name === category);
+    const q = (search || '').trim().toLowerCase();
+    if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
+    if (state.sale) list = list.filter(p => pct(p) > 0);
+    if (state.free) list = list.filter(p => price(p) === 0);
+    const feat = Number((typeof siteSettings !== 'undefined' && siteSettings.featuredPackageId) || 0);
+    if (state.sort === 'low') list.sort((a, b) => price(a) - price(b));
+    else if (state.sort === 'high') list.sort((a, b) => price(b) - price(a));
+    else if (state.sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
+    else if (state.sort === 'sale') list.sort((a, b) => pct(b) - pct(a));
+    else if (feat) list.sort((a, b) => (Number(b.id) === feat) - (Number(a.id) === feat));
+    renderProducts(list);
+    const grid = $('productsGrid');
+    if (grid) {
+      grid.classList.remove('epic-swap'); void grid.offsetWidth; grid.classList.add('epic-swap');
+      if (!list.length) grid.innerHTML = '<div class="epic-empty"><i class="fa-regular fa-face-frown"></i>No scripts match those filters.<br><button type="button" class="btn btn-secondary" data-epic-reset>Clear filters</button></div>';
+    }
+    const filtered = category !== 'all' || q || state.sale || state.free || state.sort !== 'featured';
+    $('epicCount').innerHTML = pk().length ? `Showing <b>${list.length}</b> of ${pk().length} scripts` : '';
+    $('epicClear').hidden = !(category !== 'all' || q || state.sale || state.free);
+    bar.dataset.filtered = filtered ? '1' : '';
+  };
+
+  const cur = () => (tabs.querySelector('.filter-btn.active') || {dataset:{}}).dataset.category || 'all';
+  const rerun = () => filterProducts(cur());
+  $('epicSale').onclick = e => { state.sale = !state.sale; e.currentTarget.classList.toggle('on', state.sale); rerun(); };
+  $('epicFree').onclick = e => { state.free = !state.free; e.currentTarget.classList.toggle('on', state.free); rerun(); };
+  $('epicSort').onchange = e => { state.sort = e.target.value; rerun(); };
+  const reset = () => { state.sale = state.free = false; state.sort = 'featured'; $('epicSale').classList.remove('on'); $('epicFree').classList.remove('on'); $('epicSort').value = 'featured'; const si = $('searchInput'); if (si) si.value = ''; filterProducts('all', ''); };
+  $('epicClear').onclick = reset;
+  document.addEventListener('click', e => { if (e.target.closest('[data-epic-reset]')) reset(); });
+})();

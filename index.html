@@ -196,8 +196,8 @@
   <section id="store" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">Most popular</span>
-        <h2 class="section-title">Best <em>sellers</em></h2>
+        <span class="section-tag">The store</span>
+        <h2 class="section-title">All <em>scripts</em></h2>
         <p class="section-desc">Live from Tebex. Premium packages, instant delivery — no leaving the site.</p>
       </div>
 
@@ -225,6 +225,23 @@
       </div>
       <div class="filter-tabs" id="categoryTabs" style="margin-bottom:28px;">
         <button class="filter-btn active" data-category="all">All</button>
+      </div>
+      <div class="epic-filterbar" id="epicFilterbar">
+        <div class="epic-count" id="epicCount" aria-live="polite"></div>
+        <div class="epic-filter-right">
+          <button type="button" class="epic-toggle" id="epicSale"><i class="fa-solid fa-tags"></i> On sale</button>
+          <button type="button" class="epic-toggle" id="epicFree"><i class="fa-solid fa-gift"></i> Free</button>
+          <label class="epic-sort"><i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select id="epicSort" aria-label="Sort scripts">
+              <option value="featured">Sort: Featured</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="az">Name: A to Z</option>
+              <option value="sale">Biggest discount</option>
+            </select>
+          </label>
+          <button type="button" class="epic-clear" id="epicClear" hidden><i class="fa-solid fa-xmark"></i> Clear</button>
+        </div>
       </div>
       <p class="currency-note" id="currencyNote">Prices shown in USD. Payment currency is handled securely by Tebex at checkout.</p>
 
