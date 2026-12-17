@@ -8,7 +8,7 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   
   <!-- Tebex.js -->
@@ -53,12 +53,12 @@
       </a>
 
       <div class="nav-links" id="navLinks">
-        <a href="#home" class="nav-link active">Home</a>
+        <a href="#home" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a>
         <a href="#store" class="nav-link">Store</a>
-        <a href="#features" class="nav-link">Features</a>
-        <a href="#partners" class="nav-link">Partners</a>
-        <a href="#support" class="nav-link">Support</a>
-        <a href="#tickets" class="nav-link">Tickets</a>
+        <a href="#features" class="nav-link"><i class="fa-solid fa-star"></i> Features</a>
+        <a href="#partners" class="nav-link"><i class="fa-solid fa-handshake"></i> Partners</a>
+        <a href="#support" class="nav-link"><i class="fa-solid fa-circle-question"></i> Support</a>
+        <a href="#tickets" class="nav-link"><i class="fa-solid fa-ticket"></i> Tickets</a>
         <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="nav-link discord-btn">
           <i class="fa-brands fa-discord"></i> Discord
         </a>
@@ -138,24 +138,29 @@
 
   <!-- Hero -->
   <section id="home" class="hero">
-    <div class="hero-content">
-      <div class="hero-badge"><span class="pulse"></span> Store online · Instant Keymaster delivery</div>
-      <h1 class="hero-title">Scripts players notice.<br><span class="gradient-text">QB, ESX &amp; QBox.</span></h1>
-      <p class="hero-desc">Performance-first FiveM scripts with cinematic UI polish. Pay once, delivered to Keymaster in seconds, with support from the developers.</p>
-      <div class="hero-buttons">
-        <a href="#store" class="btn btn-primary btn-lg"><i class="fa-solid fa-bag-shopping"></i> Browse the scripts</a>
-        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg"><i class="fa-brands fa-discord"></i> Join Discord</a>
+    <div class="hero-wrap">
+      <div class="hero-content">
+        <div class="hero-tags"><span class="hero-tag"><i class="fa-solid fa-gamepad"></i> FiveM</span><span class="hero-tag muted">Powered by Tebex</span></div>
+        <h1 class="hero-title">Scripts players notice.<br><span class="gradient-text">QBCore, ESX &amp; QBox.</span></h1>
+        <p class="hero-desc">One config, instant Keymaster delivery, and support from the devs who wrote it.</p>
+        <div class="hero-buttons">
+          <a href="#store" class="btn-white">Browse the scripts <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn-outline"><i class="fa-brands fa-discord"></i> Join Discord</a>
+        </div>
+        <div class="hero-numbers">
+          <div><strong>0.00ms</strong><span>idle resmon</span></div>
+          <div><strong>3</strong><span>frameworks supported</span></div>
+          <div><strong>Instant</strong><span>Keymaster delivery</span></div>
+          <div><strong id="heroCount">—</strong><span>scripts in store</span></div>
+        </div>
       </div>
-      <div class="hero-chips"><span><i class="fa-solid fa-bolt"></i> Instant delivery</span><span><i class="fa-solid fa-puzzle-piece"></i> QB · ESX · QBX</span><span><i class="fa-brands fa-discord"></i> Discord support</span></div>
+      <div class="hero-art">
+        <div class="hero-art-fallback"><i class="fa-solid fa-shield-halved"></i></div>
+        <img src="hero-art.png" alt="" onerror="this.style.display='none'" />
+      </div>
     </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
   </section>
-
-  <!-- Stats -->
-  <div class="trust-strip"><div class="trust-inner">
-    <div class="trust-item"><b>0.00 ms idle</b>Tested for resmon</div>
-    <div class="trust-item"><b>QB · ESX · QBX</b>One config, every framework</div>
-    <div class="trust-item"><b>Instant delivery</b>Tebex checkout to Keymaster</div>
-  </div></div>
 
   <!-- LIVE STORE -->
   <section id="store" class="section section-alt">
@@ -1065,5 +1070,11 @@
   </div>
 
   <script src="script.js"></script>
+  <script>
+  (function(){var g=document.getElementById('productsGrid'),t=document.getElementById('marqueeTrack'),c=document.getElementById('heroCount');
+  if(!g||!t)return;function fill(){var n=[].map.call(g.querySelectorAll('.product-card h3'),function(h){return h.textContent.trim()});
+  if(!n.length)return;if(c)c.textContent=n.length;var h=n.map(function(x){return '<span><i class="fa-solid fa-shield-halved"></i>'+x.replace(/</g,'&lt;')+'</span>'}).join('');t.innerHTML=h+h+h+h}
+  new MutationObserver(fill).observe(g,{childList:true});fill()})();
+  </script>
 </body>
 </html>
