@@ -197,3 +197,99 @@
   // wait for store packages to load, then render
   let tries = 0; const t = setInterval(() => { render(); if (sig || ++tries > 60) clearInterval(t); }, 500);
 })();
+
+/* ===== ROUND 3: WOW (cursor glow, parallax, scramble, confetti, Ctrl+K palette) ===== */
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const $ = (s, r=document) => r.querySelector(s);
+
+  // Hero entrance waits for the loading intro
+  const intro = $('#epicIntro');
+  const introOn = intro && !intro.classList.contains('skip') && !reduce;
+  document.documentElement.style.setProperty('--hd', introOn ? '2.9s' : '.1s');
+  if (introOn) $('.epic-intro-skip')?.addEventListener('click', () => document.documentElement.style.setProperty('--hd', '.1s'));
+
+  // Cursor glow (smoothed) + hero parallax
+  if (fine && !reduce) {
+    const g = Object.assign(document.createElement('div'), {className:'epic-glow'}); document.body.appendChild(g);
+    let tx = innerWidth/2, ty = innerHeight/3, x = tx, y = ty;
+    addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, {passive:true});
+    (function loop(){ x += (tx-x)*.12; y += (ty-y)*.12; g.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(loop); })();
+    const hero = $('#home'), term = $('#epicTerm'), aur = $('.epic-aurora');
+    hero?.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect(), px = (e.clientX-r.left)/r.width-.5, py = (e.clientY-r.top)/r.height-.5;
+      if (aur) aur.style.transform = `translate(${px*-40}px,${py*-30}px)`;
+      if (term) { term.style.setProperty('--ry', px*8+'deg'); term.style.setProperty('--rx', py*-6+'deg'); }
+    });
+    hero?.addEventListener('mouseleave', () => { term?.style.setProperty('--ry','0deg'); term?.style.setProperty('--rx','0deg'); if (aur) aur.style.transform = ''; });
+  }
+
+  // Text-scramble on section tags when they scroll in
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&';
+  if (!reduce) document.querySelectorAll('.section-tag').forEach(el => {
+    const final = el.textContent;
+    new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); let f = 0;
+      const t = setInterval(() => { f++;
+        el.textContent = [...final].map((c, i) => c === ' ' || i < f/2 ? c : chars[Math.random()*chars.length|0]).join('');
+        if (f/2 >= final.length) { el.textContent = final; clearInterval(t); } }, 32); }, {threshold:.8}).observe(el);
+  });
+
+  // Confetti burst when adding to cart
+  const cv = Object.assign(document.createElement('canvas'), {className:'epic-confetti'}); document.body.appendChild(cv);
+  const cx = cv.getContext('2d'); let parts = [], running = false;
+  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; }; fit(); addEventListener('resize', fit);
+  const burst = (x, y) => {
+    const cols = ['#38bdf8','#a78bfa','#f472b6','#fbbf24','#4ade80'];
+    for (let i = 0; i < 46; i++) { const a = Math.random()*Math.PI*2, s = 3 + Math.random()*7;
+      parts.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 4, r:3+Math.random()*4, c:cols[i%5], life:1, rot:Math.random()*6, vr:(Math.random()-.5)*.4}); }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  };
+  const tick = () => {
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) { p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .014;
+      cx.save(); cx.globalAlpha = Math.max(p.life,0); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r/2, p.r*2, p.r); cx.restore(); }
+    if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0,0,cv.width,cv.height); }
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.btn-buy,[data-add]'); if (!b || reduce) return;
+    burst(e.clientX, e.clientY);
+    const cb = $('#cartBtn'); if (cb) { cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); }
+  }, true);
+
+  // Ctrl/Cmd+K command palette: jump to sections or open any script
+  const pal = document.createElement('div'); pal.className = 'epic-pal';
+  pal.innerHTML = '<div class="epic-pal-box"><input type="text" placeholder="Search scripts or jump to a section…" aria-label="Search"><div class="epic-pal-list"></div><div class="epic-pal-foot">↑↓ to move · Enter to open · Esc to close</div></div>';
+  document.body.appendChild(pal);
+  const inp = $('input', pal), list = $('.epic-pal-list', pal); let items = [], sel = 0;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sections = [['Home','#home','house'],['Store','#store','bag-shopping'],['Bestsellers','#bestsellers','fire'],['Features','#features','bolt'],['Partners','#partners','handshake'],['Support & FAQ','#support','circle-question'],['Tickets','#tickets','ticket']];
+  const build = () => {
+    const q = inp.value.trim().toLowerCase();
+    const pk = ((typeof allPackages !== 'undefined' && allPackages) || []).filter(p => !q || p.name.toLowerCase().includes(q)).slice(0, 8);
+    const sc = sections.filter(s => !q || s[0].toLowerCase().includes(q));
+    items = [...sc.map(s => ({t:s[0], i:s[2], hint:'Go to section', go:() => { const el = $(s[1]); el && el.scrollIntoView({behavior:'smooth'}); }})),
+             ...pk.map(p => ({t:p.name, i:'code', hint: typeof formatPrice === 'function' ? formatPrice(p.total_price) : '', go:() => openProductDetail(Number(p.id))}))];
+    sel = Math.min(sel, Math.max(items.length-1, 0));
+    list.innerHTML = items.length ? items.map((it, n) => `${n === 0 && sc.length ? '<h6>Jump to</h6>' : ''}${n === sc.length && pk.length ? '<h6>Scripts</h6>' : ''}<div class="epic-pal-item${n === sel ? ' on' : ''}" data-n="${n}"><i class="fa-solid fa-${it.i}"></i>${esc(it.t)}<em>${esc(it.hint)}</em></div>`).join('') : '<div class="epic-pal-item">No matches</div>';
+    $('.on', list)?.scrollIntoView({block:'nearest'});
+  };
+  const open = () => { pal.classList.add('open'); inp.value = ''; sel = 0; build(); setTimeout(() => inp.focus(), 30); };
+  const close = () => pal.classList.remove('open');
+  const run = n => { const it = items[n]; if (it) { close(); setTimeout(it.go, 120); } };
+  inp.addEventListener('input', () => { sel = 0; build(); });
+  list.addEventListener('click', e => { const el = e.target.closest('.epic-pal-item[data-n]'); if (el) run(+el.dataset.n); });
+  pal.addEventListener('mousedown', e => { if (e.target === pal) close(); });
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.classList.contains('open') ? close() : open(); return; }
+    if (!pal.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel+1) % Math.max(items.length,1); build(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel-1+items.length) % Math.max(items.length,1); build(); }
+    else if (e.key === 'Enter') { e.preventDefault(); run(sel); }
+  });
+  const kb = Object.assign(document.createElement('button'), {className:'epic-kbd', type:'button', title:'Search (Ctrl+K)', innerHTML:'<i class="fa-solid fa-magnifying-glass"></i><span>Search</span><kbd>Ctrl K</kbd>'});
+  kb.onclick = open;
+  const na = $('.nav-actions'); if (na) na.prepend(kb);
+})();
