@@ -4779,9 +4779,13 @@ h1, h2, h3, h4 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,0.08);
 }
 .nav-actions {
   gap: 8px;
+  flex-shrink: 0;
 }
 .nav-actions .cfx-login-btn {
   white-space: nowrap;
@@ -4792,19 +4796,27 @@ h1, h2, h3, h4 {
   flex-shrink: 0;
 }
 
-@media (min-width: 769px) and (max-width: 1500px) {
+@media (min-width: 769px) and (max-width: 1600px) {
   .keymaster-btn span { display: none; }   /* icon only */
   .nav-link { padding: 8px 8px; font-size: 0.82rem; }
   .theme-btn { width: 28px; height: 28px; }
-  .theme-switcher { max-width: 150px; flex-shrink: 1; }
-  .nav-actions .cfx-login-btn { max-width: 130px; }
+  .theme-switcher { max-width: 140px; flex-shrink: 1; }
+  .nav-actions .cfx-login-btn { max-width: 120px; }
+  .lang-current { min-width: 36px; height: 28px; padding: 0 8px; }
 }
-@media (min-width: 769px) and (max-width: 1150px) {
+@media (min-width: 769px) and (max-width: 1280px) {
   .logo { font-size: 0.9rem; }
   .logo-icon { width: 34px; height: 34px; }
   .nav-link { padding: 8px 6px; font-size: 0.78rem; }
   .nav-link.discord-btn { font-size: 0; gap: 0; }   /* Discord becomes icon only */
   .nav-link.discord-btn i { font-size: 1.1rem; }
+  .nav-actions .cfx-login-btn span { display: none; } /* login icon only */
+  .nav-actions .cfx-login-btn { max-width: 40px; padding: 8px; }
+  .theme-switcher { max-width: 110px; }
+}
+@media (min-width: 769px) and (max-width: 1050px) {
+  .nav-link { padding: 6px 5px; font-size: 0.74rem; }
+  .nav-links { gap: 0; }
 }
 
 /* ========== NEW FEATURES: Social Proof, Verified Reviews, Deps, Coupons, Lang ========== */
@@ -4957,27 +4969,66 @@ h1, h2, h3, h4 {
   font-size: 0.9em;
 }
 
+/* Compact language dropdown — sits after theme switcher, never collides with Discord */
 .lang-switcher {
-  display: flex;
-  gap: 2px;
-  margin-right: 6px;
+  position: relative;
+  flex-shrink: 0;
+  margin-left: 2px;
 }
-.lang-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: rgba(255,255,255,0.5);
+.lang-current {
+  min-width: 40px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.75);
   font-size: 0.72rem;
-  font-weight: 600;
-  padding: 4px 7px;
-  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.15s;
 }
-.lang-btn:hover { color: #fff; border-color: rgba(255,255,255,0.15); }
-.lang-btn.active {
+.lang-current:hover,
+.lang-switcher.open .lang-current {
   color: #7dd3fc;
   border-color: rgba(99, 180, 255, 0.4);
   background: rgba(99, 180, 255, 0.1);
+}
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 130px;
+  background: rgba(12, 16, 24, 0.98);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lang-menu[hidden] { display: none !important; }
+.lang-menu-item {
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.82rem;
+  padding: 8px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.lang-menu-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+}
+.lang-menu-item.active {
+  color: #7dd3fc;
+  background: rgba(99, 180, 255, 0.12);
 }
 
 /* Staff coupon + lookup helpers */

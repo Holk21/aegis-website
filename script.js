@@ -2408,7 +2408,7 @@ function applyLanguage(lang) {
   currentLang = lang;
   localStorage.setItem('aegis-lang', lang);
   document.documentElement.lang = lang;
-  // Nav links
+  // Nav links (never touch Discord)
   document.querySelectorAll('.nav-link[href="#store"]').forEach(el => { if (!el.classList.contains('discord-btn')) el.textContent = t('store'); });
   document.querySelectorAll('.nav-link[href="#bestsellers"]').forEach(el => el.textContent = t('bestsellers'));
   document.querySelectorAll('.nav-link[href="#features"]').forEach(el => el.textContent = t('features'));
@@ -2419,27 +2419,61 @@ function applyLanguage(lang) {
   if (search) search.placeholder = t('searchPlaceholder');
   const loginLabel = document.getElementById('cfxLoginLabel');
   if (loginLabel && !isLoggedIn()) loginLabel.textContent = t('loginCfx');
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  // Update compact lang button label
+  const currentBtn = document.getElementById('langCurrentBtn');
+  if (currentBtn) currentBtn.textContent = (lang || 'en').toUpperCase();
+  document.querySelectorAll('.lang-menu-item').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
 }
 
 function initLanguageSwitcher() {
-  // Inject switcher into nav if missing
   let switcher = document.getElementById('langSwitcher');
   if (!switcher) {
     const actions = document.querySelector('.nav-actions');
+    const theme = document.querySelector('.theme-switcher');
     if (actions) {
       switcher = document.createElement('div');
       switcher.id = 'langSwitcher';
       switcher.className = 'lang-switcher';
       switcher.innerHTML = `
-        <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
-        <button type="button" class="lang-btn" data-lang="es" title="Español">ES</button>
-        <button type="button" class="lang-btn" data-lang="pt" title="Português">PT</button>`;
-      actions.insertBefore(switcher, actions.firstChild);
+        <button type="button" class="lang-current" id="langCurrentBtn" title="Language" aria-haspopup="true" aria-expanded="false">${(currentLang || 'en').toUpperCase()}</button>
+        <div class="lang-menu" id="langMenu" hidden>
+          <button type="button" class="lang-menu-item" data-lang="en">English</button>
+          <button type="button" class="lang-menu-item" data-lang="es">Español</button>
+          <button type="button" class="lang-menu-item" data-lang="pt">Português</button>
+        </div>`;
+      // Place after theme switcher so it doesn't sit next to Discord
+      if (theme && theme.parentNode === actions) {
+        theme.insertAdjacentElement('afterend', switcher);
+      } else {
+        actions.appendChild(switcher);
+      }
     }
   }
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+
+  const currentBtn = document.getElementById('langCurrentBtn');
+  const menu = document.getElementById('langMenu');
+  if (currentBtn && menu) {
+    currentBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      menu.hidden = !open;
+      currentBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      switcher.classList.toggle('open', open);
+    });
+    document.addEventListener('click', () => {
+      menu.hidden = true;
+      currentBtn.setAttribute('aria-expanded', 'false');
+      switcher.classList.remove('open');
+    });
+    menu.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  document.querySelectorAll('.lang-menu-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyLanguage(btn.dataset.lang);
+      if (menu) menu.hidden = true;
+      switcher?.classList.remove('open');
+    });
   });
   applyLanguage(currentLang);
 }
