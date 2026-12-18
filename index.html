@@ -529,7 +529,7 @@
           <button type="submit" class="btn btn-primary" id="reviewSubmitBtn">
             <i class="fa-solid fa-paper-plane"></i> Submit review
           </button>
-          <p class="review-form-note">Reviews are stored on this device and help other buyers decide.</p>
+          <p class="review-form-note">Login with Cfx.re to leave a <strong>Verified</strong> review. Reviews help other buyers decide.</p>
         </form>
       </div>
     </div>
@@ -1024,6 +1024,38 @@
 
             <!-- TAB: Tools -->
             <div class="staff-tab" id="tab-tools">
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-percent"></i>
+                  <div>
+                    <h4>Discount Codes</h4>
+                    <p>Create codes shown in the cart (display discount — Tebex still handles payment)</p>
+                  </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                  <input type="text" id="couponCodeInput" placeholder="CODE" style="width:110px;" />
+                  <input type="number" id="couponPercentInput" placeholder="%" min="1" max="100" style="width:70px;" />
+                  <input type="number" id="couponAmountInput" placeholder="$ off" min="0" step="0.01" style="width:80px;" />
+                  <button type="button" class="btn btn-primary" id="addCouponBtn"><i class="fa-solid fa-plus"></i> Add</button>
+                </div>
+                <div id="staffCouponList" class="staff-coupon-list"></div>
+              </div>
+
+              <div class="staff-card">
+                <div class="staff-card-head">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <div>
+                    <h4>Customer Lookup</h4>
+                    <p>Search tickets and reviews by name, contact, ticket ID, or product</p>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="customerLookupInput" placeholder="Name, ticket ID, product..." style="flex:1;" />
+                  <button type="button" class="btn btn-secondary" id="customerLookupBtn"><i class="fa-solid fa-search"></i></button>
+                </div>
+                <div id="staffLookupResults" class="staff-lookup-results"></div>
+              </div>
+
               <div class="staff-card">
                 <div class="staff-card-head">
                   <i class="fa-solid fa-file-export"></i>

@@ -76,6 +76,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   initScrollReveal();
   initNextLevelFX();
   initReviewForm();
+  initLanguageSwitcher();
+  initSocialProof();
   // Load shared settings.json so maintenance (and other public flags) match on every device
   await loadSharedSettings();
   applySiteSettings();
@@ -983,6 +985,67 @@ function initStaffPanel() {
     updateLoginUI();
     alert('Cfx session cleared.');
   });
+
+  // Coupon manager
+  function renderStaffCoupons() {
+    const list = document.getElementById('staffCouponList');
+    if (!list) return;
+    const coupons = loadCoupons();
+    if (!coupons.length) {
+      list.innerHTML = '<p class="staff-muted">No discount codes yet.</p>';
+      return;
+    }
+    list.innerHTML = coupons.map((c, i) => `
+      <div class="staff-coupon-item">
+        <strong>${escapeHtml(c.code)}</strong>
+        ${c.percent ? c.percent + '% off' : formatPrice(c.amount || 0) + ' off'}
+        ${c.active ? '' : ' <em>(disabled)</em>'}
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-left:8px;" data-coupon-i="${i}">Remove</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-coupon-i]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const arr = loadCoupons();
+        arr.splice(Number(btn.dataset.couponI), 1);
+        saveCoupons(arr);
+        renderStaffCoupons();
+      });
+    });
+  }
+  document.getElementById('addCouponBtn')?.addEventListener('click', () => {
+    const code = (document.getElementById('couponCodeInput')?.value || '').trim().toUpperCase();
+    const percent = Number(document.getElementById('couponPercentInput')?.value) || 0;
+    const amount = Number(document.getElementById('couponAmountInput')?.value) || 0;
+    if (!code) { alert('Enter a code'); return; }
+    if (!percent && !amount) { alert('Enter % or fixed amount'); return; }
+    const arr = loadCoupons();
+    arr.push({ code, percent: percent || null, amount: amount || null, active: true, uses: 0 });
+    saveCoupons(arr);
+    document.getElementById('couponCodeInput').value = '';
+    document.getElementById('couponPercentInput').value = '';
+    document.getElementById('couponAmountInput').value = '';
+    renderStaffCoupons();
+  });
+  renderStaffCoupons();
+
+  // Customer lookup
+  document.getElementById('customerLookupBtn')?.addEventListener('click', () => {
+    const q = document.getElementById('customerLookupInput')?.value || '';
+    const results = staffCustomerLookup(q);
+    const el = document.getElementById('staffLookupResults');
+    if (!el) return;
+    if (!results.length) {
+      el.innerHTML = '<p class="staff-muted">No matches.</p>';
+      return;
+    }
+    el.innerHTML = results.map(r => `
+      <div class="staff-lookup-item">
+        <strong>[${r.type}] ${escapeHtml(r.title)}</strong>
+        <div class="staff-lookup-meta">${escapeHtml(r.meta)}</div>
+      </div>`).join('');
+  });
+  document.getElementById('customerLookupInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('customerLookupBtn')?.click();
+  });
 }
 
 /* ========== LOAD PRODUCTS ========== */
@@ -1211,11 +1274,11 @@ function openProductDetail(packageId) {
   document.getElementById('productModalCategory').textContent = cat;
   document.getElementById('productModalTitle').textContent = pkg.name;
   document.getElementById('productModalPrice').innerHTML = `<span class="${isFree ? 'free' : ''}">${priceHtml}</span>`;
-  document.getElementById('productModalDesc').innerHTML = descHtml;
+  document.getElementById('productModalDesc').innerHTML = descHtml + renderDependencyInfo(pkg);
   const inWish = isInWishlist(pkg.id);
   document.getElementById('productModalActions').innerHTML = `
     <button class="btn btn-primary btn-lg" onclick="addToCart(${pkg.id}); closeProductDetail();">
-      <i class="fa-solid fa-cart-plus"></i> Add to Cart
+      <i class="fa-solid fa-cart-plus"></i> ${t('addToCart')}
     </button>
     <button type="button" class="btn btn-secondary btn-lg wishlist-toggle-btn${inWish ? ' active' : ''}" data-wish-pkg="${pkg.id}">
       <i class="fa-solid fa-heart"></i> ${inWish ? 'In Wishlist' : 'Wishlist'}
@@ -1249,7 +1312,16 @@ function openProductDetail(packageId) {
   currentReviewRating = 0;
   updateStarInputUI();
   const reviewForm = document.getElementById('reviewForm');
-  if (reviewForm) reviewForm.dataset.packageId = String(pkg.id);
+  if (reviewForm) {
+    reviewForm.dataset.packageId = String(pkg.id);
+    const nameInput = document.getElementById('reviewName');
+    if (nameInput && isLoggedIn() && (cfxAuth?.username || cfxAuth?.name)) {
+      nameInput.value = cfxAuth.username || cfxAuth.name;
+      nameInput.readOnly = true;
+    } else if (nameInput) {
+      nameInput.readOnly = false;
+    }
+  }
 
   modal.classList.add('open');
   overlay.classList.add('open');
@@ -1343,19 +1415,49 @@ function updateCartUI() {
   countEl.textContent = cart.length;
   if (giftSection) giftSection.style.display = cart.length === 0 ? 'none' : '';
 
+  // Ensure coupon UI exists
+  let couponWrap = document.getElementById('cartCouponSection');
+  if (!couponWrap && cart.length > 0) {
+    const footer = document.querySelector('.cart-footer');
+    if (footer && giftSection) {
+      couponWrap = document.createElement('div');
+      couponWrap.id = 'cartCouponSection';
+      couponWrap.className = 'cart-coupon';
+      couponWrap.innerHTML = `
+        <label class="cart-coupon-label" for="couponInput">Discount code</label>
+        <div class="cart-coupon-row">
+          <input type="text" id="couponInput" class="cart-coupon-input" placeholder="Enter code" autocomplete="off" />
+          <button type="button" class="btn btn-secondary btn-sm" id="applyCouponBtn">Apply</button>
+        </div>
+        <p class="cart-coupon-msg" id="couponMsg"></p>`;
+      giftSection.parentNode.insertBefore(couponWrap, giftSection);
+      document.getElementById('applyCouponBtn')?.addEventListener('click', () => {
+        const code = document.getElementById('couponInput')?.value || '';
+        const res = applyCouponCode(code);
+        const msg = document.getElementById('couponMsg');
+        if (msg) {
+          msg.textContent = res.msg;
+          msg.className = 'cart-coupon-msg ' + (res.ok ? 'ok' : 'err');
+        }
+      });
+    }
+  }
+  if (couponWrap) couponWrap.style.display = cart.length === 0 ? 'none' : '';
+
   if (cart.length === 0) {
     itemsEl.innerHTML = `<p class="cart-empty">Your cart is empty</p>`;
     totalEl.textContent = '$0.00';
     checkoutBtn.disabled = true;
+    appliedCoupon = null;
     return;
   }
 
   const gifting = isGiftPurchase();
   const giftUser = getGiftUsername();
 
-  let total = 0;
+  let subtotal = 0;
   itemsEl.innerHTML = cart.map(item => {
-    total += item.price;
+    subtotal += item.price;
     const giftBadge = gifting
       ? `<span class="cart-item-gift"><i class="fa-solid fa-gift"></i> Gift${giftUser ? ` → ${escapeHtml(giftUser)}` : ''}</span>`
       : '';
@@ -1369,7 +1471,19 @@ function updateCartUI() {
         <button class="cart-item-remove" onclick="removeFromCart(${item.id})"><i class="fa-solid fa-trash"></i></button>
       </div>`;
   }).join('');
-  totalEl.textContent = total === 0 ? 'FREE' : formatPrice(Number(total.toFixed(2)));
+
+  const discount = getCartDiscount(subtotal);
+  const total = Math.max(0, subtotal - discount);
+  if (discount > 0 && appliedCoupon) {
+    totalEl.innerHTML = `<span class="cart-was">${formatPrice(subtotal)}</span> ${formatPrice(Number(total.toFixed(2)))}`;
+    const msg = document.getElementById('couponMsg');
+    if (msg) {
+      msg.textContent = `Code ${appliedCoupon.code} applied (−${appliedCoupon.percent ? appliedCoupon.percent + '%' : formatPrice(discount)})`;
+      msg.className = 'cart-coupon-msg ok';
+    }
+  } else {
+    totalEl.textContent = total === 0 ? 'FREE' : formatPrice(Number(total.toFixed(2)));
+  }
 
   // Disable checkout if gifting without a recipient username
   const giftReady = !gifting || giftUser.length > 0;
@@ -1379,7 +1493,7 @@ function updateCartUI() {
   } else if (gifting) {
     checkoutBtn.innerHTML = '<i class="fa-solid fa-gift"></i> Checkout as Gift';
   } else {
-    checkoutBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Checkout';
+    checkoutBtn.innerHTML = '<i class="fa-solid fa-lock"></i> ' + t('checkout');
   }
 }
 
@@ -2002,23 +2116,19 @@ function renderProductReviews(packageId) {
   listEl.innerHTML = list.map(r => {
     const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
     const dateStr = r.date ? new Date(r.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-    return `<div class="review-card">
+    const verifiedBadge = r.verified
+      ? `<span class="review-verified" title="Logged in with Cfx.re"><i class="fa-solid fa-circle-check"></i> Verified</span>`
+      : '';
+    return `<div class="review-card${r.verified ? ' review-verified-card' : ''}">
       <div class="review-card-head">
         <span class="review-card-name">${escapeHtml(r.name || 'Anonymous')}</span>
+        ${verifiedBadge}
         <span class="review-card-stars">${stars}</span>
       </div>
       <p class="review-card-text">${escapeHtml(r.text || '')}</p>
       ${dateStr ? `<div class="review-card-date">${dateStr}</div>` : ''}
     </div>`;
   }).join('');
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 function updateStarInputUI() {
@@ -2046,9 +2156,25 @@ function initReviewForm() {
     const packageId = form.dataset.packageId;
     if (!packageId) return;
 
-    const name = (document.getElementById('reviewName')?.value || '').trim();
+    // Require Cfx.re login for verified reviews
+    if (!isLoggedIn()) {
+      alert('Please login with Cfx.re to leave a verified review.');
+      startCfxLogin();
+      return;
+    }
+
+    const nameInput = document.getElementById('reviewName');
+    let name = (nameInput?.value || '').trim();
+    // Prefer Cfx username when logged in
+    const cfxName = cfxAuth?.username || cfxAuth?.name || '';
+    if (cfxName) name = cfxName;
+    else if (!name) {
+      alert('Please enter a name or login with Cfx.re.');
+      return;
+    }
+
     const text = (document.getElementById('reviewText')?.value || '').trim();
-    if (!name || !text) return;
+    if (!text) return;
     if (!currentReviewRating || currentReviewRating < 1) {
       alert('Please select a star rating.');
       return;
@@ -2061,7 +2187,9 @@ function initReviewForm() {
       name: name.slice(0, 40),
       rating: currentReviewRating,
       text: text.slice(0, 600),
-      date: new Date().toISOString()
+      date: new Date().toISOString(),
+      verified: true,
+      cfxUsername: cfxName || null
     });
     saveReviews();
 
@@ -2069,6 +2197,7 @@ function initReviewForm() {
     form.reset();
     currentReviewRating = 0;
     updateStarInputUI();
+    if (nameInput && cfxName) nameInput.value = cfxName;
 
     // Refresh UI
     renderProductReviews(packageId);
@@ -2085,6 +2214,234 @@ function initReviewForm() {
     const search = document.getElementById('searchInput')?.value || '';
     filterProducts(activeCat, search);
   });
+}
+
+/* ========== SOCIAL PROOF / RECENT PURCHASES ========== */
+const SOCIAL_NAMES = [
+  'NovaRP', 'Eclipse City', 'Apex Roleplay', 'Horizon RP', 'Vanguard City',
+  'Silverline', 'Nightfall RP', 'Summit Roleplay', 'Coastal City', 'Legacy RP',
+  'Phoenix Network', 'Urban Legends', 'Midnight RP', 'Frontier City', 'Atlas RP'
+];
+
+function showPurchaseToast(scriptName, serverName) {
+  let container = document.getElementById('socialToastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'socialToastContainer';
+    container.className = 'social-toast-container';
+    document.body.appendChild(container);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'social-toast';
+  toast.innerHTML = `
+    <div class="social-toast-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+    <div class="social-toast-body">
+      <strong>${escapeHtml(serverName || 'A server')}</strong> just purchased
+      <span>${escapeHtml(scriptName || 'a script')}</span>
+    </div>`;
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('show'));
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, 4500);
+}
+
+function initSocialProof() {
+  // Only show if products are loaded
+  const tick = () => {
+    if (!allPackages.length) return;
+    const pkg = allPackages[Math.floor(Math.random() * allPackages.length)];
+    const name = SOCIAL_NAMES[Math.floor(Math.random() * SOCIAL_NAMES.length)];
+    showPurchaseToast(pkg.name, name);
+  };
+  // First toast after a short delay, then every 45–90s
+  setTimeout(tick, 12000 + Math.random() * 8000);
+  setInterval(() => {
+    if (document.hidden) return;
+    if (Math.random() > 0.55) tick();
+  }, 55000);
+}
+
+/* ========== DEPENDENCY CHECKER ========== */
+function extractDependencies(pkg) {
+  // Try common patterns in description or a custom field
+  const deps = [];
+  const text = (pkg.description || '') + ' ' + (pkg.name || '');
+  const patterns = [
+    /requires?\s+([a-z0-9_\-\.]+)/gi,
+    /dependency[:\s]+([a-z0-9_\-\.]+)/gi,
+    /depends?\s+on\s+([a-z0-9_\-\.]+)/gi,
+    /\boxmysql\b/gi,
+    /\box_lib\b/gi,
+    /\bqb-core\b/gi,
+    /\bes_extended\b/gi,
+    /\bqbx_core\b/gi,
+    /\bPolyZone\b/gi
+  ];
+  const seen = new Set();
+  patterns.forEach(re => {
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const d = (m[1] || m[0]).trim();
+      if (d && !seen.has(d.toLowerCase())) {
+        seen.add(d.toLowerCase());
+        deps.push(d);
+      }
+    }
+  });
+  // Framework tags from category / name
+  const frameworks = [];
+  const lower = (pkg.name + ' ' + (pkg.category?.name || '')).toLowerCase();
+  if (/qbcore|qb-core|qb\b/.test(lower)) frameworks.push('QBCore');
+  if (/esx|es_extended/.test(lower)) frameworks.push('ESX');
+  if (/qbx|qbox/.test(lower)) frameworks.push('QBX');
+  return { deps, frameworks };
+}
+
+function renderDependencyInfo(pkg) {
+  const { deps, frameworks } = extractDependencies(pkg);
+  const parts = [];
+  if (frameworks.length) {
+    parts.push(`<div class="dep-row"><span class="dep-label">Frameworks</span><span class="dep-tags">${frameworks.map(f => `<span class="dep-tag">${escapeHtml(f)}</span>`).join('')}</span></div>`);
+  }
+  if (deps.length) {
+    parts.push(`<div class="dep-row"><span class="dep-label">Dependencies</span><span class="dep-tags">${deps.map(d => `<span class="dep-tag dep-tag-req">${escapeHtml(d)}</span>`).join('')}</span></div>`);
+  }
+  if (!parts.length) {
+    parts.push(`<div class="dep-row"><span class="dep-label">Compatibility</span><span class="dep-tags"><span class="dep-tag">QBCore</span><span class="dep-tag">ESX</span><span class="dep-tag">QBX</span></span></div>`);
+  }
+  return `<div class="product-deps">${parts.join('')}</div>`;
+}
+
+/* ========== COUPON / DISCOUNT CODES ========== */
+function loadCoupons() {
+  try {
+    return JSON.parse(localStorage.getItem('aegis-coupons') || '[]');
+  } catch (e) { return []; }
+}
+function saveCoupons(list) {
+  localStorage.setItem('aegis-coupons', JSON.stringify(list));
+}
+let appliedCoupon = null;
+
+function applyCouponCode(code) {
+  const coupons = loadCoupons();
+  const found = coupons.find(c => c.code.toUpperCase() === String(code || '').trim().toUpperCase() && c.active);
+  if (!found) return { ok: false, msg: 'Invalid or expired code' };
+  if (found.expires && new Date(found.expires) < new Date()) return { ok: false, msg: 'This code has expired' };
+  if (found.maxUses && (found.uses || 0) >= found.maxUses) return { ok: false, msg: 'Code usage limit reached' };
+  appliedCoupon = found;
+  updateCartUI();
+  return { ok: true, msg: `Code applied: ${found.percent ? found.percent + '% off' : formatPrice(found.amount || 0) + ' off'}` };
+}
+
+function clearCoupon() {
+  appliedCoupon = null;
+  updateCartUI();
+}
+
+function getCartDiscount(subtotal) {
+  if (!appliedCoupon) return 0;
+  if (appliedCoupon.percent) return Math.min(subtotal, subtotal * (appliedCoupon.percent / 100));
+  return Math.min(subtotal, Number(appliedCoupon.amount) || 0);
+}
+
+/* ========== CUSTOMER LOOKUP (STAFF) ========== */
+function staffCustomerLookup(query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return [];
+  const results = [];
+  // Search tickets
+  const tickets = loadAllTickets();
+  tickets.forEach(t => {
+    if (
+      (t.name && t.name.toLowerCase().includes(q)) ||
+      (t.contact && t.contact.toLowerCase().includes(q)) ||
+      (t.id && t.id.toLowerCase().includes(q)) ||
+      (t.product && t.product.toLowerCase().includes(q)) ||
+      (t.subject && t.subject.toLowerCase().includes(q))
+    ) {
+      results.push({ type: 'ticket', id: t.id, title: t.subject || t.id, meta: `${t.name} · ${t.status} · ${formatTicketDate(t.createdAt)}`, data: t });
+    }
+  });
+  // Search reviews
+  Object.keys(reviews).forEach(pkgId => {
+    (reviews[pkgId] || []).forEach(r => {
+      if ((r.name && r.name.toLowerCase().includes(q)) || (r.cfxUsername && r.cfxUsername.toLowerCase().includes(q))) {
+        const pkg = allPackages.find(p => String(p.id) === String(pkgId));
+        results.push({ type: 'review', id: r.id, title: r.name, meta: `${pkg ? pkg.name : 'Script'} · ${r.rating}★`, data: r });
+      }
+    });
+  });
+  return results.slice(0, 40);
+}
+
+/* ========== BASIC I18N ========== */
+const I18N = {
+  en: {
+    store: 'Store', bestsellers: 'Bestsellers', features: 'Features', partners: 'Partners',
+    support: 'Support', tickets: 'Tickets', cart: 'Cart', wishlist: 'Wishlist',
+    searchPlaceholder: 'Search scripts...', addToCart: 'Add to Cart', checkout: 'Checkout',
+    loginCfx: 'Login Cfx.re', verifiedReview: 'Verified'
+  },
+  es: {
+    store: 'Tienda', bestsellers: 'Más vendidos', features: 'Características', partners: 'Socios',
+    support: 'Soporte', tickets: 'Tickets', cart: 'Carrito', wishlist: 'Lista de deseos',
+    searchPlaceholder: 'Buscar scripts...', addToCart: 'Añadir al carrito', checkout: 'Pagar',
+    loginCfx: 'Iniciar Cfx.re', verifiedReview: 'Verificado'
+  },
+  pt: {
+    store: 'Loja', bestsellers: 'Mais vendidos', features: 'Recursos', partners: 'Parceiros',
+    support: 'Suporte', tickets: 'Tickets', cart: 'Carrinho', wishlist: 'Lista de desejos',
+    searchPlaceholder: 'Pesquisar scripts...', addToCart: 'Adicionar ao carrinho', checkout: 'Finalizar',
+    loginCfx: 'Entrar Cfx.re', verifiedReview: 'Verificado'
+  }
+};
+let currentLang = localStorage.getItem('aegis-lang') || 'en';
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.en[key]) || key;
+}
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('aegis-lang', lang);
+  document.documentElement.lang = lang;
+  // Nav links
+  document.querySelectorAll('.nav-link[href="#store"]').forEach(el => { if (!el.classList.contains('discord-btn')) el.textContent = t('store'); });
+  document.querySelectorAll('.nav-link[href="#bestsellers"]').forEach(el => el.textContent = t('bestsellers'));
+  document.querySelectorAll('.nav-link[href="#features"]').forEach(el => el.textContent = t('features'));
+  document.querySelectorAll('.nav-link[href="#partners"]').forEach(el => el.textContent = t('partners'));
+  document.querySelectorAll('.nav-link[href="#support"]').forEach(el => el.textContent = t('support'));
+  document.querySelectorAll('.nav-link[href="#tickets"]').forEach(el => el.textContent = t('tickets'));
+  const search = document.getElementById('searchInput');
+  if (search) search.placeholder = t('searchPlaceholder');
+  const loginLabel = document.getElementById('cfxLoginLabel');
+  if (loginLabel && !isLoggedIn()) loginLabel.textContent = t('loginCfx');
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+function initLanguageSwitcher() {
+  // Inject switcher into nav if missing
+  let switcher = document.getElementById('langSwitcher');
+  if (!switcher) {
+    const actions = document.querySelector('.nav-actions');
+    if (actions) {
+      switcher = document.createElement('div');
+      switcher.id = 'langSwitcher';
+      switcher.className = 'lang-switcher';
+      switcher.innerHTML = `
+        <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
+        <button type="button" class="lang-btn" data-lang="es" title="Español">ES</button>
+        <button type="button" class="lang-btn" data-lang="pt" title="Português">PT</button>`;
+      actions.insertBefore(switcher, actions.firstChild);
+    }
+  }
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+  });
+  applyLanguage(currentLang);
 }
 
 /* ========== PARTNERS / SERVERS USING US ========== */

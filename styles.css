@@ -4806,3 +4806,195 @@ h1, h2, h3, h4 {
   .nav-link.discord-btn { font-size: 0; gap: 0; }   /* Discord becomes icon only */
   .nav-link.discord-btn i { font-size: 1.1rem; }
 }
+
+/* ========== NEW FEATURES: Social Proof, Verified Reviews, Deps, Coupons, Lang ========== */
+.social-toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  max-width: 320px;
+}
+.social-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(15, 20, 30, 0.92);
+  border: 1px solid rgba(99, 180, 255, 0.25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  backdrop-filter: blur(12px);
+}
+.social-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.social-toast-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+.social-toast-body {
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: rgba(255,255,255,0.85);
+}
+.social-toast-body strong {
+  color: #fff;
+  display: block;
+  margin-bottom: 2px;
+}
+.social-toast-body span {
+  color: #7dd3fc;
+}
+
+.review-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  padding: 2px 7px;
+  border-radius: 20px;
+  margin-left: 6px;
+}
+.review-verified-card {
+  border-left: 3px solid #34d399;
+}
+
+.product-deps {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+}
+.dep-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dep-row:last-child { margin-bottom: 0; }
+.dep-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.45);
+  min-width: 90px;
+}
+.dep-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dep-tag {
+  font-size: 0.78rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(99, 180, 255, 0.12);
+  border: 1px solid rgba(99, 180, 255, 0.25);
+  color: #7dd3fc;
+}
+.dep-tag-req {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.3);
+  color: #fbbf24;
+}
+
+.cart-coupon {
+  margin-bottom: 12px;
+}
+.cart-coupon-label {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.55);
+  margin-bottom: 6px;
+}
+.cart-coupon-row {
+  display: flex;
+  gap: 8px;
+}
+.cart-coupon-input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.25);
+  color: #fff;
+  font-size: 0.9rem;
+}
+.cart-coupon-msg {
+  font-size: 0.78rem;
+  margin-top: 6px;
+  min-height: 1.2em;
+}
+.cart-coupon-msg.ok { color: #34d399; }
+.cart-coupon-msg.err { color: #f87171; }
+.cart-was {
+  text-decoration: line-through;
+  opacity: 0.55;
+  margin-right: 6px;
+  font-size: 0.9em;
+}
+
+.lang-switcher {
+  display: flex;
+  gap: 2px;
+  margin-right: 6px;
+}
+.lang-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.lang-btn:hover { color: #fff; border-color: rgba(255,255,255,0.15); }
+.lang-btn.active {
+  color: #7dd3fc;
+  border-color: rgba(99, 180, 255, 0.4);
+  background: rgba(99, 180, 255, 0.1);
+}
+
+/* Staff coupon + lookup helpers */
+.staff-coupon-list, .staff-lookup-results {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.staff-coupon-item, .staff-lookup-item {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.staff-lookup-item strong { display: block; margin-bottom: 2px; }
+.staff-lookup-meta { color: rgba(255,255,255,0.5); font-size: 0.78rem; }
