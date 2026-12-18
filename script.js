@@ -499,9 +499,13 @@ function initNav() {
 }
 
 /* ========== SITE SETTINGS / PROMO ========== */
+// Aegis Development Discord (invite: discord.gg/JWvzgqJDh5)
+const DEFAULT_DISCORD_SERVER_ID = '1555735676807544832';
+const DEFAULT_DISCORD_URL = 'https://discord.gg/JWvzgqJDh5';
+
 function getDiscordServerId() {
-  const id = String(siteSettings.discordServerId || '').trim();
-  return /^\d{15,25}$/.test(id) ? id : '';
+  const id = String(siteSettings.discordServerId || DEFAULT_DISCORD_SERVER_ID || '').trim();
+  return /^\d{15,25}$/.test(id) ? id : DEFAULT_DISCORD_SERVER_ID;
 }
 
 function updateDiscordWidget() {
@@ -510,7 +514,7 @@ function updateDiscordWidget() {
   if (!frame || !fallback) return;
   const id = getDiscordServerId();
   if (id) {
-    const src = 'https://discord.com/widget?id=' + id + '&theme=dark';
+    const src = 'https://discord.com/widget?id=' + encodeURIComponent(id) + '&theme=dark';
     if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
     frame.hidden = false;
     fallback.hidden = true;
@@ -521,7 +525,7 @@ function updateDiscordWidget() {
 }
 
 function getDiscordUrl() {
-  return siteSettings.discordUrl || 'https://discord.gg/JWvzgqJDh5';
+  return siteSettings.discordUrl || DEFAULT_DISCORD_URL;
 }
 function getTebexBase() {
   const base = (siteSettings.tebexUrl || 'https://nz-roleplay.tebex.io/').replace(/\/?$/, '/');
@@ -695,8 +699,8 @@ function fillStaffForm() {
   set('siteNameInput', siteSettings.siteName || '');
   set('logoUrlInput', siteSettings.logoUrl || '');
   set('currencySelect', siteSettings.currency || '$');
-  set('discordUrlInput', siteSettings.discordUrl || '');
-  set('discordServerIdInput', siteSettings.discordServerId || '');
+  set('discordUrlInput', siteSettings.discordUrl || DEFAULT_DISCORD_URL);
+  set('discordServerIdInput', siteSettings.discordServerId || DEFAULT_DISCORD_SERVER_ID);
   set('tebexUrlInput', siteSettings.tebexUrl || '');
   set('featuredPackageInput', siteSettings.featuredPackageId || '');
   set('maintenanceActive', siteSettings.maintenanceActive ? 'true' : 'false');
@@ -1580,6 +1584,9 @@ async function completePurchase() {
       }
     }
 
+    // Remember what was bought so real purchase feed can show after payment completes
+    rememberPendingCheckoutScripts();
+
     // Clear local cart + gift form then go to Tebex checkout
     cart = [];
     saveCart();
@@ -1593,6 +1600,8 @@ async function completePurchase() {
     closeCart();
 
     if (window.Tebex?.checkout) {
+      // Bind events before launch so we catch payment:complete
+      wireTebexPaymentEvents();
       window.Tebex.checkout.init({ ident: basketIdent });
       window.Tebex.checkout.launch();
     } else {
@@ -2216,15 +2225,30 @@ function initReviewForm() {
   });
 }
 
-/* ========== SOCIAL PROOF / RECENT PURCHASES (LEFT SIDE FEED) ========== */
-const SOCIAL_NAMES = [
-  'NovaRP', 'Eclipse City', 'Apex Roleplay', 'Horizon RP', 'Vanguard City',
-  'Silverline', 'Nightfall RP', 'Summit Roleplay', 'Coastal City', 'Legacy RP',
-  'Phoenix Network', 'Urban Legends', 'Midnight RP', 'Frontier City', 'Atlas RP',
-  'RPX Xclusive', 'Core Services', 'Aotearoa Nation Wide RP', 'Royal London V3'
-];
-const MAX_PURCHASE_FEED_ITEMS = 6;
+/* ========== REAL PURCHASES FEED (LEFT SIDE) ========== */
+/* Only shows real Tebex checkouts completed on this site. No fake names. */
+const MAX_PURCHASE_FEED_ITEMS = 8;
+const PURCHASE_FEED_KEY = 'aegis-real-purchases';
 let purchaseFeedItems = [];
+let pendingCheckoutScripts = []; // scripts in the checkout that just launched
+
+function loadStoredPurchases() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PURCHASE_FEED_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    // Drop entries older than 7 days
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return raw.filter(p => p && p.ts && p.ts > cutoff).slice(0, MAX_PURCHASE_FEED_ITEMS);
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveStoredPurchases() {
+  try {
+    localStorage.setItem(PURCHASE_FEED_KEY, JSON.stringify(purchaseFeedItems.slice(0, MAX_PURCHASE_FEED_ITEMS)));
+  } catch (e) {}
+}
 
 function ensurePurchaseFeed() {
   let feed = document.getElementById('purchaseFeed');
@@ -2243,13 +2267,12 @@ function ensurePurchaseFeed() {
       </button>
     </div>
     <div class="purchase-feed-list" id="purchaseFeedList">
-      <p class="purchase-feed-empty">Waiting for purchases…</p>
+      <p class="purchase-feed-empty">No purchases yet</p>
     </div>
   `;
   document.body.appendChild(feed);
 
-  const toggleBtn = document.getElementById('purchaseFeedToggle');
-  toggleBtn?.addEventListener('click', () => {
+  document.getElementById('purchaseFeedToggle')?.addEventListener('click', () => {
     feed.classList.toggle('collapsed');
     const icon = feed.querySelector('.purchase-feed-toggle i');
     if (icon) {
@@ -2289,61 +2312,133 @@ function renderPurchaseFeed() {
   if (!list) return;
 
   if (!purchaseFeedItems.length) {
-    list.innerHTML = '<p class="purchase-feed-empty">Waiting for purchases…</p>';
+    list.innerHTML = '<p class="purchase-feed-empty">No purchases yet</p>';
     return;
   }
 
   list.innerHTML = purchaseFeedItems.map((item, i) => `
-    <div class="purchase-feed-item${i === 0 ? ' is-new' : ''}" data-id="${item.id}">
+    <div class="purchase-feed-item${i === 0 ? ' is-new' : ''}" data-id="${escapeHtml(String(item.id))}">
       <div class="purchase-feed-icon"><i class="fa-solid fa-bag-shopping"></i></div>
       <div class="purchase-feed-body">
-        <strong>${escapeHtml(item.serverName)}</strong>
-        <span class="purchase-feed-script">${escapeHtml(item.scriptName)}</span>
+        <strong>${escapeHtml(item.buyerName || 'Customer')}</strong>
+        <span class="purchase-feed-script">${escapeHtml(item.scriptName || 'a script')}</span>
         <span class="purchase-feed-time">${timeAgoLabel(item.ts)}</span>
       </div>
     </div>
   `).join('');
 }
 
-function showPurchaseOnLeft(scriptName, serverName) {
+function recordRealPurchase(scriptName, buyerName, opts = {}) {
   ensurePurchaseFeed();
 
+  const name = String(scriptName || '').trim() || 'a script';
+  const buyer = String(buyerName || '').trim() || (cfxAuth?.username || 'Customer');
+
+  // Avoid duplicate spam for same script within 30s
+  const now = Date.now();
+  if (purchaseFeedItems.some(p => p.scriptName === name && p.buyerName === buyer && (now - p.ts) < 30000)) {
+    return;
+  }
+
   const item = {
-    id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-    scriptName: scriptName || 'a script',
-    serverName: serverName || 'A server',
-    ts: Date.now()
+    id: opts.id || ('p-' + now + '-' + Math.random().toString(36).slice(2, 7)),
+    scriptName: name,
+    buyerName: buyer,
+    ts: opts.ts || now,
+    real: true
   };
 
   purchaseFeedItems.unshift(item);
   if (purchaseFeedItems.length > MAX_PURCHASE_FEED_ITEMS) {
     purchaseFeedItems = purchaseFeedItems.slice(0, MAX_PURCHASE_FEED_ITEMS);
   }
-
+  saveStoredPurchases();
   renderPurchaseFeed();
 
-  // Brief toast for extra attention
-  let container = document.getElementById('socialToastContainer');
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'socialToastContainer';
-    container.className = 'social-toast-container';
-    document.body.appendChild(container);
+  // Toast only when this is a fresh live event
+  if (!opts.silent) {
+    let container = document.getElementById('socialToastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'socialToastContainer';
+      container.className = 'social-toast-container';
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    toast.className = 'social-toast';
+    toast.innerHTML = `
+      <div class="social-toast-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+      <div class="social-toast-body">
+        <strong>${escapeHtml(item.buyerName)}</strong> just purchased
+        <span>${escapeHtml(item.scriptName)}</span>
+      </div>`;
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 400);
+    }, 5000);
   }
-  const toast = document.createElement('div');
-  toast.className = 'social-toast';
-  toast.innerHTML = `
-    <div class="social-toast-icon"><i class="fa-solid fa-bag-shopping"></i></div>
-    <div class="social-toast-body">
-      <strong>${escapeHtml(item.serverName)}</strong> just purchased
-      <span>${escapeHtml(item.scriptName)}</span>
-    </div>`;
-  container.appendChild(toast);
-  requestAnimationFrame(() => toast.classList.add('show'));
-  setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 400);
-  }, 4500);
+}
+
+function rememberPendingCheckoutScripts() {
+  // Snapshot cart package names before checkout launches
+  pendingCheckoutScripts = (cart || []).map(item => {
+    const pkg = allPackages.find(p => String(p.id) === String(item.ident) || String(p.ident) === String(item.ident));
+    return pkg?.name || item.name || 'a script';
+  }).filter(Boolean);
+  try {
+    sessionStorage.setItem('aegis-pending-checkout-scripts', JSON.stringify(pendingCheckoutScripts));
+    if (cfxAuth?.username) sessionStorage.setItem('aegis-pending-checkout-buyer', cfxAuth.username);
+  } catch (e) {}
+}
+
+function onTebexPaymentComplete(event) {
+  let scripts = pendingCheckoutScripts.slice();
+  let buyer = cfxAuth?.username || 'Customer';
+  try {
+    if (!scripts.length) {
+      scripts = JSON.parse(sessionStorage.getItem('aegis-pending-checkout-scripts') || '[]');
+    }
+    buyer = sessionStorage.getItem('aegis-pending-checkout-buyer') || buyer;
+  } catch (e) {}
+
+  // Try event payload for extra detail if present
+  try {
+    const data = event?.detail || event || {};
+    if (data.username) buyer = data.username;
+  } catch (e) {}
+
+  if (!scripts.length) scripts = ['a script'];
+  scripts.forEach(name => recordRealPurchase(name, buyer));
+
+  pendingCheckoutScripts = [];
+  try {
+    sessionStorage.removeItem('aegis-pending-checkout-scripts');
+    sessionStorage.removeItem('aegis-pending-checkout-buyer');
+  } catch (e) {}
+}
+
+function wireTebexPaymentEvents() {
+  const attach = () => {
+    if (!window.Tebex?.checkout?.on) return false;
+    try {
+      window.Tebex.checkout.on('payment:complete', onTebexPaymentComplete);
+      // Some builds use underscore style
+      window.Tebex.checkout.on('payment_complete', onTebexPaymentComplete);
+      return true;
+    } catch (e) {
+      console.warn('Tebex event bind failed', e);
+      return false;
+    }
+  };
+  if (attach()) return;
+  // Tebex.js may load after us
+  let tries = 0;
+  const t = setInterval(() => {
+    tries += 1;
+    if (attach() || tries > 40) clearInterval(t);
+  }, 500);
 }
 
 // Keep relative times fresh
@@ -2353,20 +2448,9 @@ setInterval(() => {
 
 function initSocialProof() {
   ensurePurchaseFeed();
-
-  const tick = () => {
-    if (!allPackages.length) return;
-    const pkg = allPackages[Math.floor(Math.random() * allPackages.length)];
-    const name = SOCIAL_NAMES[Math.floor(Math.random() * SOCIAL_NAMES.length)];
-    showPurchaseOnLeft(pkg.name, name);
-  };
-
-  // First entry after a short delay, then periodically
-  setTimeout(tick, 8000 + Math.random() * 6000);
-  setInterval(() => {
-    if (document.hidden) return;
-    if (Math.random() > 0.4) tick();
-  }, 40000);
+  purchaseFeedItems = loadStoredPurchases();
+  renderPurchaseFeed();
+  wireTebexPaymentEvents();
 }
 
 /* ========== DEPENDENCY CHECKER ========== */

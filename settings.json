@@ -8,10 +8,30 @@
     "Basic server.cfg knowledge"
   ],
   "customers": [
-    { "name": "RPX Xclusive", "tag": "QBCore", "blurb": "Full and epic scripts and MLOs powering a high-energy city.", "link": "https://discord.gg/9MGe8bduye" },
-    { "name": "Core Services", "tag": "Scripts And MLOS And BOTS", "blurb": "Full and epic scripts and MLOs And BOTS", "link": "https://discord.gg/FXkzHxcSAs" },
-    { "name": "Aotearoa Nation Wide RP", "tag": "QBCore", "blurb": "Full Nz Bassed Server With So Much To Do.", "link": "https://discord.gg/aAy3DwRv6z" },
-    { "name": "Royal London V3", "tag": "QBX", "blurb": "High-pop serious RP with strict economy and custom jobs.", "link": "https://discord.gg/MpW53a7zMx" }
+    {
+      "name": "RPX Xclusive",
+      "tag": "QBCore",
+      "blurb": "Full and epic scripts and MLOs powering a high-energy city.",
+      "link": "https://discord.gg/9MGe8bduye"
+    },
+    {
+      "name": "Core Services",
+      "tag": "Scripts And MLOS And BOTS",
+      "blurb": "Full and epic scripts and MLOs And BOTS",
+      "link": "https://discord.gg/FXkzHxcSAs"
+    },
+    {
+      "name": "Aotearoa Nation Wide RP",
+      "tag": "QBCore",
+      "blurb": "Full Nz Bassed Server With So Much To Do.",
+      "link": "https://discord.gg/aAy3DwRv6z"
+    },
+    {
+      "name": "Royal London V3",
+      "tag": "QBX",
+      "blurb": "High-pop serious RP with strict economy and custom jobs.",
+      "link": "https://discord.gg/MpW53a7zMx"
+    }
   ],
   "docs": [
     {
@@ -44,5 +64,7 @@
       "body": "Back up your config, replace resource files, re-apply config values, then restart. Never overwrite configs blindly.",
       "tags": "update upgrade"
     }
-  ]
+  ],
+  "discordUrl": "https://discord.gg/JWvzgqJDh5",
+  "discordServerId": "1555735676807544832"
 }
