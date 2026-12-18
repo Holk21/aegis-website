@@ -2663,6 +2663,25 @@ function staffCustomerLookup(query) {
 }
 
 /* ========== BASIC I18N ========== */
+const LANG_META = {
+  en: { label: 'English', native: 'English' },
+  es: { label: 'Spanish', native: 'Español' },
+  pt: { label: 'Portuguese', native: 'Português' },
+  fr: { label: 'French', native: 'Français' },
+  de: { label: 'German', native: 'Deutsch' },
+  nl: { label: 'Dutch', native: 'Nederlands' },
+  it: { label: 'Italian', native: 'Italiano' },
+  pl: { label: 'Polish', native: 'Polski' },
+  ru: { label: 'Russian', native: 'Русский' },
+  zh: { label: 'Chinese', native: '中文' },
+  ja: { label: 'Japanese', native: '日本語' },
+  ar: { label: 'Arabic', native: 'العربية' },
+  mi: { label: 'Māori', native: 'Te Reo Māori' },
+  tr: { label: 'Turkish', native: 'Türkçe' },
+  sv: { label: 'Swedish', native: 'Svenska' },
+  no: { label: 'Norwegian', native: 'Norsk' }
+};
+
 const I18N = {
   en: {
     store: 'Store', bestsellers: 'Bestsellers', features: 'Features', partners: 'Partners',
@@ -2681,18 +2700,100 @@ const I18N = {
     support: 'Suporte', tickets: 'Tickets', cart: 'Carrinho', wishlist: 'Lista de desejos',
     searchPlaceholder: 'Pesquisar scripts...', addToCart: 'Adicionar ao carrinho', checkout: 'Finalizar',
     loginCfx: 'Entrar Cfx.re', verifiedReview: 'Verificado'
+  },
+  fr: {
+    store: 'Boutique', bestsellers: 'Meilleures ventes', features: 'Fonctionnalités', partners: 'Partenaires',
+    support: 'Support', tickets: 'Tickets', cart: 'Panier', wishlist: 'Favoris',
+    searchPlaceholder: 'Rechercher des scripts...', addToCart: 'Ajouter au panier', checkout: 'Payer',
+    loginCfx: 'Connexion Cfx.re', verifiedReview: 'Vérifié'
+  },
+  de: {
+    store: 'Shop', bestsellers: 'Bestseller', features: 'Funktionen', partners: 'Partner',
+    support: 'Support', tickets: 'Tickets', cart: 'Warenkorb', wishlist: 'Wunschliste',
+    searchPlaceholder: 'Scripts suchen...', addToCart: 'In den Warenkorb', checkout: 'Zur Kasse',
+    loginCfx: 'Cfx.re Login', verifiedReview: 'Verifiziert'
+  },
+  nl: {
+    store: 'Winkel', bestsellers: 'Bestsellers', features: 'Functies', partners: 'Partners',
+    support: 'Ondersteuning', tickets: 'Tickets', cart: 'Winkelwagen', wishlist: 'Verlanglijst',
+    searchPlaceholder: 'Scripts zoeken...', addToCart: 'In winkelwagen', checkout: 'Afrekenen',
+    loginCfx: 'Cfx.re inloggen', verifiedReview: 'Geverifieerd'
+  },
+  it: {
+    store: 'Negozio', bestsellers: 'Più venduti', features: 'Funzionalità', partners: 'Partner',
+    support: 'Supporto', tickets: 'Ticket', cart: 'Carrello', wishlist: 'Lista desideri',
+    searchPlaceholder: 'Cerca script...', addToCart: 'Aggiungi al carrello', checkout: 'Checkout',
+    loginCfx: 'Accedi Cfx.re', verifiedReview: 'Verificato'
+  },
+  pl: {
+    store: 'Sklep', bestsellers: 'Bestsellery', features: 'Funkcje', partners: 'Partnerzy',
+    support: 'Wsparcie', tickets: 'Zgłoszenia', cart: 'Koszyk', wishlist: 'Lista życzeń',
+    searchPlaceholder: 'Szukaj skryptów...', addToCart: 'Dodaj do koszyka', checkout: 'Zamów',
+    loginCfx: 'Zaloguj Cfx.re', verifiedReview: 'Zweryfikowano'
+  },
+  ru: {
+    store: 'Магазин', bestsellers: 'Хиты продаж', features: 'Функции', partners: 'Партнёры',
+    support: 'Поддержка', tickets: 'Тикеты', cart: 'Корзина', wishlist: 'Избранное',
+    searchPlaceholder: 'Поиск скриптов...', addToCart: 'В корзину', checkout: 'Оформить',
+    loginCfx: 'Войти Cfx.re', verifiedReview: 'Проверено'
+  },
+  zh: {
+    store: '商店', bestsellers: '畅销', features: '功能', partners: '合作伙伴',
+    support: '支持', tickets: '工单', cart: '购物车', wishlist: '愿望单',
+    searchPlaceholder: '搜索脚本...', addToCart: '加入购物车', checkout: '结账',
+    loginCfx: '登录 Cfx.re', verifiedReview: '已验证'
+  },
+  ja: {
+    store: 'ストア', bestsellers: '人気', features: '機能', partners: 'パートナー',
+    support: 'サポート', tickets: 'チケット', cart: 'カート', wishlist: 'ウィッシュリスト',
+    searchPlaceholder: 'スクリプトを検索...', addToCart: 'カートに追加', checkout: 'チェックアウト',
+    loginCfx: 'Cfx.re ログイン', verifiedReview: '認証済み'
+  },
+  ar: {
+    store: 'المتجر', bestsellers: 'الأكثر مبيعاً', features: 'الميزات', partners: 'الشركاء',
+    support: 'الدعم', tickets: 'التذاكر', cart: 'السلة', wishlist: 'المفضلة',
+    searchPlaceholder: 'ابحث عن السكربتات...', addToCart: 'أضف إلى السلة', checkout: 'الدفع',
+    loginCfx: 'تسجيل Cfx.re', verifiedReview: 'موثّق'
+  },
+  mi: {
+    store: 'Toa', bestsellers: 'Ngā tino hoko', features: 'Ngā āhuatanga', partners: 'Ngā hoa',
+    support: 'Tautoko', tickets: 'Tiket', cart: 'Kāta', wishlist: 'Rārangi hiahia',
+    searchPlaceholder: 'Rapua ngā hōtu...', addToCart: 'Tāpiri ki te kāta', checkout: 'Utu',
+    loginCfx: 'Takiuru Cfx.re', verifiedReview: 'Kua manatoko'
+  },
+  tr: {
+    store: 'Mağaza', bestsellers: 'Çok satanlar', features: 'Özellikler', partners: 'Ortaklar',
+    support: 'Destek', tickets: 'Biletler', cart: 'Sepet', wishlist: 'İstek listesi',
+    searchPlaceholder: 'Script ara...', addToCart: 'Sepete ekle', checkout: 'Ödeme',
+    loginCfx: 'Cfx.re giriş', verifiedReview: 'Doğrulandı'
+  },
+  sv: {
+    store: 'Butik', bestsellers: 'Bästsäljare', features: 'Funktioner', partners: 'Partners',
+    support: 'Support', tickets: 'Ärenden', cart: 'Kundvagn', wishlist: 'Önskelista',
+    searchPlaceholder: 'Sök scripts...', addToCart: 'Lägg i kundvagn', checkout: 'Kassa',
+    loginCfx: 'Logga in Cfx.re', verifiedReview: 'Verifierad'
+  },
+  no: {
+    store: 'Butikk', bestsellers: 'Bestselgere', features: 'Funksjoner', partners: 'Partnere',
+    support: 'Support', tickets: 'Saker', cart: 'Handlekurv', wishlist: 'Ønskeliste',
+    searchPlaceholder: 'Søk scripts...', addToCart: 'Legg i handlekurv', checkout: 'Til kassen',
+    loginCfx: 'Logg inn Cfx.re', verifiedReview: 'Verifisert'
   }
 };
 let currentLang = localStorage.getItem('aegis-lang') || 'en';
+if (!I18N[currentLang]) currentLang = 'en';
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.en[key]) || key;
 }
 
 function applyLanguage(lang) {
+  if (!I18N[lang]) lang = 'en';
   currentLang = lang;
   localStorage.setItem('aegis-lang', lang);
   document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
   // Nav links (never touch Discord)
   document.querySelectorAll('.nav-link[href="#store"]').forEach(el => { if (!el.classList.contains('discord-btn')) el.textContent = t('store'); });
   document.querySelectorAll('.nav-link[href="#bestsellers"]').forEach(el => el.textContent = t('bestsellers'));
@@ -2704,10 +2805,21 @@ function applyLanguage(lang) {
   if (search) search.placeholder = t('searchPlaceholder');
   const loginLabel = document.getElementById('cfxLoginLabel');
   if (loginLabel && !isLoggedIn()) loginLabel.textContent = t('loginCfx');
+
   // Update compact lang button label
   const currentBtn = document.getElementById('langCurrentBtn');
   if (currentBtn) currentBtn.textContent = (lang || 'en').toUpperCase();
   document.querySelectorAll('.lang-menu-item').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+function buildLangMenuHtml() {
+  return Object.keys(LANG_META).map(code => {
+    const meta = LANG_META[code];
+    return `<button type="button" class="lang-menu-item" data-lang="${code}" title="${meta.label}">
+      <span class="lang-code">${code.toUpperCase()}</span>
+      <span class="lang-native">${meta.native}</span>
+    </button>`;
+  }).join('');
 }
 
 function initLanguageSwitcher() {
@@ -2722,9 +2834,7 @@ function initLanguageSwitcher() {
       switcher.innerHTML = `
         <button type="button" class="lang-current" id="langCurrentBtn" title="Language" aria-haspopup="true" aria-expanded="false">${(currentLang || 'en').toUpperCase()}</button>
         <div class="lang-menu" id="langMenu" hidden>
-          <button type="button" class="lang-menu-item" data-lang="en">English</button>
-          <button type="button" class="lang-menu-item" data-lang="es">Español</button>
-          <button type="button" class="lang-menu-item" data-lang="pt">Português</button>
+          ${buildLangMenuHtml()}
         </div>`;
       // Place after theme switcher so it doesn't sit next to Discord
       if (theme && theme.parentNode === actions) {
@@ -2732,6 +2842,12 @@ function initLanguageSwitcher() {
       } else {
         actions.appendChild(switcher);
       }
+    }
+  } else {
+    // Refresh menu if older 3-language markup is still on the page
+    const menu = document.getElementById('langMenu');
+    if (menu && menu.querySelectorAll('.lang-menu-item').length < Object.keys(LANG_META).length) {
+      menu.innerHTML = buildLangMenuHtml();
     }
   }
 

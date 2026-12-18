@@ -5580,28 +5580,51 @@ h1, h2, h3, h4 {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  min-width: 130px;
+  width: 220px;
+  max-height: min(360px, 70vh);
+  overflow-y: auto;
   background: rgba(12, 16, 24, 0.98);
   border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 6px;
   box-shadow: 0 12px 40px rgba(0,0,0,0.45);
   z-index: 10050;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 180, 255, 0.3) transparent;
 }
 .lang-menu[hidden] { display: none !important; }
 .lang-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   background: transparent;
   border: none;
   color: rgba(255,255,255,0.75);
   font-size: 0.82rem;
-  padding: 8px 12px;
-  border-radius: 7px;
+  padding: 8px 10px;
+  border-radius: 8px;
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
+  font-family: inherit;
+  width: 100%;
+}
+.lang-menu-item .lang-code {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(125, 211, 252, 0.85);
+  min-width: 28px;
+}
+.lang-menu-item .lang-native {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .lang-menu-item:hover {
   background: rgba(255,255,255,0.06);
@@ -5610,6 +5633,9 @@ h1, h2, h3, h4 {
 .lang-menu-item.active {
   color: #7dd3fc;
   background: rgba(99, 180, 255, 0.12);
+}
+.lang-menu-item.active .lang-code {
+  color: #7dd3fc;
 }
 
 /* Staff coupon + lookup helpers */
