@@ -1706,6 +1706,8 @@ function initTicketSystem() {
       closeTicketModal();
     }
   });
+  // Remove any tickets already marked closed from older versions
+  purgeClosedTickets();
   renderMyTickets();
 }
 
@@ -1861,7 +1863,7 @@ function renderStaffTickets() {
           <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
           <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>Pending</option>
           <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
-          <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
+          <option value="closed">Closed (delete)</option>
         </select>
       </div>
     </div>
@@ -1872,20 +1874,58 @@ function renderStaffTickets() {
   });
   el.querySelectorAll('[data-status-for]').forEach(sel => {
     sel.addEventListener('change', () => {
-      updateTicketStatus(sel.dataset.statusFor, sel.value);
+      const next = sel.value;
+      if (next === 'closed') {
+        if (!confirm('Close and permanently delete this ticket?')) {
+          // reset select to current ticket status
+          const tickets = loadAllTickets();
+          const cur = tickets.find(x => x.id === sel.dataset.statusFor);
+          if (cur) sel.value = cur.status || 'open';
+          return;
+        }
+      }
+      updateTicketStatus(sel.dataset.statusFor, next);
     });
   });
 }
 
 function updateTicketStatus(id, status) {
-  const tickets = loadAllTickets();
+  let tickets = loadAllTickets();
   const t = tickets.find(x => x.id === id);
   if (!t) return;
+
+  // Closed tickets are permanently deleted
+  if (status === 'closed') {
+    tickets = tickets.filter(x => x.id !== id);
+    saveAllTickets(tickets);
+    const myIds = loadMyTicketIds().filter(tid => tid !== id);
+    saveMyTicketIds(myIds);
+    closeTicketModal();
+    renderMyTickets();
+    renderStaffTickets();
+    return true; // deleted
+  }
+
   t.status = status;
   t.updatedAt = new Date().toISOString();
   saveAllTickets(tickets);
   renderMyTickets();
   renderStaffTickets();
+  return false;
+}
+
+function deleteTicket(id) {
+  return updateTicketStatus(id, 'closed');
+}
+
+function purgeClosedTickets() {
+  const before = loadAllTickets();
+  const openOnes = before.filter(t => t.status !== 'closed');
+  if (openOnes.length !== before.length) {
+    saveAllTickets(openOnes);
+    const keepIds = new Set(openOnes.map(t => t.id));
+    saveMyTicketIds(loadMyTicketIds().filter(id => keepIds.has(id)));
+  }
 }
 
 function updateTicketStaffNote(id, note) {
@@ -1935,7 +1975,7 @@ function openTicketModal(id, isStaff) {
             <option value="open" ${t.status === 'open' ? 'selected' : ''}>Open</option>
             <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>Pending</option>
             <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>Resolved</option>
-            <option value="closed" ${t.status === 'closed' ? 'selected' : ''}>Closed</option>
+            <option value="closed">Closed (delete)</option>
           </select>
           <button type="button" class="btn btn-primary" id="saveTicketStaffBtn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
         </div>
@@ -1956,6 +1996,12 @@ function openTicketModal(id, isStaff) {
     document.getElementById('saveTicketStaffBtn')?.addEventListener('click', () => {
       const note = document.getElementById('ticketStaffNoteInput')?.value || '';
       const status = document.getElementById('ticketDetailStatus')?.value || t.status;
+      if (status === 'closed') {
+        if (!confirm('Close and permanently delete this ticket?')) return;
+        updateTicketStatus(t.id, 'closed');
+        alert('Ticket closed and deleted.');
+        return;
+      }
       updateTicketStaffNote(t.id, note);
       updateTicketStatus(t.id, status);
       openTicketModal(t.id, true);
