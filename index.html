@@ -309,30 +309,55 @@
     <div class="container">
       <div class="section-header">
         <span class="section-tag">Community</span>
-        <h2 class="section-title">Join the Aegis Discord</h2>
-        <p class="section-desc">Get support, see updates first, and chat with other server owners.</p>
+        <h2 class="section-title">Join the <em>Aegis</em> Discord</h2>
+        <p class="section-desc">Support, updates, and other server owners — all in one place.</p>
       </div>
-      <div class="community-grid">
-        <div class="community-card keymaster-card">
-          <i class="fa-solid fa-key"></i>
+      <div class="community-grid community-grid-pro">
+        <div class="community-card keymaster-card community-card-pro">
+          <div class="community-card-glow keymaster-glow" aria-hidden="true"></div>
+          <div class="community-icon-wrap keymaster-icon">
+            <i class="fa-solid fa-key"></i>
+          </div>
           <h3>Download your scripts</h3>
-          <p>Bought something? Your files are in Cfx.re Keymaster under Asset Grants, usually within seconds of payment.</p>
-          <a href="https://keymaster.fivem.net/asset-grants" target="_blank" rel="noopener" class="btn btn-primary">
+          <p>Bought something? Your files land in Cfx.re Keymaster under Asset Grants — usually within seconds of payment.</p>
+          <ul class="community-perks">
+            <li><i class="fa-solid fa-bolt"></i> Instant Keymaster delivery</li>
+            <li><i class="fa-solid fa-shield-halved"></i> Tied to your Cfx.re account</li>
+            <li><i class="fa-solid fa-rotate"></i> Free updates included</li>
+          </ul>
+          <a href="https://keymaster.fivem.net/asset-grants" target="_blank" rel="noopener" class="btn btn-primary community-cta">
             <i class="fa-solid fa-download"></i> Open Keymaster
           </a>
         </div>
-        <div class="community-card discord-widget-card">
-          <iframe id="discordWidget" title="Aegis Discord server" width="350" height="400" allowtransparency="true" frameborder="0"
-                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" hidden></iframe>
-          <div class="discord-widget-fallback" id="discordWidgetFallback">
-            <i class="fa-brands fa-discord"></i>
-            <h3>Talk to us on Discord</h3>
-            <p>Active help before and after you buy.</p>
-            <a href="https://discord.gg/JWvzgqJDh5" target="_blank" rel="noopener" class="btn btn-secondary">
-              <i class="fa-brands fa-discord"></i> Join Discord
-            </a>
+        <div class="community-card discord-widget-card community-card-pro">
+          <div class="community-card-glow discord-glow" aria-hidden="true"></div>
+          <div class="discord-widget-shell">
+            <div class="discord-widget-top">
+              <span class="discord-widget-badge"><i class="fa-brands fa-discord"></i> Live server</span>
+              <a href="https://discord.gg/JWvzgqJDh5" target="_blank" rel="noopener" class="discord-open-link">
+                Open in Discord <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            </div>
+            <iframe id="discordWidget" title="Aegis Discord server" width="350" height="420" allowtransparency="true" frameborder="0"
+                    sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" hidden></iframe>
+            <div class="discord-widget-fallback" id="discordWidgetFallback">
+              <div class="community-icon-wrap discord-icon">
+                <i class="fa-brands fa-discord"></i>
+              </div>
+              <h3>Talk to us on Discord</h3>
+              <p>Active help before and after you buy. Updates, previews, and tickets.</p>
+              <a href="https://discord.gg/JWvzgqJDh5" target="_blank" rel="noopener" class="btn btn-secondary community-cta">
+                <i class="fa-brands fa-discord"></i> Join Discord
+              </a>
+            </div>
           </div>
         </div>
+      </div>
+      <div class="community-trust-row">
+        <span><i class="fa-solid fa-headset"></i> Developer support</span>
+        <span><i class="fa-solid fa-comments"></i> Script help</span>
+        <span><i class="fa-solid fa-rocket"></i> Early updates</span>
+        <span><i class="fa-solid fa-users"></i> Server owners</span>
       </div>
     </div>
   </section>
