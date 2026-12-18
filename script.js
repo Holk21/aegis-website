@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initReviewForm();
   initLanguageSwitcher();
   initSocialProof();
+  initChristmas();
   // Load shared settings.json so maintenance (and other public flags) match on every device
   await loadSharedSettings();
   applySiteSettings();
@@ -85,6 +86,41 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadProducts();
   handleAuthReturn();
 });
+
+/* ========== CHRISTMAS SANTA ========== */
+function initChristmas() {
+  const wrap = document.getElementById('xmasSanta');
+  if (!wrap) return;
+
+  try {
+    if (localStorage.getItem('aegis-hide-santa') === '1') {
+      wrap.classList.add('xmas-hidden');
+      return;
+    }
+  } catch (e) {}
+
+  document.getElementById('xmasSantaClose')?.addEventListener('click', () => {
+    wrap.classList.add('xmas-hidden');
+    try { localStorage.setItem('aegis-hide-santa', '1'); } catch (e) {}
+  });
+
+  // Light snowfall
+  const snow = document.getElementById('xmasSnow');
+  if (snow && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const count = window.innerWidth < 700 ? 18 : 36;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'xmas-flake';
+      flake.textContent = Math.random() > 0.5 ? '❄' : '❅';
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.fontSize = (8 + Math.random() * 14) + 'px';
+      flake.style.animationDuration = (8 + Math.random() * 14) + 's';
+      flake.style.animationDelay = (-Math.random() * 12) + 's';
+      flake.style.opacity = String(0.35 + Math.random() * 0.5);
+      snow.appendChild(flake);
+    }
+  }
+}
 
 /* ========== NEXT-LEVEL FX ========== */
 function initNextLevelFX() {

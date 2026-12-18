@@ -5630,3 +5630,137 @@ h1, h2, h3, h4 {
 }
 .staff-lookup-item strong { display: block; margin-bottom: 2px; }
 .staff-lookup-meta { color: rgba(255,255,255,0.5); font-size: 0.78rem; }
+
+/* ========== CHRISTMAS SANTA ========== */
+.xmas-santa {
+  position: fixed;
+  right: -20px;
+  bottom: -10px;
+  z-index: 1200;
+  width: min(420px, 48vw);
+  pointer-events: none;
+  user-select: none;
+  animation: xmasSantaIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.xmas-santa.xmas-hidden {
+  display: none;
+}
+@keyframes xmasSantaIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.xmas-santa-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 28px rgba(220, 38, 38, 0.25));
+  animation: xmasSantaBob 4.5s ease-in-out infinite;
+  mix-blend-mode: normal;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 8%, #000 100%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 8%, #000 100%);
+}
+@keyframes xmasSantaBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.xmas-santa-glow {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 8%;
+  height: 40%;
+  background: radial-gradient(ellipse, rgba(220, 38, 38, 0.28), transparent 70%);
+  filter: blur(24px);
+  pointer-events: none;
+  z-index: -1;
+}
+.xmas-santa-bubble {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  max-width: 180px;
+  background: rgba(15, 18, 26, 0.92);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+  animation: xmasBubble 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes xmasBubble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.xmas-santa-close {
+  position: absolute;
+  top: 12%;
+  right: 12%;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(10, 12, 18, 0.75);
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: background 0.2s, color 0.2s;
+}
+.xmas-santa-close:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fff;
+}
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1100;
+  overflow: hidden;
+}
+.xmas-flake {
+  position: absolute;
+  top: -12px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+  animation-name: xmasFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  text-shadow: 0 0 6px rgba(255,255,255,0.4);
+}
+@keyframes xmasFall {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0.15; }
+}
+
+@media (max-width: 900px) {
+  .xmas-santa {
+    width: min(280px, 55vw);
+    right: -30px;
+    bottom: -20px;
+    opacity: 0.9;
+  }
+  .xmas-santa-bubble { display: none; }
+}
+@media (max-width: 560px) {
+  .xmas-santa {
+    width: min(200px, 48vw);
+    right: -40px;
+    bottom: -30px;
+    opacity: 0.75;
+  }
+  .xmas-santa-close { top: 18%; right: 18%; width: 28px; height: 28px; }
+}
