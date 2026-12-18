@@ -668,7 +668,7 @@
         <!-- Sidebar -->
         <aside class="staff-sidebar">
           <div class="staff-brand">
-            <i class="fa-solid fa-shield-halved"></i>
+            <div class="staff-brand-mark"><i class="fa-solid fa-shield-halved"></i></div>
             <div>
               <strong>Aegis</strong>
               <span>Staff Panel</span>
@@ -715,22 +715,41 @@
           <div class="staff-body">
             <!-- TAB: Dashboard -->
             <div class="staff-tab active" id="tab-dashboard">
+              <div class="staff-welcome">
+                <div>
+                  <h4>Welcome back</h4>
+                  <p>Manage your store, promos, and tickets from one place.</p>
+                </div>
+                <span class="staff-welcome-pill"><i class="fa-solid fa-circle"></i> Staff mode</span>
+              </div>
               <div class="staff-stats-grid" id="staffStatsGrid">
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Products</span>
-                  <strong id="statProducts">—</strong>
+                <div class="staff-stat-card staff-stat-products">
+                  <div class="staff-stat-icon"><i class="fa-solid fa-box"></i></div>
+                  <div class="staff-stat-text">
+                    <span class="staff-stat-label">Products</span>
+                    <strong id="statProducts">—</strong>
+                  </div>
                 </div>
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Cart items</span>
-                  <strong id="statCart">—</strong>
+                <div class="staff-stat-card staff-stat-cart">
+                  <div class="staff-stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                  <div class="staff-stat-text">
+                    <span class="staff-stat-label">Cart items</span>
+                    <strong id="statCart">—</strong>
+                  </div>
                 </div>
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Promo</span>
-                  <strong id="statPromo">—</strong>
+                <div class="staff-stat-card staff-stat-promo">
+                  <div class="staff-stat-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                  <div class="staff-stat-text">
+                    <span class="staff-stat-label">Promo</span>
+                    <strong id="statPromo">—</strong>
+                  </div>
                 </div>
-                <div class="staff-stat-card">
-                  <span class="staff-stat-label">Maintenance</span>
-                  <strong id="statMaint">—</strong>
+                <div class="staff-stat-card staff-stat-maint">
+                  <div class="staff-stat-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                  <div class="staff-stat-text">
+                    <span class="staff-stat-label">Maintenance</span>
+                    <strong id="statMaint">—</strong>
+                  </div>
                 </div>
               </div>
 
@@ -743,17 +762,21 @@
                   </div>
                 </div>
                 <div class="staff-quick-actions">
-                  <button type="button" class="btn btn-secondary" id="staffRefreshProducts">
-                    <i class="fa-solid fa-arrows-rotate"></i> Refresh products
+                  <button type="button" class="staff-action-btn" id="staffRefreshProducts">
+                    <span class="staff-action-icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+                    <span class="staff-action-label">Refresh products</span>
                   </button>
-                  <button type="button" class="btn btn-secondary" id="staffClearCart">
-                    <i class="fa-solid fa-cart-shopping"></i> Clear visitor cart
+                  <button type="button" class="staff-action-btn" id="staffClearCart">
+                    <span class="staff-action-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+                    <span class="staff-action-label">Clear visitor cart</span>
                   </button>
-                  <button type="button" class="btn btn-secondary" id="staffTogglePromo">
-                    <i class="fa-solid fa-bullhorn"></i> Toggle promo banner
+                  <button type="button" class="staff-action-btn" id="staffTogglePromo">
+                    <span class="staff-action-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                    <span class="staff-action-label">Toggle promo banner</span>
                   </button>
-                  <button type="button" class="btn btn-secondary" id="staffToggleMaint">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Toggle maintenance
+                  <button type="button" class="staff-action-btn staff-action-warn" id="staffToggleMaint">
+                    <span class="staff-action-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <span class="staff-action-label">Toggle maintenance</span>
                   </button>
                 </div>
               </div>
