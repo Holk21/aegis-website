@@ -366,23 +366,51 @@ h1, h2, h3, h4 {
   text-decoration: none;
   padding: 8px 16px;
   border-radius: 8px;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.9rem;
-  transition: var(--transition);
+  transition: color 0.2s ease, background 0.2s ease, text-shadow 0.2s ease;
 }
+
+/* Unique colour per nav item */
+.nav-link[href="#home"] { color: #34d399; }
+.nav-link[href="#store"] { color: #60a5fa; }
+.nav-link[href="#bestsellers"] { color: #fbbf24; }
+.nav-link[href="#features"] { color: #a78bfa; }
+.nav-link[href="#partners"] { color: #22d3ee; }
+.nav-link[href="#support"] { color: #fb7185; }
+.nav-link[href="#tickets"] { color: #4ade80; }
 
 .nav-link:hover,
 .nav-link.active {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
+  filter: brightness(1.15);
+  text-shadow: 0 0 18px currentColor;
 }
 
+.nav-link[href="#home"]:hover,
+.nav-link[href="#home"].active { color: #6ee7b7; background: rgba(52, 211, 153, 0.12); }
+.nav-link[href="#store"]:hover,
+.nav-link[href="#store"].active { color: #93c5fd; background: rgba(96, 165, 250, 0.12); }
+.nav-link[href="#bestsellers"]:hover,
+.nav-link[href="#bestsellers"].active { color: #fde68a; background: rgba(251, 191, 36, 0.12); }
+.nav-link[href="#features"]:hover,
+.nav-link[href="#features"].active { color: #c4b5fd; background: rgba(167, 139, 250, 0.12); }
+.nav-link[href="#partners"]:hover,
+.nav-link[href="#partners"].active { color: #67e8f9; background: rgba(34, 211, 238, 0.12); }
+.nav-link[href="#support"]:hover,
+.nav-link[href="#support"].active { color: #fda4af; background: rgba(251, 113, 133, 0.12); }
+.nav-link[href="#tickets"]:hover,
+.nav-link[href="#tickets"].active { color: #86efac; background: rgba(74, 222, 128, 0.12); }
+
 .nav-link.discord-btn {
-  color: #5865F2;
+  color: #5865F2 !important;
+  filter: none;
+  text-shadow: none;
 }
 
 .nav-link.discord-btn:hover {
-  background: rgba(88, 101, 242, 0.15);
+  background: rgba(88, 101, 242, 0.15) !important;
+  color: #818cf8 !important;
 }
 
 .nav-actions {
@@ -4075,15 +4103,21 @@ h1, h2, h3, h4 {
   bottom: -4px;
   width: 0;
   height: 2px;
-  background: var(--accent-gradient);
+  background: currentColor;
   border-radius: 2px;
   transition: width 0.3s ease, left 0.3s ease;
+  box-shadow: 0 0 10px currentColor;
+  opacity: 0.85;
 }
 
 .nav-link:hover::after,
 .nav-link.active::after {
   width: 70%;
   left: 15%;
+}
+
+.nav-link.discord-btn::after {
+  display: none;
 }
 
 .trust-strip {
