@@ -4820,6 +4820,186 @@ h1, h2, h3, h4 {
 }
 
 /* ========== NEW FEATURES: Social Proof, Verified Reviews, Deps, Coupons, Lang ========== */
+
+/* Left-side live Recent Purchases feed */
+.purchase-feed {
+  position: fixed;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  z-index: 9997;
+  width: 280px;
+  max-height: min(420px, 70vh);
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 14, 22, 0.88);
+  border: 1px solid rgba(99, 180, 255, 0.22);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.03) inset;
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+  transition: width 0.28s ease, opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: auto;
+}
+.purchase-feed.collapsed {
+  width: 44px;
+}
+.purchase-feed.collapsed .purchase-feed-header strong,
+.purchase-feed.collapsed .purchase-feed-live,
+.purchase-feed.collapsed .purchase-feed-list {
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+.purchase-feed.collapsed .purchase-feed-header {
+  justify-content: center;
+  padding: 12px 0;
+}
+.purchase-feed-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid rgba(99, 180, 255, 0.12);
+  flex-shrink: 0;
+}
+.purchase-feed-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  padding: 2px 7px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.purchase-feed-live i {
+  font-size: 0.45rem;
+  animation: purchaseLivePulse 1.4s ease-in-out infinite;
+}
+@keyframes purchaseLivePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.purchase-feed-header strong {
+  flex: 1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.purchase-feed-toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(99, 180, 255, 0.2);
+  background: rgba(99, 180, 255, 0.08);
+  color: rgba(255,255,255,0.75);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, color 0.2s;
+}
+.purchase-feed-toggle:hover {
+  background: rgba(99, 180, 255, 0.18);
+  color: #fff;
+}
+.purchase-feed-list {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 180, 255, 0.3) transparent;
+}
+.purchase-feed-empty {
+  margin: 12px 8px;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+}
+.purchase-feed-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid transparent;
+  animation: purchaseFeedIn 0.4s ease;
+  transition: background 0.2s, border-color 0.2s;
+}
+.purchase-feed-item.is-new {
+  border-color: rgba(99, 180, 255, 0.35);
+  background: rgba(59, 130, 246, 0.1);
+}
+@keyframes purchaseFeedIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.purchase-feed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
+.purchase-feed-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.purchase-feed-body strong {
+  font-size: 0.8rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.purchase-feed-script {
+  font-size: 0.75rem;
+  color: #7dd3fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.purchase-feed-time {
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.4);
+}
+@media (max-width: 900px) {
+  .purchase-feed {
+    display: none;
+  }
+}
+
 .social-toast-container {
   position: fixed;
   bottom: 24px;

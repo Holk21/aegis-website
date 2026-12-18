@@ -2216,14 +2216,113 @@ function initReviewForm() {
   });
 }
 
-/* ========== SOCIAL PROOF / RECENT PURCHASES ========== */
+/* ========== SOCIAL PROOF / RECENT PURCHASES (LEFT SIDE FEED) ========== */
 const SOCIAL_NAMES = [
   'NovaRP', 'Eclipse City', 'Apex Roleplay', 'Horizon RP', 'Vanguard City',
   'Silverline', 'Nightfall RP', 'Summit Roleplay', 'Coastal City', 'Legacy RP',
-  'Phoenix Network', 'Urban Legends', 'Midnight RP', 'Frontier City', 'Atlas RP'
+  'Phoenix Network', 'Urban Legends', 'Midnight RP', 'Frontier City', 'Atlas RP',
+  'RPX Xclusive', 'Core Services', 'Aotearoa Nation Wide RP', 'Royal London V3'
 ];
+const MAX_PURCHASE_FEED_ITEMS = 6;
+let purchaseFeedItems = [];
 
-function showPurchaseToast(scriptName, serverName) {
+function ensurePurchaseFeed() {
+  let feed = document.getElementById('purchaseFeed');
+  if (feed) return feed;
+
+  feed = document.createElement('aside');
+  feed.id = 'purchaseFeed';
+  feed.className = 'purchase-feed';
+  feed.setAttribute('aria-label', 'Recent purchases');
+  feed.innerHTML = `
+    <div class="purchase-feed-header">
+      <span class="purchase-feed-live"><i class="fa-solid fa-circle"></i> Live</span>
+      <strong>Recent Purchases</strong>
+      <button type="button" class="purchase-feed-toggle" id="purchaseFeedToggle" title="Collapse" aria-label="Collapse recent purchases">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+    </div>
+    <div class="purchase-feed-list" id="purchaseFeedList">
+      <p class="purchase-feed-empty">Waiting for purchases…</p>
+    </div>
+  `;
+  document.body.appendChild(feed);
+
+  const toggleBtn = document.getElementById('purchaseFeedToggle');
+  toggleBtn?.addEventListener('click', () => {
+    feed.classList.toggle('collapsed');
+    const icon = feed.querySelector('.purchase-feed-toggle i');
+    if (icon) {
+      icon.className = feed.classList.contains('collapsed')
+        ? 'fa-solid fa-chevron-right'
+        : 'fa-solid fa-chevron-left';
+    }
+    try {
+      localStorage.setItem(
+        'aegis-purchase-feed-collapsed',
+        feed.classList.contains('collapsed') ? '1' : '0'
+      );
+    } catch (e) {}
+  });
+
+  try {
+    if (localStorage.getItem('aegis-purchase-feed-collapsed') === '1') {
+      feed.classList.add('collapsed');
+      const icon = feed.querySelector('.purchase-feed-toggle i');
+      if (icon) icon.className = 'fa-solid fa-chevron-right';
+    }
+  } catch (e) {}
+
+  return feed;
+}
+
+function timeAgoLabel(ts) {
+  const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (sec < 10) return 'just now';
+  if (sec < 60) return sec + 's ago';
+  if (sec < 3600) return Math.floor(sec / 60) + 'm ago';
+  return Math.floor(sec / 3600) + 'h ago';
+}
+
+function renderPurchaseFeed() {
+  const list = document.getElementById('purchaseFeedList');
+  if (!list) return;
+
+  if (!purchaseFeedItems.length) {
+    list.innerHTML = '<p class="purchase-feed-empty">Waiting for purchases…</p>';
+    return;
+  }
+
+  list.innerHTML = purchaseFeedItems.map((item, i) => `
+    <div class="purchase-feed-item${i === 0 ? ' is-new' : ''}" data-id="${item.id}">
+      <div class="purchase-feed-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+      <div class="purchase-feed-body">
+        <strong>${escapeHtml(item.serverName)}</strong>
+        <span class="purchase-feed-script">${escapeHtml(item.scriptName)}</span>
+        <span class="purchase-feed-time">${timeAgoLabel(item.ts)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showPurchaseOnLeft(scriptName, serverName) {
+  ensurePurchaseFeed();
+
+  const item = {
+    id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+    scriptName: scriptName || 'a script',
+    serverName: serverName || 'A server',
+    ts: Date.now()
+  };
+
+  purchaseFeedItems.unshift(item);
+  if (purchaseFeedItems.length > MAX_PURCHASE_FEED_ITEMS) {
+    purchaseFeedItems = purchaseFeedItems.slice(0, MAX_PURCHASE_FEED_ITEMS);
+  }
+
+  renderPurchaseFeed();
+
+  // Brief toast for extra attention
   let container = document.getElementById('socialToastContainer');
   if (!container) {
     container = document.createElement('div');
@@ -2236,8 +2335,8 @@ function showPurchaseToast(scriptName, serverName) {
   toast.innerHTML = `
     <div class="social-toast-icon"><i class="fa-solid fa-bag-shopping"></i></div>
     <div class="social-toast-body">
-      <strong>${escapeHtml(serverName || 'A server')}</strong> just purchased
-      <span>${escapeHtml(scriptName || 'a script')}</span>
+      <strong>${escapeHtml(item.serverName)}</strong> just purchased
+      <span>${escapeHtml(item.scriptName)}</span>
     </div>`;
   container.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add('show'));
@@ -2247,20 +2346,27 @@ function showPurchaseToast(scriptName, serverName) {
   }, 4500);
 }
 
+// Keep relative times fresh
+setInterval(() => {
+  if (purchaseFeedItems.length) renderPurchaseFeed();
+}, 15000);
+
 function initSocialProof() {
-  // Only show if products are loaded
+  ensurePurchaseFeed();
+
   const tick = () => {
     if (!allPackages.length) return;
     const pkg = allPackages[Math.floor(Math.random() * allPackages.length)];
     const name = SOCIAL_NAMES[Math.floor(Math.random() * SOCIAL_NAMES.length)];
-    showPurchaseToast(pkg.name, name);
+    showPurchaseOnLeft(pkg.name, name);
   };
-  // First toast after a short delay, then every 45–90s
-  setTimeout(tick, 12000 + Math.random() * 8000);
+
+  // First entry after a short delay, then periodically
+  setTimeout(tick, 8000 + Math.random() * 6000);
   setInterval(() => {
     if (document.hidden) return;
-    if (Math.random() > 0.55) tick();
-  }, 55000);
+    if (Math.random() > 0.4) tick();
+  }, 40000);
 }
 
 /* ========== DEPENDENCY CHECKER ========== */
