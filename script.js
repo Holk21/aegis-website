@@ -2256,47 +2256,46 @@ function ensurePurchaseFeed() {
 
   feed = document.createElement('aside');
   feed.id = 'purchaseFeed';
-  feed.className = 'purchase-feed';
+  feed.className = 'purchase-feed purchase-feed-hidden';
   feed.setAttribute('aria-label', 'Recent purchases');
+  feed.setAttribute('aria-hidden', 'true');
   feed.innerHTML = `
     <div class="purchase-feed-header">
       <span class="purchase-feed-live"><i class="fa-solid fa-circle"></i> Live</span>
       <strong>Recent Purchases</strong>
-      <button type="button" class="purchase-feed-toggle" id="purchaseFeedToggle" title="Collapse" aria-label="Collapse recent purchases">
-        <i class="fa-solid fa-chevron-left"></i>
+      <button type="button" class="purchase-feed-close" id="purchaseFeedClose" title="Hide" aria-label="Hide recent purchases">
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
-    <div class="purchase-feed-list" id="purchaseFeedList">
-      <p class="purchase-feed-empty">No purchases yet</p>
-    </div>
+    <div class="purchase-feed-list" id="purchaseFeedList"></div>
   `;
   document.body.appendChild(feed);
 
-  document.getElementById('purchaseFeedToggle')?.addEventListener('click', () => {
-    feed.classList.toggle('collapsed');
-    const icon = feed.querySelector('.purchase-feed-toggle i');
-    if (icon) {
-      icon.className = feed.classList.contains('collapsed')
-        ? 'fa-solid fa-chevron-right'
-        : 'fa-solid fa-chevron-left';
-    }
-    try {
-      localStorage.setItem(
-        'aegis-purchase-feed-collapsed',
-        feed.classList.contains('collapsed') ? '1' : '0'
-      );
-    } catch (e) {}
+  document.getElementById('purchaseFeedClose')?.addEventListener('click', () => {
+    hidePurchaseFeed(true);
   });
 
-  try {
-    if (localStorage.getItem('aegis-purchase-feed-collapsed') === '1') {
-      feed.classList.add('collapsed');
-      const icon = feed.querySelector('.purchase-feed-toggle i');
-      if (icon) icon.className = 'fa-solid fa-chevron-right';
-    }
-  } catch (e) {}
-
   return feed;
+}
+
+function showPurchaseFeed() {
+  const feed = ensurePurchaseFeed();
+  feed.classList.remove('purchase-feed-hidden');
+  feed.setAttribute('aria-hidden', 'false');
+  // Pop-in animation
+  feed.classList.remove('purchase-feed-pop');
+  void feed.offsetWidth;
+  feed.classList.add('purchase-feed-pop');
+}
+
+function hidePurchaseFeed(userDismissed) {
+  const feed = document.getElementById('purchaseFeed');
+  if (!feed) return;
+  feed.classList.add('purchase-feed-hidden');
+  feed.setAttribute('aria-hidden', 'true');
+  if (userDismissed) {
+    try { sessionStorage.setItem('aegis-purchase-feed-dismissed', '1'); } catch (e) {}
+  }
 }
 
 function timeAgoLabel(ts) {
@@ -2312,7 +2311,8 @@ function renderPurchaseFeed() {
   if (!list) return;
 
   if (!purchaseFeedItems.length) {
-    list.innerHTML = '<p class="purchase-feed-empty">No purchases yet</p>';
+    hidePurchaseFeed(false);
+    list.innerHTML = '';
     return;
   }
 
@@ -2329,8 +2329,6 @@ function renderPurchaseFeed() {
 }
 
 function recordRealPurchase(scriptName, buyerName, opts = {}) {
-  ensurePurchaseFeed();
-
   const name = String(scriptName || '').trim() || 'a script';
   const buyer = String(buyerName || '').trim() || (cfxAuth?.username || 'Customer');
 
@@ -2353,7 +2351,13 @@ function recordRealPurchase(scriptName, buyerName, opts = {}) {
     purchaseFeedItems = purchaseFeedItems.slice(0, MAX_PURCHASE_FEED_ITEMS);
   }
   saveStoredPurchases();
+
+  // Clear dismissed flag so new purchases can show again
+  try { sessionStorage.removeItem('aegis-purchase-feed-dismissed'); } catch (e) {}
+
+  ensurePurchaseFeed();
   renderPurchaseFeed();
+  showPurchaseFeed();
 
   // Toast only when this is a fresh live event
   if (!opts.silent) {
@@ -2447,10 +2451,19 @@ setInterval(() => {
 }, 15000);
 
 function initSocialProof() {
-  ensurePurchaseFeed();
   purchaseFeedItems = loadStoredPurchases();
-  renderPurchaseFeed();
   wireTebexPaymentEvents();
+
+  // Only show the panel if there are real purchases and user hasn't dismissed this session
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem('aegis-purchase-feed-dismissed') === '1'; } catch (e) {}
+
+  if (purchaseFeedItems.length && !dismissed) {
+    ensurePurchaseFeed();
+    renderPurchaseFeed();
+    showPurchaseFeed();
+  }
+  // Otherwise stay hidden until a real purchase happens
 }
 
 /* ========== DEPENDENCY CHECKER ========== */
