@@ -544,7 +544,11 @@ html[data-theme="newyear"] .epic-progress{
 }
 html[data-theme="newyear"] .hero-title .gradient-text{
   background:linear-gradient(100deg,#facc15,#e5e7eb,#fbbf24,#facc15)!important;
-  background-size:300% 100%!important
+  background-size:300% 100%!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  color:transparent!important
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -642,17 +646,18 @@ html[data-theme="newyear"] .epic-trail{background:radial-gradient(circle,rgba(25
   100%{background-position:0% 50%}
 }
 
-/* Stronger hero title */
+/* Stronger hero title — glow via text-shadow only (filter breaks background-clip:text) */
 .hero-title{
   letter-spacing:-.02em;
-  filter:drop-shadow(0 0 30px rgba(56,189,248,.15));
+  text-shadow:0 0 40px rgba(56,189,248,.2);
 }
 .hero-title .gradient-text{
-  animation:epicShine 5s linear infinite, epicPulseGlow 3.5s ease-in-out infinite alternate;
-}
-@keyframes epicPulseGlow{
-  from{filter:brightness(1) drop-shadow(0 0 8px rgba(56,189,248,.2))}
-  to{filter:brightness(1.15) drop-shadow(0 0 22px rgba(167,139,250,.35))}
+  /* keep shine only — never apply filter here or the gradient becomes a solid box */
+  animation:epicShine 5s linear infinite !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
 }
 
 /* Magnetic buttons — stronger feel */
@@ -778,6 +783,10 @@ html[data-theme="christmas"] .epic-progress {
 html[data-theme="christmas"] .hero-title .gradient-text {
   background: linear-gradient(100deg, #ef4444, #fbbf24, #22c55e, #ef4444) !important;
   background-size: 300% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
 }
 
 .epic-xmas-lights {
