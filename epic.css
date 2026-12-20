@@ -159,27 +159,28 @@ html{scroll-behavior:smooth}
 
 /* Cmd+K palette */
 .epic-kbd{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:36px;padding:0 12px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;padding:0;border-radius:999px;
   border:1px solid var(--border);
   background:rgba(255,255,255,.05);
   color:var(--text-secondary);font-size:13px;
   cursor:pointer;transition:.25s;
-  flex-shrink:0;white-space:nowrap;
+  flex-shrink:0;
 }
-.epic-kbd i{flex-shrink:0;font-size:13px;line-height:1}
-.epic-kbd kbd{
-  font:11px ui-monospace,SFMono-Regular,Menlo,monospace;
-  padding:2px 7px;border-radius:6px;
-  background:rgba(255,255,255,.1);
-  flex-shrink:0;letter-spacing:0;line-height:1.2;
-  color:var(--text-secondary);
-}
+.epic-kbd i{font-size:14px;line-height:1}
+.epic-kbd kbd{display:none} /* keep layout clean — shortcut is in title tooltip */
 .epic-kbd:hover{border-color:var(--accent);color:#fff;box-shadow:0 0 22px rgba(var(--accent-rgb),.35)}
-.epic-kbd:hover kbd{color:#fff;background:rgba(255,255,255,.16)}
-@media(max-width:1100px){
-  .epic-kbd kbd{display:none}
-  .epic-kbd{width:36px;padding:0}
+/* Only show Ctrl K hint on very wide screens */
+@media(min-width:1600px){
+  .epic-kbd{width:auto;padding:0 12px;gap:8px}
+  .epic-kbd kbd{
+    display:inline-block;
+    font:11px ui-monospace,SFMono-Regular,Menlo,monospace;
+    padding:2px 7px;border-radius:6px;
+    background:rgba(255,255,255,.1);
+    color:var(--text-secondary);letter-spacing:0;line-height:1.2;
+  }
+  .epic-kbd:hover kbd{color:#fff;background:rgba(255,255,255,.16)}
 }
 .epic-pal{inset:0;z-index:99990;display:none;align-items:flex-start;justify-content:center;padding:14vh 16px 0;background:rgba(4,6,12,.66);backdrop-filter:blur(8px)}
 .epic-pal.open{display:flex;animation:epicFade .2s}

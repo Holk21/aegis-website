@@ -292,6 +292,17 @@
   const kb = Object.assign(document.createElement('button'), {className:'epic-kbd', type:'button', title:'Search (Ctrl+K)', innerHTML:'<i class="fa-solid fa-magnifying-glass"></i><kbd>Ctrl K</kbd>'});
   kb.onclick = open;
   const na = $('.nav-actions'); if (na) na.prepend(kb);
+  // Move Discord out of nav-links into actions so it never collides with Home/logo
+  const discord = document.querySelector('.nav-links a.discord-btn, .nav-links a[href*="discord"]');
+  if (discord && na) {
+    discord.classList.add('nav-action-discord');
+    discord.setAttribute('title', discord.getAttribute('title') || 'Discord');
+    // Keep icon only for compact bar
+    const icon = discord.querySelector('i') || Object.assign(document.createElement('i'), {className:'fa-brands fa-discord'});
+    discord.textContent = '';
+    discord.appendChild(icon);
+    na.insertBefore(discord, kb.nextSibling);
+  }
 })();
 
 /* ===== CATEGORIES 2.0: icons, counts, sort, sale/free toggles, result count ===== */
