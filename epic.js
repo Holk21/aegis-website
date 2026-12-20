@@ -1070,3 +1070,368 @@
 
   console.log('%c⚡ AEGIS GOD-TIER LAYER ONLINE', 'color:#38bdf8;font-weight:bold;font-size:13px');
 })();
+
+/* ============================================================
+   SEASONAL TAKEOVER · EASTER EGGS · SOUND DESIGN
+   ============================================================ */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ========== SOUND ENGINE (Web Audio, no files) ========== */
+  const Sound = (() => {
+    let ctx = null;
+    let enabled = false;
+    try { enabled = localStorage.getItem('aegis-sound') === '1'; } catch (e) {}
+
+    const ensure = () => {
+      if (!ctx) {
+        try {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) { return null; }
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    };
+
+    const tone = (freq, dur, type = 'sine', vol = 0.08, slide = 0) => {
+      if (!enabled) return;
+      const c = ensure();
+      if (!c) return;
+      const t0 = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    };
+
+    const noise = (dur = 0.08, vol = 0.04) => {
+      if (!enabled) return;
+      const c = ensure();
+      if (!c) return;
+      const len = c.sampleRate * dur;
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const src = c.createBufferSource();
+      const gain = c.createGain();
+      src.buffer = buf;
+      gain.gain.value = vol;
+      src.connect(gain);
+      gain.connect(c.destination);
+      src.start();
+    };
+
+    return {
+      get enabled() { return enabled; },
+      set enabled(v) {
+        enabled = !!v;
+        try { localStorage.setItem('aegis-sound', enabled ? '1' : '0'); } catch (e) {}
+        if (enabled) ensure();
+      },
+      tick: () => tone(880, 0.04, 'sine', 0.035),
+      click: () => { tone(420, 0.06, 'triangle', 0.06, -180); noise(0.04, 0.025); },
+      whoosh: () => { tone(220, 0.18, 'sine', 0.05, 400); noise(0.12, 0.02); },
+      success: () => {
+        tone(523, 0.08, 'sine', 0.07);
+        setTimeout(() => tone(659, 0.08, 'sine', 0.07), 70);
+        setTimeout(() => tone(784, 0.14, 'sine', 0.08), 140);
+      },
+      boot: (i = 0) => tone(300 + i * 80, 0.07, 'square', 0.04),
+      pop: () => { tone(180 + Math.random() * 120, 0.12, 'triangle', 0.06, 200); noise(0.06, 0.03); },
+      secret: () => {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'sine', 0.09), i * 90));
+      },
+      gift: () => { tone(660, 0.1, 'sine', 0.07); setTimeout(() => tone(990, 0.15, 'sine', 0.08), 80); }
+    };
+  })();
+
+  // Sound toggle button
+  const soundBtn = Object.assign(document.createElement('button'), {
+    className: 'epic-sound-toggle' + (Sound.enabled ? ' on' : ''),
+    type: 'button',
+    title: Sound.enabled ? 'Mute UI sounds' : 'Enable UI sounds',
+    innerHTML: `<i class="fa-solid ${Sound.enabled ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>`
+  });
+  document.body.appendChild(soundBtn);
+  soundBtn.addEventListener('click', () => {
+    Sound.enabled = !Sound.enabled;
+    soundBtn.classList.toggle('on', Sound.enabled);
+    soundBtn.title = Sound.enabled ? 'Mute UI sounds' : 'Enable UI sounds';
+    soundBtn.innerHTML = `<i class="fa-solid ${Sound.enabled ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>`;
+    if (Sound.enabled) Sound.tick();
+  });
+
+  // Wire subtle sounds to UI
+  document.addEventListener('mouseover', e => {
+    if (!Sound.enabled) return;
+    const t = e.target.closest('.btn, .filter-btn, .theme-btn, .product-card, .cfx-login-btn, .cart-btn, .wishlist-btn');
+    if (t && !t._epicSoundHover) {
+      t._epicSoundHover = true;
+      Sound.tick();
+      setTimeout(() => { t._epicSoundHover = false; }, 120);
+    }
+  }, { passive: true });
+
+  document.addEventListener('click', e => {
+    if (!Sound.enabled) return;
+    if (e.target.closest('.btn-primary, [data-add], .cart-btn, .filter-btn')) {
+      Sound.click();
+    } else if (e.target.closest('.btn, .theme-btn, .product-card')) {
+      Sound.whoosh();
+    }
+  });
+
+  // Cart add success (hook if global exists)
+  const origConfetti = window.aegisConfetti || null;
+  // Listen for custom success moments
+  document.addEventListener('aegis:cart-add', () => Sound.success());
+  document.addEventListener('aegis:secret', () => Sound.secret());
+
+  /* ========== STRONGER CHRISTMAS TAKEOVER ========== */
+  const Xmas = {
+    lights: null,
+    blizzard: null,
+    active: false
+  };
+
+  const buildXmasLights = () => {
+    if (Xmas.lights) return;
+    Xmas.lights = Object.assign(document.createElement('div'), { className: 'epic-xmas-lights', 'aria-hidden': 'true' });
+    const n = Math.min(28, Math.floor(innerWidth / 40));
+    for (let i = 0; i < n; i++) Xmas.lights.appendChild(document.createElement('i'));
+    document.body.appendChild(Xmas.lights);
+  };
+
+  const buildBlizzard = () => {
+    if (Xmas.blizzard || reduce) return;
+    Xmas.blizzard = Object.assign(document.createElement('div'), { className: 'epic-xmas-blizzard', 'aria-hidden': 'true' });
+    const count = fine ? 55 : 28;
+    const flakes = ['❄', '❅', '❆', '✦'];
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.textContent = flakes[i % flakes.length];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (7 + Math.random() * 16) + 'px';
+      s.style.animationDuration = (7 + Math.random() * 14) + 's';
+      s.style.animationDelay = (-Math.random() * 16) + 's';
+      s.style.opacity = String(0.25 + Math.random() * 0.55);
+      Xmas.blizzard.appendChild(s);
+    }
+    document.body.appendChild(Xmas.blizzard);
+  };
+
+  const giftBurst = (x, y) => {
+    const gifts = ['🎁', '🎄', '⭐', '🔔', '❄', '🦌'];
+    for (let i = 0; i < 12; i++) {
+      const el = Object.assign(document.createElement('div'), { className: 'epic-gift', textContent: gifts[i % gifts.length] });
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
+      const dist = 60 + Math.random() * 100;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.setProperty('--gx', Math.cos(ang) * dist + 'px');
+      el.style.setProperty('--gy', Math.sin(ang) * dist - 40 + 'px');
+      el.style.setProperty('--gr', (Math.random() * 120 - 60) + 'deg');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+    Sound.gift();
+  };
+
+  const activateXmas = (on) => {
+    Xmas.active = on;
+    if (on) {
+      buildXmasLights();
+      buildBlizzard();
+      // Make Santa interactive
+      const santa = $('#xmasSanta');
+      if (santa && !santa.dataset.epicBound) {
+        santa.dataset.epicBound = '1';
+        santa.classList.add('epic-santa-active');
+        let clicks = 0;
+        const img = santa.querySelector('.xmas-santa-img') || santa;
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', e => {
+          e.stopPropagation();
+          clicks++;
+          const bubble = santa.querySelector('.xmas-santa-bubble');
+          const msgs = ['Ho ho ho! 🎄', 'Merry Christmas from Aegis!', 'You’ve been nice 🎁', 'Keymaster delivery inbound!', 'Secret: try the Konami code…'];
+          if (bubble) {
+            bubble.textContent = msgs[Math.min(clicks - 1, msgs.length - 1)];
+            bubble.classList.add('epic-hoho');
+            setTimeout(() => bubble.classList.remove('epic-hoho'), 2000);
+          }
+          const r = img.getBoundingClientRect();
+          giftBurst(r.left + r.width / 2, r.top + r.height / 2);
+          if (clicks === 5) {
+            // mini easter egg
+            document.dispatchEvent(new CustomEvent('aegis:secret'));
+            showOdToast('SANTA MODE', 'You found the Christmas secret');
+          }
+        });
+      }
+    }
+  };
+
+  /* ========== STRONGER NEW YEAR ========== */
+  // Boost existing fireworks when theme is newyear
+  const origBurst = window.aegisNewYearBurst;
+  window.aegisNewYearBurst = function (intense) {
+    if (typeof origBurst === 'function') origBurst(intense);
+    Sound.pop();
+    setTimeout(() => Sound.pop(), 120);
+    setTimeout(() => Sound.pop(), 280);
+    // Extra sparkle rain if available via internal
+  };
+
+  /* ========== KONAMI + EASTER EGGS ========== */
+  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let kIndex = 0;
+  let overdrive = false;
+
+  const showOdToast = (title, sub) => {
+    let t = $('.epic-od-toast');
+    if (!t) {
+      t = Object.assign(document.createElement('div'), { className: 'epic-od-toast' });
+      document.body.appendChild(t);
+    }
+    t.innerHTML = `<b>${title}</b><small>${sub}</small>`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  };
+
+  const enableOverdrive = () => {
+    if (overdrive) return;
+    overdrive = true;
+    document.documentElement.classList.add('epic-overdrive');
+    Sound.secret();
+    showOdToast('AEGIS OVERDRIVE', 'Secret mode unlocked · systems enhanced');
+
+    // Badge
+    if (!$('.epic-od-badge')) {
+      const badge = Object.assign(document.createElement('div'), {
+        className: 'epic-od-badge',
+        innerHTML: '<i class="fa-solid fa-bolt"></i> OVERDRIVE'
+      });
+      document.body.appendChild(badge);
+    }
+
+    // Extra confetti / particles burst
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        if (typeof window.aegisNewYearBurst === 'function') {
+          // soft visual pop without full NY
+          const cv = document.createElement('div');
+          cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9996;';
+          document.body.appendChild(cv);
+          // simple emoji rain
+          for (let j = 0; j < 15; j++) {
+            const e = document.createElement('span');
+            e.textContent = ['⚡', '✦', '★', '◆'][j % 4];
+            e.style.cssText = `position:absolute;left:${Math.random()*100}vw;top:-20px;font-size:${14+Math.random()*18}px;animation:epicBlizzard ${4+Math.random()*4}s linear forwards;`;
+            cv.appendChild(e);
+          }
+          setTimeout(() => cv.remove(), 8000);
+        }
+      }, i * 200);
+    }
+
+    try { sessionStorage.setItem('aegis-overdrive', '1'); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('aegis:secret'));
+  };
+
+  // Restore overdrive if previously unlocked this session
+  try {
+    if (sessionStorage.getItem('aegis-overdrive') === '1') {
+      setTimeout(enableOverdrive, 1200);
+    }
+  } catch (e) {}
+
+  addEventListener('keydown', e => {
+    // ignore if typing in input
+    if (e.target.matches('input, textarea, [contenteditable]')) return;
+
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === konami[kIndex] || (konami[kIndex] === 'b' && key === 'b') || (konami[kIndex] === 'a' && key === 'a')) {
+      kIndex++;
+      if (kIndex === konami.length) {
+        kIndex = 0;
+        enableOverdrive();
+      }
+    } else {
+      kIndex = key === konami[0] ? 1 : 0;
+    }
+  });
+
+  // Type "aegis" anywhere (not in inputs)
+  let typed = '';
+  addEventListener('keypress', e => {
+    if (e.target.matches('input, textarea, [contenteditable]')) return;
+    typed += e.key.toLowerCase();
+    if (typed.length > 12) typed = typed.slice(-12);
+    if (typed.includes('aegis')) {
+      typed = '';
+      showOdToast('AEGIS', 'Premium FiveM scripts · Stay sharp');
+      Sound.success();
+      // small gift burst at center
+      giftBurst(innerWidth / 2, innerHeight / 3);
+    }
+    if (typed.includes('resmon')) {
+      typed = '';
+      showOdToast('0.00 ms', 'Idle resmon looking clean');
+      Sound.tick();
+    }
+    if (typed.includes('keymaster')) {
+      typed = '';
+      showOdToast('KEYMASTER', 'Instant delivery pipeline online');
+      Sound.whoosh();
+    }
+  });
+
+  /* ========== THEME WATCHER ========== */
+  const onTheme = () => {
+    const theme = document.documentElement.getAttribute('data-theme');
+    activateXmas(theme === 'christmas');
+    if (theme === 'newyear' && !reduce) {
+      // make countdown more persistent
+      const cd = $('.epic-ny-countdown');
+      if (cd) cd.classList.add('show');
+    }
+  };
+  onTheme();
+  new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Intro boot sounds
+  const intro = $('#epicIntro');
+  if (intro && !intro.classList.contains('skip') && !reduce) {
+    let bootI = 0;
+    const bootTimer = setInterval(() => {
+      if (!document.body.contains(intro) || intro.classList.contains('done') || intro.style.opacity === '0') {
+        clearInterval(bootTimer);
+        return;
+      }
+      if (Sound.enabled) Sound.boot(bootI++);
+      if (bootI > 5) clearInterval(bootTimer);
+    }, 480);
+  }
+
+  // Hook product add-to-cart for success sound if buttons use data-add
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-add]')) {
+      setTimeout(() => Sound.success(), 80);
+    }
+  });
+
+  console.log('%c🎄🎆 AEGIS Seasonal + Secrets + Sound ready', 'color:#22c55e;font-weight:bold');
+  console.log('%cTry the Konami code: ↑↑↓↓←→←→BA', 'color:#94a3b8');
+})();
