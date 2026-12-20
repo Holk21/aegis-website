@@ -20,10 +20,18 @@
 </head>
 <body>
   <div class="epic-intro" id="epicIntro" aria-hidden="true">
+    <div class="epic-intro-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas class="epic-intro-particles" id="epicIntroParticles" aria-hidden="true"></canvas>
     <div class="epic-intro-inner">
-      <div class="epic-intro-shield"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="epic-intro-shield">
+        <div class="epic-intro-shield-ring"></div>
+        <div class="epic-intro-shield-ring epic-intro-shield-ring-2"></div>
+        <i class="fa-solid fa-shield-halved"></i>
+        <div class="epic-intro-shield-flash"></div>
+      </div>
       <div class="epic-intro-name"><span style="--i:0">A</span><span style="--i:1">E</span><span style="--i:2">G</span><span style="--i:3">I</span><span style="--i:4">S</span><span style="--i:5" class="a">D</span><span style="--i:6" class="a">E</span><span style="--i:7" class="a">V</span></div>
       <div class="epic-intro-tag">Premium FiveM Scripts</div>
+      <div class="epic-intro-status" id="epicIntroStatus">INITIALIZING SYSTEMS…</div>
       <div class="epic-intro-bar"><i></i></div>
     </div>
     <button class="epic-intro-skip" type="button">Skip</button>
@@ -161,16 +169,18 @@
 
   <!-- Hero -->
   <section id="home" class="hero">
-    <div class="epic-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="epic-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="epic-grid" aria-hidden="true"></div>
+    <div class="epic-orbs" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     <canvas class="epic-stars" aria-hidden="true"></canvas>
+    <div class="epic-hero-vignette" aria-hidden="true"></div>
     <div class="hero-content">
       <div class="hero-badge"><span class="pulse"></span> Store online · Instant Keymaster delivery</div>
       <h1 class="hero-title">Scripts players notice.<br><span class="gradient-text">QB, ESX &amp; QBox.</span></h1>
       <p class="hero-desc">Performance-first FiveM scripts with cinematic UI polish. Pay once, delivered to Keymaster in seconds, with support from the developers.</p>
       <div class="hero-buttons">
-        <a href="#store" class="btn btn-primary btn-lg"><i class="fa-solid fa-bag-shopping"></i> Browse the scripts</a>
-        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg"><i class="fa-brands fa-discord"></i> Join Discord</a>
+        <a href="#store" class="btn btn-primary btn-lg epic-magnetic"><i class="fa-solid fa-bag-shopping"></i> Browse the scripts</a>
+        <a href="https://discord.gg/JWvzgqJDh5" target="_blank" class="btn btn-secondary btn-lg epic-magnetic"><i class="fa-brands fa-discord"></i> Join Discord</a>
       </div>
       <div class="hero-chips"><span><i class="fa-solid fa-bolt"></i> Instant delivery</span><span><i class="fa-solid fa-puzzle-piece"></i> QB · ESX · QBX</span><span><i class="fa-brands fa-discord"></i> Discord support</span></div>
       <div class="epic-term" id="epicTerm" aria-hidden="true">

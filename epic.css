@@ -203,3 +203,177 @@ html{scroll-behavior:smooth}
   .filter-tabs::-webkit-scrollbar{display:none}.filter-btn{flex:0 0 auto}
   .epic-filterbar{padding:12px}.epic-filter-right{width:100%}.epic-sort{flex:1}.epic-sort select{width:100%}
 }
+
+/* ============================================================
+   AEGIS ULTRA EPIC LAYER — cinematic upgrades
+   ============================================================ */
+
+/* ---- Enhanced Intro ---- */
+.epic-intro{background:
+  radial-gradient(ellipse 80% 60% at 50% 40%,rgba(56,189,248,.12),transparent 60%),
+  radial-gradient(ellipse 50% 40% at 70% 70%,rgba(167,139,250,.1),transparent 50%),
+  #050810}
+.epic-intro-rings{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.epic-intro-rings i{position:absolute;border-radius:50%;border:1px solid rgba(56,189,248,.2);animation:epicRingPulse 3s ease-out infinite}
+.epic-intro-rings i:nth-child(1){width:180px;height:180px;animation-delay:0s}
+.epic-intro-rings i:nth-child(2){width:280px;height:280px;animation-delay:.4s;border-color:rgba(167,139,250,.18)}
+.epic-intro-rings i:nth-child(3){width:400px;height:400px;animation-delay:.8s;border-color:rgba(244,114,182,.12)}
+@keyframes epicRingPulse{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+.epic-intro-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.epic-intro-shield{position:relative;overflow:visible!important}
+.epic-intro-shield-ring,.epic-intro-shield-ring-2{
+  position:absolute;inset:-12px;border-radius:32px;border:2px solid transparent;
+  background:linear-gradient(#070a12,#070a12) padding-box,
+    conic-gradient(from var(--ang,0deg),#38bdf8,#a78bfa,#f472b6,#38bdf8) border-box;
+  animation:epicAng 3s linear infinite;opacity:.9
+}
+.epic-intro-shield-ring-2{inset:-24px;border-radius:40px;opacity:.35;animation-duration:5s;animation-direction:reverse}
+.epic-intro-shield-flash{
+  position:absolute;inset:-40%;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.7),transparent 60%);
+  opacity:0;animation:epicShieldFlash .8s ease 1.1s both;pointer-events:none
+}
+@keyframes epicShieldFlash{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+.epic-intro-name span{text-shadow:0 0 30px rgba(56,189,248,.5);filter:drop-shadow(0 0 8px rgba(56,189,248,.3))}
+.epic-intro-name .a{text-shadow:0 0 40px rgba(56,189,248,.9)}
+.epic-intro-status{
+  margin-top:18px;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.2em;color:#38bdf8;opacity:0;animation:introFade .5s ease 1.5s forwards;
+  text-shadow:0 0 20px rgba(56,189,248,.6)
+}
+.epic-intro-bar{box-shadow:0 0 20px rgba(56,189,248,.2)}
+.epic-intro-bar i{animation:introBar 2.4s cubic-bezier(.6,.1,.2,1) .2s forwards}
+
+/* Longer, smoother exit */
+.epic-intro{animation:introOut 1.1s cubic-bezier(.77,0,.18,1) 3.2s forwards}
+.epic-intro-inner{animation:introInner .7s ease 2.9s forwards}
+
+/* ---- Hero atmosphere ---- */
+.epic-aurora i:nth-child(4){width:300px;height:300px;background:#22d3ee;right:20%;bottom:-5%;opacity:.2;animation-delay:-12s;animation-duration:22s}
+.epic-orbs{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.epic-orbs span{
+  position:absolute;width:6px;height:6px;border-radius:50%;
+  background:#38bdf8;box-shadow:0 0 12px #38bdf8,0 0 24px rgba(56,189,248,.5);
+  animation:epicOrbFloat 12s ease-in-out infinite
+}
+.epic-orbs span:nth-child(1){left:12%;top:25%;animation-delay:0s}
+.epic-orbs span:nth-child(2){left:78%;top:18%;width:4px;height:4px;background:#a78bfa;box-shadow:0 0 12px #a78bfa;animation-delay:-2s;animation-duration:15s}
+.epic-orbs span:nth-child(3){left:55%;top:70%;width:5px;height:5px;background:#f472b6;box-shadow:0 0 12px #f472b6;animation-delay:-5s;animation-duration:18s}
+.epic-orbs span:nth-child(4){left:30%;top:60%;width:3px;height:3px;animation-delay:-8s;animation-duration:14s}
+.epic-orbs span:nth-child(5){left:88%;top:55%;width:4px;height:4px;background:#22d3ee;box-shadow:0 0 10px #22d3ee;animation-delay:-3s;animation-duration:16s}
+@keyframes epicOrbFloat{
+  0%,100%{transform:translate(0,0) scale(1);opacity:.7}
+  25%{transform:translate(30px,-40px) scale(1.3);opacity:1}
+  50%{transform:translate(-20px,-70px) scale(.8);opacity:.5}
+  75%{transform:translate(40px,-30px) scale(1.1);opacity:.9}
+}
+.epic-hero-vignette{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,transparent 30%,rgba(5,8,16,.55) 100%)
+}
+
+/* Stronger gradient text shine */
+.hero-title .gradient-text{
+  background:linear-gradient(100deg,#38bdf8,#a78bfa,#f472b6,#22d3ee,#38bdf8)!important;
+  background-size:300% 100%!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  color:transparent!important;
+  animation:epicShine 5s linear infinite!important;
+}
+
+/* ---- 3D Product card tilt + holo ---- */
+.product-card{
+  transform-style:preserve-3d;perspective:800px;
+  transition:transform .15s ease-out,box-shadow .35s!important
+}
+.product-card.epic-tilting{transition:none!important}
+.product-card .epic-holo{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
+  background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.08) 45%,rgba(56,189,248,.12) 50%,rgba(167,139,250,.1) 55%,transparent 70%);
+  background-size:200% 200%;mix-blend-mode:overlay;transition:opacity .3s
+}
+.product-card:hover .epic-holo{opacity:1;animation:epicHoloShift 2.5s ease infinite}
+@keyframes epicHoloShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ---- Magnetic buttons ---- */
+.epic-magnetic{transition:transform .2s cubic-bezier(.2,.8,.2,1)!important;will-change:transform}
+.btn-primary.epic-magnetic:hover{box-shadow:0 12px 48px -6px rgba(56,189,248,.75)!important}
+
+/* Button ripple */
+.epic-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:epicRipple .6s ease-out;pointer-events:none}
+@keyframes epicRipple{to{transform:scale(4);opacity:0}}
+
+/* ---- Cursor trail ---- */
+.epic-cursor-trail{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:99997;background:#38bdf8;opacity:0;mix-blend-mode:screen;box-shadow:0 0 10px #38bdf8}
+
+/* ---- Enhanced progress bar ---- */
+.epic-progress{
+  height:3px!important;
+  background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#22d3ee)!important;
+  background-size:200% 100%!important;
+  animation:epicShine 3s linear infinite;
+  box-shadow:0 0 16px rgba(56,189,248,.9),0 0 4px #fff!important
+}
+
+/* ---- Section entrance glow ---- */
+.section-header.epic-in .section-tag{animation:epicTagGlow .8s ease both}
+@keyframes epicTagGlow{
+  0%{text-shadow:0 0 0 transparent}
+  50%{text-shadow:0 0 24px rgba(56,189,248,.8),0 0 48px rgba(56,189,248,.4)}
+  100%{text-shadow:0 0 8px rgba(56,189,248,.3)}
+}
+
+/* ---- Trust strip pulse ---- */
+.trust-item b{transition:filter .3s}
+.trust-item:hover b{filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),.6))}
+
+/* ---- Terminal upgrade ---- */
+.epic-term{
+  border:1px solid rgba(56,189,248,.2)!important;
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 100px -20px rgba(56,189,248,.4),inset 0 1px 0 rgba(255,255,255,.06)!important
+}
+.epic-term-bar{background:rgba(0,0,0,.25)}
+.epic-term-body .ok{text-shadow:0 0 10px rgba(74,222,128,.5)}
+.epic-term-body .acc{text-shadow:0 0 10px rgba(56,189,248,.4)}
+
+/* ---- Navbar glass boost when scrolled ---- */
+.navbar.scrolled{
+  backdrop-filter:blur(20px) saturate(1.4)!important;
+  box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 0 1px rgba(56,189,248,.08)!important
+}
+
+/* ---- Boot toast ---- */
+.epic-boot{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  z-index:99990;padding:10px 22px;border-radius:999px;
+  background:rgba(10,13,22,.9);border:1px solid rgba(56,189,248,.35);
+  color:#94a3b8;font:600 12px/1 ui-monospace,monospace;letter-spacing:.08em;
+  backdrop-filter:blur(12px);opacity:0;pointer-events:none;
+  box-shadow:0 0 40px rgba(56,189,248,.2);transition:opacity .4s,transform .4s
+}
+.epic-boot.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.epic-boot b{color:#38bdf8}
+
+/* ---- Secret AEGIS mode flash ---- */
+.epic-aegis-mode body,body.epic-aegis-mode{
+  animation:epicAegisFlash .8s ease
+}
+@keyframes epicAegisFlash{
+  0%,100%{filter:none}
+  30%{filter:hue-rotate(40deg) saturate(1.4) brightness(1.1)}
+  60%{filter:hue-rotate(-20deg) saturate(1.2)}
+}
+
+/* ---- Selection ---- */
+::selection{background:rgba(56,189,248,.35);color:#fff}
+::-moz-selection{background:rgba(56,189,248,.35);color:#fff}
+
+/* ---- Reduced motion ---- */
+@media(prefers-reduced-motion:reduce){
+  .epic-orbs span,.epic-intro-rings i,.epic-intro-shield-ring,.epic-intro-shield-ring-2,
+  .epic-intro-shield-flash,.product-card .epic-holo{animation:none!important}
+  .product-card{transform:none!important}
+  .epic-cursor-trail{display:none}
+}

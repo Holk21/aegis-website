@@ -117,7 +117,7 @@
     if (seen) intro.classList.add('skip');
     const kill = () => intro.classList.add('skip');
     intro.querySelector('.epic-intro-skip')?.addEventListener('click', kill);
-    setTimeout(kill, 4200); // failsafe
+    setTimeout(kill, 4800); // failsafe (synced with ultra-epic intro)
   }
 
   // ---- Bestsellers ----
@@ -363,4 +363,203 @@
   const reset = () => { state.sale = state.free = false; state.sort = 'featured'; $('epicSale').classList.remove('on'); $('epicFree').classList.remove('on'); $('epicSort').value = 'featured'; const si = $('searchInput'); if (si) si.value = ''; filterProducts('all', ''); };
   $('epicClear').onclick = reset;
   document.addEventListener('click', e => { if (e.target.closest('[data-epic-reset]')) reset(); });
+})();
+
+/* ============================================================
+   AEGIS ULTRA EPIC JS — cinematic upgrades
+   ============================================================ */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer:fine)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+
+  /* ---- Intro status messages + particles ---- */
+  const intro = $('#epicIntro');
+  if (intro && !intro.classList.contains('skip')) {
+    const status = $('#epicIntroStatus');
+    const msgs = [
+      'INITIALIZING SYSTEMS…',
+      'LOADING FRAMEWORK BRIDGES…',
+      'SYNCING KEYMASTER…',
+      'CALIBRATING RESMON…',
+      'AEGIS ONLINE'
+    ];
+    if (status && !reduce) {
+      let i = 0;
+      const tick = () => {
+        if (i < msgs.length) {
+          status.textContent = msgs[i++];
+          setTimeout(tick, i === msgs.length ? 600 : 480);
+        }
+      };
+      setTimeout(tick, 400);
+    }
+
+    // Particle burst on intro canvas
+    const cv = $('#epicIntroParticles');
+    if (cv && !reduce) {
+      const ctx = cv.getContext('2d');
+      const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+      fit();
+      const parts = Array.from({ length: 60 }, () => ({
+        x: innerWidth / 2, y: innerHeight / 2,
+        vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6,
+        r: 1 + Math.random() * 2.5,
+        life: .5 + Math.random() * .5,
+        c: ['#38bdf8', '#a78bfa', '#f472b6', '#22d3ee'][Math.random() * 4 | 0]
+      }));
+      let t0 = performance.now();
+      const draw = (t) => {
+        const elapsed = (t - t0) / 1000;
+        if (elapsed > 3.5 || intro.classList.contains('skip')) return;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.vx *= .99; p.vy *= .99; p.life -= .006;
+          if (p.life <= 0) continue;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+      addEventListener('resize', fit, { passive: true });
+    }
+
+    // Extend failsafe slightly for longer intro
+    setTimeout(() => intro.classList.add('skip'), 4800);
+  }
+
+  /* ---- 3D card tilt + holo layer ---- */
+  if (fine && !reduce) {
+    const attachTilt = (card) => {
+      if (card.dataset.epicTilt) return;
+      card.dataset.epicTilt = '1';
+      if (!$('.epic-holo', card)) {
+        const h = document.createElement('div');
+        h.className = 'epic-holo';
+        card.appendChild(h);
+      }
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (py - .5) * -14;
+        const ry = (px - .5) * 16;
+        card.classList.add('epic-tilting');
+        card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02,1.02,1.02)`;
+        card.style.setProperty('--mx', (px * 100) + '%');
+        card.style.setProperty('--my', (py * 100) + '%');
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('epic-tilting');
+        card.style.transform = '';
+      });
+    };
+
+    // Existing + future product cards
+    document.querySelectorAll('.product-card').forEach(attachTilt);
+    const obs = new MutationObserver((muts) => {
+      muts.forEach(m => m.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.classList?.contains('product-card')) attachTilt(n);
+        n.querySelectorAll?.('.product-card').forEach(attachTilt);
+      }));
+    });
+    const grid = $('#productsGrid') || document.body;
+    obs.observe(grid, { childList: true, subtree: true });
+  }
+
+  /* ---- Stronger magnetic buttons ---- */
+  if (fine && !reduce) {
+    document.querySelectorAll('.epic-magnetic,.btn-lg').forEach(btn => {
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2;
+        const y = e.clientY - r.top - r.height / 2;
+        btn.style.transform = `translate(${x * .18}px,${y * .22}px)`;
+      }, { passive: true });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    });
+  }
+
+  /* ---- Button ripples ---- */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('.btn-primary,.btn-lg');
+    if (!btn || reduce) return;
+    const r = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'epic-ripple';
+    const size = Math.max(r.width, r.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - r.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - r.top - size / 2) + 'px';
+    btn.style.position = btn.style.position || 'relative';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+  });
+
+  /* ---- Cursor trail ---- */
+  if (fine && !reduce) {
+    const trails = Array.from({ length: 8 }, () => {
+      const d = document.createElement('div');
+      d.className = 'epic-cursor-trail';
+      document.body.appendChild(d);
+      return d;
+    });
+    let mx = 0, my = 0, pts = trails.map(() => ({ x: 0, y: 0 }));
+    addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    (function loop() {
+      let x = mx, y = my;
+      pts.forEach((p, i) => {
+        p.x += (x - p.x) * (.35 - i * .03);
+        p.y += (y - p.y) * (.35 - i * .03);
+        const t = trails[i];
+        t.style.transform = `translate(${p.x - 4}px,${p.y - 4}px)`;
+        t.style.opacity = String(.5 - i * .05);
+        t.style.width = t.style.height = (8 - i * .6) + 'px';
+        x = p.x; y = p.y;
+      });
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---- Boot toast ---- */
+  if (!reduce) {
+    const boot = Object.assign(document.createElement('div'), {
+      className: 'epic-boot',
+      innerHTML: '<b>AEGIS</b> systems online · scripts ready'
+    });
+    document.body.appendChild(boot);
+    setTimeout(() => boot.classList.add('show'), 3600);
+    setTimeout(() => boot.classList.remove('show'), 6200);
+  }
+
+  /* ---- Section header glow on enter ---- */
+  document.querySelectorAll('.section-header').forEach(h => {
+    new IntersectionObserver(([e], io) => {
+      if (e.isIntersecting) { h.classList.add('epic-in'); io.disconnect(); }
+    }, { threshold: .5 }).observe(h);
+  });
+
+  /* ---- Type "AEGIS" secret ---- */
+  let buffer = '';
+  addEventListener('keydown', (e) => {
+    if (e.target.matches?.('input,textarea,[contenteditable]')) return;
+    buffer = (buffer + e.key.toUpperCase()).slice(-5);
+    if (buffer === 'AEGIS') {
+      document.body.classList.add('epic-aegis-mode');
+      setTimeout(() => document.body.classList.remove('epic-aegis-mode'), 900);
+      // confetti from center if available
+      const evt = new CustomEvent('aegis-secret');
+      document.dispatchEvent(evt);
+      buffer = '';
+    }
+  });
+
+  /* ---- Enhanced stars density if canvas exists ---- */
+  // (existing stars handler in epic.js already covers this)
+
+  console.log('%c⚡ AEGIS ULTRA EPIC LAYER ACTIVE', 'color:#38bdf8;font-weight:bold;font-size:12px');
 })();
