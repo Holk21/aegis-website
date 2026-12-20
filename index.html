@@ -267,9 +267,28 @@
       </div>
       <p class="currency-note" id="currencyNote">Prices shown in USD. Payment currency is handled securely by Tebex at checkout.</p>
 
-      <div id="productsLoading" class="loading-state">
-        <div class="spinner"></div>
-        <p>Loading scripts from Tebex...</p>
+      <div class="epic-view-toggle" id="epicViewToggle" aria-label="Store layout">
+        <button type="button" class="epic-view-btn active" data-view="grid" title="Grid view"><i class="fa-solid fa-border-all"></i></button>
+        <button type="button" class="epic-view-btn" data-view="shelf" title="3D shelf view"><i class="fa-solid fa-layer-group"></i></button>
+      </div>
+
+      <div id="productsLoading" class="loading-state epic-loading">
+        <div class="epic-loading-head">
+          <div class="epic-loading-shield"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="epic-loading-copy">
+            <div class="epic-loading-title">Syncing with Tebex</div>
+            <div class="epic-loading-status" id="epicLoadStatus">Connecting to package API…</div>
+          </div>
+        </div>
+        <div class="epic-loading-bar"><i id="epicLoadBar"></i></div>
+        <div class="epic-skeleton-grid" id="epicSkeletonGrid" aria-hidden="true">
+          <div class="epic-skel-card"><div class="epic-skel-img"></div><div class="epic-skel-line w60"></div><div class="epic-skel-line w90"></div><div class="epic-skel-line w40"></div></div>
+          <div class="epic-skel-card"><div class="epic-skel-img"></div><div class="epic-skel-line w50"></div><div class="epic-skel-line w80"></div><div class="epic-skel-line w35"></div></div>
+          <div class="epic-skel-card"><div class="epic-skel-img"></div><div class="epic-skel-line w70"></div><div class="epic-skel-line w95"></div><div class="epic-skel-line w45"></div></div>
+          <div class="epic-skel-card"><div class="epic-skel-img"></div><div class="epic-skel-line w55"></div><div class="epic-skel-line w75"></div><div class="epic-skel-line w30"></div></div>
+          <div class="epic-skel-card"><div class="epic-skel-img"></div><div class="epic-skel-line w65"></div><div class="epic-skel-line w85"></div><div class="epic-skel-line w50"></div></div>
+          <div class="epic-skel-card"><div class="epic-skel-img"></div><div class="epic-skel-line w45"></div><div class="epic-skel-line w90"></div><div class="epic-skel-line w40"></div></div>
+        </div>
       </div>
 
       <div id="productsGrid" class="products-grid" style="display:none;"></div>

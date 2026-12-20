@@ -563,3 +563,262 @@
 
   console.log('%c⚡ AEGIS ULTRA EPIC LAYER ACTIVE', 'color:#38bdf8;font-weight:bold;font-size:12px');
 })();
+
+/* ============================================================
+   CUSTOM TEBEX LOADING · 3D SHELF · NEW YEAR BURST
+   ============================================================ */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ========== CUSTOM TEBEX LOADING ========== */
+  const loadMsgs = [
+    'Connecting to package API…',
+    'Authenticating store token…',
+    'Fetching package catalogue…',
+    'Resolving categories & pricing…',
+    'Building product cards…',
+    'Almost ready…'
+  ];
+  let loadTimer = null;
+  const startLoadAnim = () => {
+    const status = $('#epicLoadStatus');
+    if (!status) return;
+    let i = 0;
+    status.textContent = loadMsgs[0];
+    clearInterval(loadTimer);
+    loadTimer = setInterval(() => {
+      i = Math.min(i + 1, loadMsgs.length - 1);
+      status.textContent = loadMsgs[i];
+      if (i >= loadMsgs.length - 1) clearInterval(loadTimer);
+    }, 700);
+  };
+  const stopLoadAnim = () => {
+    clearInterval(loadTimer);
+    const status = $('#epicLoadStatus');
+    if (status) status.textContent = 'Catalogue locked in.';
+  };
+
+  const loadingEl = $('#productsLoading');
+  const gridEl = $('#productsGrid');
+  if (loadingEl) {
+    const mo = new MutationObserver(() => {
+      const shown = loadingEl.style.display !== 'none' && getComputedStyle(loadingEl).display !== 'none';
+      if (shown) startLoadAnim();
+      else stopLoadAnim();
+    });
+    mo.observe(loadingEl, { attributes: true, attributeFilter: ['style', 'class'] });
+    // Also kick if already visible on boot
+    if (loadingEl.style.display !== 'none') startLoadAnim();
+  }
+
+  // When grid becomes visible, stagger entrance
+  if (gridEl) {
+    const gridMo = new MutationObserver(() => {
+      if (gridEl.style.display === 'none') return;
+      gridEl.classList.remove('epic-enter');
+      void gridEl.offsetWidth;
+      const cards = $$('.product-card', gridEl);
+      cards.forEach((c, i) => c.style.setProperty('--d', Math.min(i * 0.06, 0.55) + 's'));
+      gridEl.classList.add('epic-enter');
+    });
+    gridMo.observe(gridEl, { attributes: true, attributeFilter: ['style'], childList: true });
+  }
+
+  /* ========== 3D SHELF VIEW ========== */
+  const viewToggle = $('#epicViewToggle');
+  const applyView = (view) => {
+    if (!gridEl) return;
+    gridEl.classList.toggle('epic-shelf', view === 'shelf');
+    $$('.epic-view-btn', viewToggle).forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    try { localStorage.setItem('aegis-store-view', view); } catch (e) {}
+  };
+  if (viewToggle) {
+    let saved = 'grid';
+    try { saved = localStorage.getItem('aegis-store-view') || 'grid'; } catch (e) {}
+    applyView(saved);
+    viewToggle.addEventListener('click', (e) => {
+      const btn = e.target.closest('.epic-view-btn');
+      if (!btn) return;
+      applyView(btn.dataset.view);
+    });
+  }
+
+  /* ========== NEW YEAR BURST ========== */
+  const NY = {
+    overlay: null,
+    canvas: null,
+    ctx: null,
+    toast: null,
+    countdown: null,
+    raf: 0,
+    parts: [],
+    running: false
+  };
+
+  const ensureNyUI = () => {
+    if (NY.overlay) return;
+    NY.overlay = Object.assign(document.createElement('div'), { className: 'epic-ny-overlay' });
+    NY.canvas = Object.assign(document.createElement('canvas'), { className: 'epic-ny-canvas' });
+    NY.toast = Object.assign(document.createElement('div'), {
+      className: 'epic-ny-toast',
+      innerHTML: 'HAPPY NEW YEAR<span></span><small>AEGIS · 2027</small>'
+    });
+    NY.countdown = Object.assign(document.createElement('div'), { className: 'epic-ny-countdown' });
+    document.body.append(NY.overlay, NY.canvas, NY.toast, NY.countdown);
+    NY.ctx = NY.canvas.getContext('2d');
+    const fit = () => { NY.canvas.width = innerWidth; NY.canvas.height = innerHeight; };
+    fit();
+    addEventListener('resize', fit, { passive: true });
+  };
+
+  const fireworkBurst = (x, y, count = 55) => {
+    const cols = ['#facc15', '#e5e7eb', '#fbbf24', '#38bdf8', '#f472b6', '#fff', '#a78bfa'];
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const s = 2.5 + Math.random() * 7;
+      NY.parts.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1,
+        life: 1, decay: 0.012 + Math.random() * 0.015,
+        r: 1.5 + Math.random() * 2.5,
+        c: cols[i % cols.length],
+        g: 0.06 + Math.random() * 0.04
+      });
+    }
+  };
+
+  const sparkleRain = (n = 30) => {
+    for (let i = 0; i < n; i++) {
+      NY.parts.push({
+        x: Math.random() * innerWidth,
+        y: -10 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: 1.5 + Math.random() * 3,
+        life: 1, decay: 0.004 + Math.random() * 0.006,
+        r: 1 + Math.random() * 2,
+        c: Math.random() > 0.5 ? '#facc15' : '#e5e7eb',
+        g: 0.02
+      });
+    }
+  };
+
+  const tickNy = () => {
+    const { ctx, canvas } = NY;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    NY.parts = NY.parts.filter(p => p.life > 0);
+    for (const p of NY.parts) {
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= p.decay;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      // glow
+      ctx.globalAlpha = Math.max(0, p.life * 0.35);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (NY.parts.length) NY.raf = requestAnimationFrame(tickNy);
+    else { NY.running = false; NY.overlay.classList.remove('show'); }
+  };
+
+  const runFireworks = (intense = false) => {
+    if (reduce) return;
+    ensureNyUI();
+    NY.overlay.classList.add('show');
+    const w = innerWidth, h = innerHeight;
+    const bursts = intense ? 7 : 4;
+    for (let i = 0; i < bursts; i++) {
+      setTimeout(() => {
+        fireworkBurst(w * (0.15 + Math.random() * 0.7), h * (0.2 + Math.random() * 0.35), intense ? 70 : 50);
+        if (i % 2 === 0) sparkleRain(20);
+        if (!NY.running) { NY.running = true; NY.raf = requestAnimationFrame(tickNy); }
+      }, i * 280);
+    }
+    // late center burst
+    setTimeout(() => {
+      fireworkBurst(w / 2, h * 0.32, 90);
+      sparkleRain(40);
+    }, bursts * 280 + 100);
+  };
+
+  const showNyToast = () => {
+    ensureNyUI();
+    const year = new Date().getFullYear() + (new Date().getMonth() === 0 && new Date().getDate() <= 3 ? 0 : 1);
+    NY.toast.innerHTML = `HAPPY NEW YEAR<small>AEGIS · ${year}</small>`;
+    NY.toast.classList.add('show');
+    setTimeout(() => NY.toast.classList.remove('show'), 4200);
+  };
+
+  window.aegisNewYearBurst = () => {
+    showNyToast();
+    runFireworks(true);
+  };
+
+  // Countdown widget (visible Dec 20 – Jan 3)
+  const updateCountdown = () => {
+    ensureNyUI();
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const inWindow = (month === 12 && day >= 20) || (month === 1 && day <= 3);
+    if (!inWindow) { NY.countdown.classList.remove('show'); return; }
+
+    const target = month === 1
+      ? new Date(now.getFullYear(), 0, 1) // already past — show "celebrate"
+      : new Date(now.getFullYear() + 1, 0, 1);
+
+    const theme = document.documentElement.getAttribute('data-theme');
+    const isNy = theme === 'newyear';
+
+    if (month === 1 && day <= 3) {
+      NY.countdown.innerHTML = `<b>🎉 2027 is live</b><br>Celebrate with Aegis<button type="button" id="epicNyBurstBtn">Launch fireworks</button>`;
+    } else {
+      const diff = target - now;
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      NY.countdown.innerHTML = `<b>New Year in</b><br>${d}d ${h}h ${m}m ${s}s<button type="button" id="epicNyBurstBtn">${isNy ? 'Fireworks!' : 'Preview burst'}</button>`;
+    }
+    NY.countdown.classList.add('show');
+    $('#epicNyBurstBtn', NY.countdown)?.addEventListener('click', () => window.aegisNewYearBurst(), { once: true });
+  };
+
+  // Auto-burst when switching to newyear theme
+  const themeObs = new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.attributeName === 'data-theme') {
+        const t = document.documentElement.getAttribute('data-theme');
+        if (t === 'newyear') {
+          // mild auto burst once per session
+          let done = false;
+          try { done = sessionStorage.getItem('aegisNyBurst') === '1'; } catch (e) {}
+          if (!done) {
+            try { sessionStorage.setItem('aegisNyBurst', '1'); } catch (e) {}
+            setTimeout(() => window.aegisNewYearBurst(), 600);
+          }
+        }
+        updateCountdown();
+      }
+    }
+  });
+  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Init countdown + tick every second near NY
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // If already on newyear (e.g. user clicked theme), mild burst after intro
+  setTimeout(() => {
+    if (document.documentElement.getAttribute('data-theme') === 'newyear') {
+      let done = false;
+      try { done = sessionStorage.getItem('aegisNyBurst') === '1'; } catch (e) {}
+      if (!done) {
+        try { sessionStorage.setItem('aegisNyBurst', '1'); } catch (e) {}
+        window.aegisNewYearBurst();
+      }
+    }
+  }, 5000);
+
+  console.log('%c🎆 New Year + Store shelf + Tebex loader ready', 'color:#facc15;font-weight:bold');
+})();

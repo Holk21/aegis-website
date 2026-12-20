@@ -377,3 +377,185 @@ html{scroll-behavior:smooth}
   .product-card{transform:none!important}
   .epic-cursor-trail{display:none}
 }
+
+/* ============================================================
+   CUSTOM TEBEX LOADING · 3D SHELF · NEW YEAR BURST
+   ============================================================ */
+
+/* ---- View toggle ---- */
+.epic-view-toggle{
+  display:inline-flex;gap:4px;margin:0 0 18px;padding:4px;
+  border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.03)
+}
+.epic-view-btn{
+  width:38px;height:34px;border:0;border-radius:9px;background:transparent;
+  color:var(--text-muted);cursor:pointer;transition:.2s;display:grid;place-items:center
+}
+.epic-view-btn:hover{color:#fff;background:rgba(255,255,255,.06)}
+.epic-view-btn.active{color:#06121c;background:var(--accent);box-shadow:0 0 20px rgba(var(--accent-rgb),.4)}
+
+/* ---- Custom Tebex loading ---- */
+.epic-loading{
+  text-align:left!important;padding:28px 8px 40px!important;max-width:100%
+}
+.epic-loading-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.epic-loading-shield{
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  font-size:22px;color:var(--accent);background:rgba(var(--accent-rgb),.1);
+  border:1px solid rgba(var(--accent-rgb),.35);
+  box-shadow:0 0 30px rgba(var(--accent-rgb),.25);animation:epicLoadPulse 1.6s ease-in-out infinite
+}
+@keyframes epicLoadPulse{50%{box-shadow:0 0 40px rgba(var(--accent-rgb),.55);transform:scale(1.05)}}
+.epic-loading-title{font-weight:700;font-size:1.05rem;color:#fff;letter-spacing:.02em}
+.epic-loading-status{
+  margin-top:4px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--accent);letter-spacing:.04em;min-height:1.2em
+}
+.epic-loading-bar{
+  height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:28px;
+  box-shadow:0 0 12px rgba(var(--accent-rgb),.15)
+}
+.epic-loading-bar i{
+  display:block;height:100%;width:30%;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),#a78bfa,#f472b6,var(--accent));
+  background-size:200% 100%;animation:epicLoadBar 1.4s ease-in-out infinite,epicShine 2s linear infinite
+}
+@keyframes epicLoadBar{0%{transform:translateX(-30%)}100%{transform:translateX(380%)}}
+
+.epic-skeleton-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px
+}
+.epic-skel-card{
+  border-radius:16px;border:1px solid var(--border);background:var(--bg-card);
+  padding:0 0 18px;overflow:hidden;position:relative
+}
+.epic-skel-img{
+  height:150px;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%);
+  background-size:200% 100%;animation:epicSkel 1.4s ease infinite
+}
+.epic-skel-line{
+  height:12px;margin:14px 16px 0;border-radius:6px;
+  background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.05) 75%);
+  background-size:200% 100%;animation:epicSkel 1.4s ease infinite
+}
+.epic-skel-line.w30{width:30%}.epic-skel-line.w35{width:35%}.epic-skel-line.w40{width:40%}
+.epic-skel-line.w45{width:45%}.epic-skel-line.w50{width:50%}.epic-skel-line.w55{width:55%}
+.epic-skel-line.w60{width:60%}.epic-skel-line.w65{width:65%}.epic-skel-line.w70{width:70%}
+.epic-skel-line.w75{width:75%}.epic-skel-line.w80{width:80%}.epic-skel-line.w85{width:85%}
+.epic-skel-line.w90{width:90%}.epic-skel-line.w95{width:95%}
+.epic-skel-card:nth-child(2) .epic-skel-img,.epic-skel-card:nth-child(2) .epic-skel-line{animation-delay:.12s}
+.epic-skel-card:nth-child(3) .epic-skel-img,.epic-skel-card:nth-child(3) .epic-skel-line{animation-delay:.24s}
+.epic-skel-card:nth-child(4) .epic-skel-img,.epic-skel-card:nth-child(4) .epic-skel-line{animation-delay:.08s}
+.epic-skel-card:nth-child(5) .epic-skel-img,.epic-skel-card:nth-child(5) .epic-skel-line{animation-delay:.2s}
+.epic-skel-card:nth-child(6) .epic-skel-img,.epic-skel-card:nth-child(6) .epic-skel-line{animation-delay:.32s}
+@keyframes epicSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ---- 3D Store shelf ---- */
+.products-grid.epic-shelf{
+  perspective:1600px;perspective-origin:50% 20%;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:28px 22px;padding:10px 6px 40px;
+  transform-style:preserve-3d
+}
+.products-grid.epic-shelf .product-card{
+  transform:rotateX(8deg) translateZ(0);
+  transform-style:preserve-3d;
+  box-shadow:0 25px 40px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);
+  transition:transform .25s ease,box-shadow .35s!important
+}
+.products-grid.epic-shelf .product-card::before{
+  content:"";position:absolute;left:8%;right:8%;bottom:-18px;height:18px;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.45),transparent 70%);
+  border-radius:50%;z-index:0;pointer-events:none;opacity:.7;filter:blur(4px)
+}
+.products-grid.epic-shelf .product-card.epic-tilting,
+.products-grid.epic-shelf .product-card:hover{
+  transform:rotateX(0deg) translateY(-14px) scale(1.04)!important;
+  box-shadow:0 40px 60px -20px rgba(0,0,0,.75),0 0 40px rgba(var(--accent-rgb),.25)!important;
+  z-index:5
+}
+.products-grid.epic-shelf .product-image,
+.products-grid.epic-shelf .product-image-placeholder{height:170px}
+.products-grid.epic-enter .product-card{
+  animation:epicShelfIn .7s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:var(--d,0s)
+}
+@keyframes epicShelfIn{
+  from{opacity:0;transform:rotateX(18deg) translateY(40px) scale(.92)}
+  to{opacity:1;transform:rotateX(8deg) translateY(0) scale(1)}
+}
+.products-grid:not(.epic-shelf).epic-enter .product-card{
+  animation:epicRise .55s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:var(--d,0s)
+}
+
+/* Aggressive grid hover (both modes) */
+.products-grid .product-card{
+  will-change:transform
+}
+.products-grid:not(.epic-shelf) .product-card:hover{
+  transform:translateY(-10px) scale(1.02)!important;
+  box-shadow:0 28px 55px -18px rgba(0,0,0,.65),0 0 36px rgba(var(--accent-rgb),.22)!important
+}
+
+/* ---- New Year theme burst ---- */
+.epic-ny-overlay{
+  position:fixed;inset:0;z-index:99995;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 60%,rgba(250,204,21,.08),transparent 55%);
+  opacity:0;transition:opacity .6s
+}
+.epic-ny-overlay.show{opacity:1}
+.epic-ny-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99996}
+.epic-ny-toast{
+  position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.9);
+  z-index:99997;padding:16px 28px;border-radius:18px;
+  background:rgba(10,10,14,.92);border:1px solid rgba(250,204,21,.45);
+  color:#facc15;font:800 1.15rem/1.2 Orbitron,Inter,sans-serif;letter-spacing:.12em;
+  text-align:center;opacity:0;pointer-events:none;
+  box-shadow:0 0 60px rgba(250,204,21,.25),0 20px 50px rgba(0,0,0,.5);
+  transition:opacity .5s,transform .5s;backdrop-filter:blur(14px)
+}
+.epic-ny-toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+.epic-ny-toast small{display:block;margin-top:8px;font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;color:#e5e7eb;opacity:.85}
+
+.epic-ny-countdown{
+  position:fixed;right:18px;bottom:80px;z-index:900;
+  padding:10px 14px;border-radius:14px;
+  background:rgba(10,10,14,.88);border:1px solid rgba(250,204,21,.35);
+  color:#e5e7eb;font:600 11px/1.35 ui-monospace,monospace;letter-spacing:.04em;
+  backdrop-filter:blur(12px);box-shadow:0 0 30px rgba(250,204,21,.15);
+  opacity:0;pointer-events:none;transform:translateY(10px);transition:.4s
+}
+.epic-ny-countdown.show{opacity:1;pointer-events:auto;transform:none}
+.epic-ny-countdown b{color:#facc15;font-size:13px}
+.epic-ny-countdown button{
+  display:block;width:100%;margin-top:8px;padding:6px 0;border-radius:8px;border:0;
+  background:linear-gradient(135deg,#facc15,#eab308);color:#0a0a0c;font:700 11px/1 Inter,sans-serif;
+  cursor:pointer;letter-spacing:.06em
+}
+.epic-ny-countdown button:hover{filter:brightness(1.08)}
+
+/* New Year theme particle boost */
+html[data-theme="newyear"] .theme-particles .particle{
+  text-shadow:0 0 10px rgba(250,204,21,.8),0 0 20px rgba(250,204,21,.4)
+}
+html[data-theme="newyear"] .epic-progress{
+  background:linear-gradient(90deg,#facc15,#e5e7eb,#facc15)!important
+}
+html[data-theme="newyear"] .hero-title .gradient-text{
+  background:linear-gradient(100deg,#facc15,#e5e7eb,#fbbf24,#facc15)!important;
+  background-size:300% 100%!important
+}
+
+@media(prefers-reduced-motion:reduce){
+  .epic-skel-img,.epic-skel-line,.epic-loading-bar i,.epic-loading-shield{animation:none!important}
+  .products-grid.epic-shelf .product-card{transform:none!important}
+  .epic-ny-canvas,.epic-ny-overlay{display:none!important}
+}
+@media(max-width:760px){
+  .epic-skeleton-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .epic-skel-card:nth-child(n+5){display:none}
+  .products-grid.epic-shelf{perspective:none}
+  .products-grid.epic-shelf .product-card{transform:none}
+  .epic-ny-countdown{right:12px;bottom:70px;font-size:10px}
+}
