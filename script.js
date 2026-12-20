@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Load shared settings.json so maintenance (and other public flags) match on every device
   await loadSharedSettings();
   applySiteSettings();
+  initDiscordGate();
   renderPartners();
   loadProducts();
   handleAuthReturn();
@@ -397,6 +398,88 @@ function requireLogin(actionName = 'purchase') {
   alert('Please login with your Cfx.re account first before you can ' + actionName + '.');
   startCfxLogin();
   return false;
+}
+
+/* ========== DISCORD MEMBERSHIP GATE ==========
+   Soft gate: user must open the invite and confirm they joined.
+   True API verification needs a Discord bot backend. */
+function isDiscordRequired() {
+  // Default ON; staff can set discordRequired: false in settings.json / staff panel
+  if (siteSettings && typeof siteSettings.discordRequired === 'boolean') {
+    return siteSettings.discordRequired;
+  }
+  return true;
+}
+
+function hasJoinedDiscord() {
+  try { return localStorage.getItem('aegis-discord-joined') === '1'; } catch (e) { return false; }
+}
+
+function setJoinedDiscord(v) {
+  try {
+    if (v) localStorage.setItem('aegis-discord-joined', '1');
+    else localStorage.removeItem('aegis-discord-joined');
+  } catch (e) {}
+  updateDiscordGateUI();
+}
+
+function openDiscordGate() {
+  const modal = document.getElementById('discordGateModal');
+  const overlay = document.getElementById('discordGateOverlay');
+  const joinBtn = document.getElementById('discordGateJoinBtn');
+  if (joinBtn) joinBtn.href = getDiscordUrl();
+  if (modal) { modal.hidden = false; modal.classList.add('open'); }
+  if (overlay) { overlay.hidden = false; overlay.classList.add('open'); }
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDiscordGate() {
+  const modal = document.getElementById('discordGateModal');
+  const overlay = document.getElementById('discordGateOverlay');
+  if (modal) { modal.classList.remove('open'); modal.hidden = true; }
+  if (overlay) { overlay.classList.remove('open'); overlay.hidden = true; }
+  document.body.style.overflow = '';
+}
+
+function requireDiscord(actionName = 'purchase') {
+  if (!isDiscordRequired()) return true;
+  if (hasJoinedDiscord()) return true;
+  openDiscordGate();
+  return false;
+}
+
+function initDiscordGate() {
+  document.getElementById('discordGateClose')?.addEventListener('click', closeDiscordGate);
+  document.getElementById('discordGateOverlay')?.addEventListener('click', closeDiscordGate);
+  document.getElementById('discordGateConfirmBtn')?.addEventListener('click', () => {
+    setJoinedDiscord(true);
+    closeDiscordGate();
+    // Friendly confirmation
+    try {
+      const toast = document.createElement('div');
+      toast.className = 'discord-gate-toast';
+      toast.innerHTML = '<i class="fa-brands fa-discord"></i> Discord verified — you can purchase now';
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 2600);
+    } catch (e) {}
+  });
+  document.getElementById('discordGateJoinBtn')?.addEventListener('click', () => {
+    // Mark that they at least opened the invite (still need confirm)
+    try { sessionStorage.setItem('aegis-discord-invite-opened', '1'); } catch (e) {}
+  });
+  updateDiscordGateUI();
+}
+
+function updateDiscordGateUI() {
+  // Optional badge on cart / checkout when not joined
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  if (!checkoutBtn) return;
+  if (isDiscordRequired() && !hasJoinedDiscord()) {
+    checkoutBtn.dataset.discordLock = '1';
+  } else {
+    delete checkoutBtn.dataset.discordLock;
+  }
 }
 
 function initFAQ() {
@@ -1423,6 +1506,7 @@ function getGiftUsername() {
 }
 
 function addToCart(packageId) {
+  if (!requireDiscord('add scripts to your cart')) return;
   if (!requireLogin('add scripts to your cart')) return;
 
   const pkg = allPackages.find(p => p.id === packageId);
@@ -1540,6 +1624,7 @@ function updateCartUI() {
 /* ========== CHECKOUT ========== */
 async function startCheckout() {
   if (cart.length === 0) return;
+  if (!requireDiscord('checkout')) return;
   if (!requireLogin('checkout')) return;
 
   if (isGiftPurchase()) {

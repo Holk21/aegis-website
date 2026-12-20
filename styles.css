@@ -5921,3 +5921,122 @@ a.discord-btn.nav-action-discord:hover {
     display: none;
   }
 }
+
+/* ========== DISCORD PURCHASE GATE ========== */
+.discord-gate-overlay {
+  position: fixed; inset: 0; z-index: 10040;
+  background: rgba(4, 6, 12, 0.72);
+  backdrop-filter: blur(8px);
+}
+.discord-gate-overlay.open { display: block; }
+.discord-gate-modal {
+  position: fixed; top: 50%; left: 50%; z-index: 10041;
+  transform: translate(-50%, -50%) scale(0.96);
+  width: min(440px, calc(100vw - 32px));
+  background: linear-gradient(165deg, #12141c 0%, #0b0d14 100%);
+  border: 1px solid rgba(88, 101, 242, 0.35);
+  border-radius: 20px;
+  padding: 32px 28px 24px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(88,101,242,.15);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+.discord-gate-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.discord-gate-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.04);
+  color: #94a3b8; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.discord-gate-close:hover { color: #fff; border-color: rgba(255,255,255,.2); }
+.discord-gate-icon {
+  width: 64px; height: 64px; margin: 0 auto 16px;
+  border-radius: 18px;
+  background: #5865F2;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; color: #fff;
+  box-shadow: 0 8px 28px rgba(88,101,242,.4);
+}
+.discord-gate-modal h2 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.discord-gate-desc {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+.discord-gate-steps {
+  text-align: left;
+  margin: 0 0 22px;
+  padding: 14px 14px 14px 32px;
+  background: rgba(88,101,242,.08);
+  border: 1px solid rgba(88,101,242,.18);
+  border-radius: 12px;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.discord-gate-steps li { margin-bottom: 6px; }
+.discord-gate-steps li:last-child { margin-bottom: 0; }
+.discord-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.discord-gate-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+.discord-gate-actions .btn-primary {
+  background: #5865F2 !important;
+  border-color: #5865F2 !important;
+}
+.discord-gate-actions .btn-primary:hover {
+  background: #4752c4 !important;
+}
+.discord-gate-note {
+  margin: 16px 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+.discord-gate-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  z-index: 10050;
+  background: #1e293b;
+  border: 1px solid rgba(88,101,242,.4);
+  color: #e2e8f0;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.4);
+  opacity: 0;
+  transition: opacity .25s, transform .25s;
+  pointer-events: none;
+}
+.discord-gate-toast i { color: #5865F2; }
+.discord-gate-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+#checkoutBtn[data-discord-lock="1"]::after {
+  content: '';
+}
