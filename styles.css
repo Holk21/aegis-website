@@ -318,13 +318,13 @@ h1, h2, h3, h4 {
 }
 
 .nav-container {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
 }
 
 .logo {
@@ -358,17 +358,22 @@ h1, h2, h3, h4 {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
 }
 
 .nav-link {
   color: var(--text-secondary);
   text-decoration: none;
-  padding: 8px 16px;
+  padding: 8px 12px;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   transition: color 0.2s ease, background 0.2s ease, text-shadow 0.2s ease;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Unique colour per nav item */
@@ -403,14 +408,41 @@ h1, h2, h3, h4 {
 .nav-link[href="#tickets"].active { color: #86efac; background: rgba(74, 222, 128, 0.12); }
 
 .nav-link.discord-btn {
-  color: #5865F2 !important;
+  color: #fff !important;
+  background: #5865F2 !important;
+  filter: none;
+  text-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px !important;
+  border-radius: 999px;
+  font-size: 0.82rem !important;
+  flex-shrink: 0;
+}
+.nav-link.discord-btn i {
+  font-size: 1rem;
+  line-height: 1;
+}
+.nav-link.discord-btn:hover {
+  background: #4752c4 !important;
+  color: #fff !important;
   filter: none;
   text-shadow: none;
 }
-
-.nav-link.discord-btn:hover {
-  background: rgba(88, 101, 242, 0.15) !important;
-  color: #818cf8 !important;
+/* Keep Discord readable on medium screens — icon + short label */
+@media (min-width: 769px) and (max-width: 1280px) {
+  .nav-link.discord-btn {
+    font-size: 0 !important; /* hide text node */
+    gap: 0;
+    padding: 8px !important;
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+  }
+  .nav-link.discord-btn i {
+    font-size: 1.1rem !important;
+  }
 }
 
 .nav-actions {
@@ -5210,12 +5242,9 @@ h1, h2, h3, h4 {
   font-size: 0.88rem;
 }
 .nav-link.discord-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 4px;
-  padding-left: 12px;
-  border-left: 1px solid rgba(255,255,255,0.08);
+  /* solid Discord pill styles live in the main .nav-link.discord-btn block above */
+  margin-left: 6px;
+  border-left: none;
 }
 .nav-actions {
   gap: 6px;
@@ -5255,8 +5284,7 @@ h1, h2, h3, h4 {
   .logo { font-size: 0.9rem; }
   .logo-icon { width: 34px; height: 34px; }
   .nav-link { padding: 8px 6px; font-size: 0.78rem; }
-  .nav-link.discord-btn { font-size: 0; gap: 0; }   /* Discord becomes icon only */
-  .nav-link.discord-btn i { font-size: 1.1rem; }
+  /* discord icon-only handled in .nav-link.discord-btn rules */
   .nav-actions .cfx-login-btn span,
   .nav-actions .cfx-login-btn #cfxLoginLabel { display: none; } /* login icon only */
   .nav-actions .cfx-login-btn { max-width: 40px; padding: 8px; }

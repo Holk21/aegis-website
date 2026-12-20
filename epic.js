@@ -289,7 +289,7 @@
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel-1+items.length) % Math.max(items.length,1); build(); }
     else if (e.key === 'Enter') { e.preventDefault(); run(sel); }
   });
-  const kb = Object.assign(document.createElement('button'), {className:'epic-kbd', type:'button', title:'Search (Ctrl+K)', innerHTML:'<i class="fa-solid fa-magnifying-glass"></i><span>Search</span><kbd>Ctrl K</kbd>'});
+  const kb = Object.assign(document.createElement('button'), {className:'epic-kbd', type:'button', title:'Search (Ctrl+K)', innerHTML:'<i class="fa-solid fa-magnifying-glass"></i><kbd>Ctrl K</kbd>'});
   kb.onclick = open;
   const na = $('.nav-actions'); if (na) na.prepend(kb);
 })();
