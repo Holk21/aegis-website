@@ -416,15 +416,17 @@ h1, h2, h3, h4 {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   flex-shrink: 0;
   min-width: 0;
 }
 
-/* Keep CFX / wishlist / cart always visible */
+/* Keep CFX / wishlist / cart / search always visible, never squash into each other */
 .nav-actions > .cfx-login-btn,
 .nav-actions > .wishlist-btn,
-.nav-actions > .cart-btn {
+.nav-actions > .cart-btn,
+.nav-actions > .epic-kbd,
+.nav-actions > .keymaster-btn {
   flex-shrink: 0;
 }
 
@@ -5216,12 +5218,23 @@ h1, h2, h3, h4 {
   border-left: 1px solid rgba(255,255,255,0.08);
 }
 .nav-actions {
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-width: 0; /* allow children to shrink instead of overflowing */
 }
 .nav-actions .cfx-login-btn {
   white-space: nowrap;
   padding: 8px 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+.nav-actions .cfx-login-btn #cfxLoginLabel,
+.nav-actions .cfx-login-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;
 }
 .theme-switcher {
   max-width: none;
@@ -5233,7 +5246,9 @@ h1, h2, h3, h4 {
   .nav-link { padding: 8px 8px; font-size: 0.82rem; }
   .theme-btn { width: 28px; height: 28px; }
   .theme-switcher { max-width: 140px; flex-shrink: 1; }
-  .nav-actions .cfx-login-btn { max-width: 120px; }
+  .nav-actions .cfx-login-btn { max-width: 110px; }
+  .nav-actions .cfx-login-btn #cfxLoginLabel,
+  .nav-actions .cfx-login-btn span { max-width: 80px; }
   .lang-current { min-width: 36px; height: 28px; padding: 0 8px; }
 }
 @media (min-width: 769px) and (max-width: 1280px) {
@@ -5242,7 +5257,8 @@ h1, h2, h3, h4 {
   .nav-link { padding: 8px 6px; font-size: 0.78rem; }
   .nav-link.discord-btn { font-size: 0; gap: 0; }   /* Discord becomes icon only */
   .nav-link.discord-btn i { font-size: 1.1rem; }
-  .nav-actions .cfx-login-btn span { display: none; } /* login icon only */
+  .nav-actions .cfx-login-btn span,
+  .nav-actions .cfx-login-btn #cfxLoginLabel { display: none; } /* login icon only */
   .nav-actions .cfx-login-btn { max-width: 40px; padding: 8px; }
   .theme-switcher { max-width: 110px; }
 }
