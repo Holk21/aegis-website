@@ -1219,7 +1219,7 @@
   const buildXmasLights = () => {
     if (Xmas.lights) return;
     Xmas.lights = Object.assign(document.createElement('div'), { className: 'epic-xmas-lights', 'aria-hidden': 'true' });
-    const n = Math.min(28, Math.floor(innerWidth / 40));
+    const n = Math.min(40, Math.max(18, Math.floor(innerWidth / 36)));
     for (let i = 0; i < n; i++) Xmas.lights.appendChild(document.createElement('i'));
     document.body.appendChild(Xmas.lights);
   };
