@@ -790,21 +790,24 @@ html[data-theme="christmas"] .hero-title .gradient-text {
 }
 
 .epic-xmas-lights {
-  position: fixed; top: 0; left: 0; right: 0; height: 28px;
-  pointer-events: none; z-index: 9991;
+  position: fixed; top: 0; left: 0; right: 0; height: 14px;
+  pointer-events: none; z-index: 999; /* below navbar (1000) so nav stays clickable */
   display: flex; justify-content: space-around; align-items: flex-start;
-  padding: 4px 8px 0; opacity: 0; transition: opacity .6s;
+  padding: 2px 6px 0; opacity: 0; transition: opacity .6s;
 }
 html[data-theme="christmas"] .epic-xmas-lights { opacity: 1; }
+/* Push nav content slightly down so lights sit in a thin strip above links */
+html[data-theme="christmas"] .navbar { padding-top: 22px; }
+html[data-theme="christmas"] .navbar.scrolled { padding-top: 16px; }
 .epic-xmas-lights i {
-  width: 10px; height: 14px; border-radius: 50% 50% 40% 40%;
+  width: 7px; height: 9px; border-radius: 50% 50% 40% 40%;
   display: block; position: relative;
-  box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+  box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
   animation: epicBulb 1.4s ease-in-out infinite alternate;
 }
 .epic-xmas-lights i::before {
-  content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
-  width: 3px; height: 6px; background: #334155; border-radius: 1px;
+  content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  width: 2px; height: 4px; background: #334155; border-radius: 1px;
 }
 .epic-xmas-lights i:nth-child(5n+1) { color: #ef4444; animation-delay: 0s; }
 .epic-xmas-lights i:nth-child(5n+2) { color: #22c55e; animation-delay: .2s; }
@@ -812,8 +815,8 @@ html[data-theme="christmas"] .epic-xmas-lights { opacity: 1; }
 .epic-xmas-lights i:nth-child(5n+4) { color: #38bdf8; animation-delay: .6s; }
 .epic-xmas-lights i:nth-child(5n+5) { color: #f472b6; animation-delay: .8s; }
 @keyframes epicBulb {
-  from { opacity: .55; filter: brightness(.85); }
-  to { opacity: 1; filter: brightness(1.25); }
+  from { opacity: .5; filter: brightness(.85); }
+  to { opacity: 1; filter: brightness(1.2); }
 }
 
 .epic-xmas-blizzard {
@@ -948,8 +951,10 @@ html.epic-overdrive body::after { opacity: .06; }
 .epic-sound-toggle.on i { filter: drop-shadow(0 0 6px rgba(56,189,248,.5)); }
 
 @media (max-width: 700px) {
-  .epic-xmas-lights { height: 18px; }
-  .epic-xmas-lights i { width: 7px; height: 10px; }
+  .epic-xmas-lights { height: 12px; }
+  .epic-xmas-lights i { width: 5px; height: 7px; }
+  html[data-theme="christmas"] .navbar { padding-top: 18px; }
+  html[data-theme="christmas"] .navbar.scrolled { padding-top: 14px; }
   .epic-od-badge { left: 12px; bottom: 70px; font-size: 10px; padding: 6px 10px; }
   .epic-sound-toggle { bottom: 70px; right: 12px; width: 38px; height: 38px; }
 }
