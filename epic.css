@@ -999,3 +999,15 @@ html.epic-overdrive body::after { opacity: .06; }
 @media (prefers-reduced-motion: reduce) {
   .epic-xmas-lights, .epic-xmas-blizzard, .epic-gift, .epic-od-badge { display: none !important; }
 }
+
+/* Mobile: dial back desktop-only flair */
+@media (max-width: 768px) {
+  .epic-trail, .epic-ambient, .epic-glow { display: none !important; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+  body.has-custom-cursor { cursor: auto !important; }
+  .epic-progress { height: 2px !important; }
+  .hero-title { filter: none !important; text-shadow: none !important; }
+}
+@media (pointer: coarse) {
+  .epic-trail, .epic-ambient, .epic-glow, .cursor-dot, .cursor-ring { display: none !important; }
+}

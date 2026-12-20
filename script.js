@@ -611,9 +611,61 @@ function initNav() {
   const navLinks = document.getElementById('navLinks');
 
   window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 40));
-  mobileToggle?.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  // Mobile menu overlay (created once)
+  let navScrim = document.getElementById('navScrim');
+  if (!navScrim) {
+    navScrim = document.createElement('div');
+    navScrim.id = 'navScrim';
+    navScrim.className = 'nav-scrim';
+    document.body.appendChild(navScrim);
+  }
+  const closeMobileNav = () => {
+    navLinks?.classList.remove('open');
+    mobileToggle?.classList.remove('open');
+    navScrim.classList.remove('open');
+    document.body.classList.remove('nav-open');
+    // keep themes in drawer while on mobile; only restoreThemes on desktop resize
+  };
+  const openMobileNav = () => {
+    navLinks?.classList.add('open');
+    mobileToggle?.classList.add('open');
+    navScrim.classList.add('open');
+    document.body.classList.add('nav-open');
+    // Park theme switcher inside the drawer for phones
+    const themes = document.querySelector('.nav-actions .theme-switcher');
+    if (themes && navLinks && !navLinks.querySelector('.theme-switcher')) {
+      const label = document.createElement('div');
+      label.className = 'mobile-drawer-label';
+      label.textContent = 'Theme';
+      navLinks.appendChild(label);
+      navLinks.appendChild(themes);
+      themes.classList.add('mobile-in-drawer');
+    }
+  };
+  const restoreThemes = () => {
+    const themes = document.querySelector('.nav-links .theme-switcher');
+    const actions = document.querySelector('.nav-actions');
+    if (themes && actions) {
+      themes.classList.remove('mobile-in-drawer');
+      actions.insertBefore(themes, actions.querySelector('.mobile-toggle') || null);
+      document.querySelector('.mobile-drawer-label')?.remove();
+    }
+  };
+  // On resize back to desktop, restore
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+      closeMobileNav();
+      restoreThemes();
+    }
+  });
+  mobileToggle?.addEventListener('click', () => {
+    if (navLinks?.classList.contains('open')) closeMobileNav();
+    else openMobileNav();
+  });
+  navScrim.addEventListener('click', closeMobileNav);
   navLinks?.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => navLinks.classList.remove('open'));
+    link.addEventListener('click', closeMobileNav);
   });
 }
 
