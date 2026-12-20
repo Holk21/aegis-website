@@ -822,3 +822,251 @@
 
   console.log('%c🎆 New Year + Store shelf + Tebex loader ready', 'color:#facc15;font-weight:bold');
 })();
+
+/* ============================================================
+   AEGIS GOD-TIER EPIC JS — cinematic interactions
+   ============================================================ */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  if (reduce) return;
+
+  /* ---- Ambient mouse light ---- */
+  if (fine) {
+    const amb = Object.assign(document.createElement('div'), { className: 'epic-ambient' });
+    document.body.appendChild(amb);
+    let ax = innerWidth / 2, ay = innerHeight / 3, tx = ax, ty = ay;
+    addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function loop() {
+      ax += (tx - ax) * .08;
+      ay += (ty - ay) * .08;
+      amb.style.left = ax + 'px';
+      amb.style.top = ay + 'px';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---- Energy cursor trail ---- */
+  if (fine) {
+    const trails = [];
+    const max = 12;
+    for (let i = 0; i < max; i++) {
+      const t = Object.assign(document.createElement('div'), { className: 'epic-trail' });
+      document.body.appendChild(t);
+      trails.push({ el: t, x: 0, y: 0 });
+    }
+    let mx = -999, my = -999, active = false;
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY; active = true;
+    }, { passive: true });
+    addEventListener('mouseleave', () => { active = false; });
+    let idx = 0;
+    (function trailLoop() {
+      if (active) {
+        const t = trails[idx % max];
+        t.x = mx; t.y = my;
+        t.el.style.left = mx + 'px';
+        t.el.style.top = my + 'px';
+        t.el.style.opacity = '0.7';
+        t.el.style.transform = 'translate(-50%,-50%) scale(1)';
+        setTimeout(() => {
+          t.el.style.opacity = '0';
+          t.el.style.transform = 'translate(-50%,-50%) scale(0)';
+        }, 80);
+        idx++;
+      }
+      requestAnimationFrame(trailLoop);
+    })();
+  }
+
+  /* ---- True 3D tilt + glare on cards ---- */
+  if (fine) {
+    const applyTilt = (card) => {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = '1';
+      card.classList.add('epic-tilt');
+      const glare = Object.assign(document.createElement('div'), { className: 'epic-glare' });
+      card.style.position = card.style.position || 'relative';
+      card.appendChild(glare);
+
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - y) * 14;
+        const ry = (x - 0.5) * 18;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.03,1.03,1.03)`;
+        glare.style.setProperty('--gx', (x * 100) + '%');
+        glare.style.setProperty('--gy', (y * 100) + '%');
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    };
+
+    // Initial + live products
+    const bindTilt = () => {
+      $$('.product-card, .why-card, .partner-card, .bs-card, .step').forEach(applyTilt);
+    };
+    bindTilt();
+    // Re-bind when products load/filter
+    const grid = $('#productsGrid');
+    if (grid) {
+      new MutationObserver(() => bindTilt()).observe(grid, { childList: true, subtree: true });
+    }
+    const bs = $('#bestsellers');
+    if (bs) {
+      new MutationObserver(() => bindTilt()).observe(bs, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---- Click ripple on interactive elements ---- */
+  document.addEventListener('click', e => {
+    const target = e.target.closest('.btn, .product-card, .filter-btn, .theme-btn, .cart-btn, .wishlist-btn, .cfx-login-btn');
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const ripple = Object.assign(document.createElement('span'), { className: 'epic-ripple' });
+    const size = Math.max(r.width, r.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - r.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - r.top - size / 2) + 'px';
+    target.style.position = target.style.position || 'relative';
+    target.style.overflow = 'hidden';
+    target.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+  });
+
+  /* ---- Staggered section reveals ---- */
+  $$('.section, .bs-section, .cta-banner, .trust-strip').forEach(sec => {
+    sec.classList.add('epic-reveal');
+    // Tag children that should stagger
+    const kids = sec.querySelectorAll('.section-header, .why-card, .partner-card, .step, .faq-item, .product-card, .trust-item, .community-card, .hero-content > *');
+    kids.forEach(k => k.setAttribute('data-reveal', ''));
+    new IntersectionObserver(([e], io) => {
+      if (e.isIntersecting) {
+        sec.classList.add('epic-in');
+        io.disconnect();
+      }
+    }, { threshold: 0.12 }).observe(sec);
+  });
+
+  /* ---- Enhanced intro status + extra punch ---- */
+  const intro = $('#epicIntro');
+  if (intro && !intro.classList.contains('skip')) {
+    const status = $('#epicIntroStatus');
+    const msgs = [
+      'BOOTING AEGIS CORE…',
+      'LINKING FRAMEWORK BRIDGES…',
+      'SYNCING KEYMASTER PIPELINE…',
+      'CALIBRATING RESMON…',
+      'LOADING PREMIUM ASSETS…',
+      'AEGIS ONLINE — SYSTEMS NOMINAL'
+    ];
+    if (status) {
+      let i = 0;
+      const tick = () => {
+        if (i < msgs.length) {
+          status.textContent = msgs[i++];
+          status.style.opacity = '0';
+          requestAnimationFrame(() => {
+            status.style.transition = 'opacity .25s';
+            status.style.opacity = '1';
+          });
+          setTimeout(tick, i === msgs.length ? 700 : 420);
+        }
+      };
+      setTimeout(tick, 350);
+    }
+
+    // Extra particle density on intro canvas
+    const cv = $('#epicIntroParticles');
+    if (cv) {
+      const ctx = cv.getContext('2d');
+      let w, h, particles = [];
+      const resize = () => {
+        w = cv.width = innerWidth;
+        h = cv.height = innerHeight;
+      };
+      resize();
+      addEventListener('resize', resize);
+      for (let i = 0; i < 90; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.4,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          a: Math.random() * 0.5 + 0.2
+        });
+      }
+      let frames = 0;
+      const draw = () => {
+        if (!document.body.contains(intro) || intro.classList.contains('done') || intro.style.display === 'none') return;
+        frames++;
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(56,189,248,${p.a * (0.6 + 0.4 * Math.sin(frames * 0.03 + p.x))})`;
+          ctx.fill();
+        }
+        // occasional connections
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const a = particles[i], b = particles[j];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 110) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(167,139,250,${(1 - d / 110) * 0.12})`;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      };
+      draw();
+    }
+  }
+
+  /* ---- Hero title letter polish (subtle) ---- */
+  const title = $('.hero-title');
+  if (title && fine) {
+    title.style.transition = 'transform .4s ease-out';
+    const hero = $('#home');
+    hero?.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      title.style.transform = `perspective(800px) rotateY(${px * 4}deg) rotateX(${py * -3}deg)`;
+    });
+    hero?.addEventListener('mouseleave', () => { title.style.transform = ''; });
+  }
+
+  /* ---- Stronger magnetic on large buttons ---- */
+  if (fine) {
+    document.addEventListener('mousemove', e => {
+      $$('.btn-lg.epic-magnetic').forEach(b => {
+        if (!b.matches(':hover')) return;
+        const r = b.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        b.style.transform = `translate(${dx * 0.18}px, ${dy * 0.22}px) scale(1.03)`;
+      });
+    }, { passive: true });
+    document.addEventListener('mouseout', e => {
+      if (e.target.classList?.contains('epic-magnetic')) {
+        e.target.style.transform = '';
+      }
+    });
+  }
+
+  console.log('%c⚡ AEGIS GOD-TIER LAYER ONLINE', 'color:#38bdf8;font-weight:bold;font-size:13px');
+})();

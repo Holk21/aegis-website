@@ -559,3 +559,203 @@ html[data-theme="newyear"] .hero-title .gradient-text{
   .products-grid.epic-shelf .product-card{transform:none}
   .epic-ny-countdown{right:12px;bottom:70px;font-size:10px}
 }
+
+/* ============================================================
+   AEGIS GOD-TIER EPIC LAYER — next level cinematic polish
+   ============================================================ */
+
+/* Subtle global film grain / noise (cyber feel) */
+body::after{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:9990;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+
+/* Soft scanlines for cyber themes */
+html[data-theme="cyber"] body::before,
+html[data-theme="midnight"] body::before{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:9989;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,.03) 2px,
+    rgba(0,0,0,.03) 4px
+  );
+  opacity:.4;
+}
+
+/* Energy cursor trail */
+.epic-trail{
+  position:fixed;width:8px;height:8px;border-radius:50%;
+  pointer-events:none;z-index:9998;
+  background:radial-gradient(circle,rgba(56,189,248,.9),transparent 70%);
+  box-shadow:0 0 12px rgba(56,189,248,.6),0 0 24px rgba(167,139,250,.35);
+  transform:translate(-50%,-50%) scale(0);
+  opacity:0;transition:opacity .15s;
+}
+html[data-theme="crimson"] .epic-trail{background:radial-gradient(circle,rgba(248,113,113,.9),transparent 70%);box-shadow:0 0 12px rgba(248,113,113,.6)}
+html[data-theme="emerald"] .epic-trail{background:radial-gradient(circle,rgba(52,211,153,.9),transparent 70%);box-shadow:0 0 12px rgba(52,211,153,.6)}
+html[data-theme="christmas"] .epic-trail{background:radial-gradient(circle,rgba(248,113,113,.9),transparent 70%);box-shadow:0 0 14px rgba(34,197,94,.5)}
+html[data-theme="newyear"] .epic-trail{background:radial-gradient(circle,rgba(250,204,21,.95),transparent 70%);box-shadow:0 0 14px rgba(250,204,21,.7)}
+
+/* True 3D card tilt + glare */
+.epic-tilt{
+  transform-style:preserve-3d;
+  transition:transform .18s ease-out, box-shadow .25s;
+  will-change:transform;
+}
+.epic-tilt .epic-glare{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.22), transparent 55%);
+  opacity:0;transition:opacity .25s;mix-blend-mode:soft-light;z-index:5;
+}
+.epic-tilt:hover .epic-glare{opacity:1}
+.epic-tilt:hover{
+  box-shadow:0 25px 50px -12px rgba(0,0,0,.55), 0 0 0 1px rgba(56,189,248,.25), 0 0 40px rgba(56,189,248,.12)!important;
+}
+
+/* Holographic border pulse on primary cards */
+.product-card, .why-card, .partner-card, .bs-card{
+  position:relative;
+}
+.product-card::before, .why-card::before, .partner-card::before, .bs-card::before{
+  content:"";
+  position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+  background:linear-gradient(135deg, transparent 30%, rgba(56,189,248,.4), rgba(167,139,250,.5), rgba(244,114,182,.4), transparent 70%);
+  background-size:300% 300%;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .4s;pointer-events:none;z-index:1;
+  animation:epicHolo 8s linear infinite;
+}
+.product-card:hover::before, .why-card:hover::before, .partner-card:hover::before, .bs-card:hover::before{
+  opacity:1;
+}
+@keyframes epicHolo{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* Stronger hero title */
+.hero-title{
+  letter-spacing:-.02em;
+  filter:drop-shadow(0 0 30px rgba(56,189,248,.15));
+}
+.hero-title .gradient-text{
+  animation:epicShine 5s linear infinite, epicPulseGlow 3.5s ease-in-out infinite alternate;
+}
+@keyframes epicPulseGlow{
+  from{filter:brightness(1) drop-shadow(0 0 8px rgba(56,189,248,.2))}
+  to{filter:brightness(1.15) drop-shadow(0 0 22px rgba(167,139,250,.35))}
+}
+
+/* Magnetic buttons — stronger feel */
+.btn-lg.epic-magnetic{
+  transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .2s!important;
+}
+.btn-primary.btn-lg{
+  box-shadow:0 0 0 1px rgba(56,189,248,.3), 0 8px 28px -6px rgba(56,189,248,.45), inset 0 1px 0 rgba(255,255,255,.15);
+}
+.btn-primary.btn-lg:hover{
+  box-shadow:0 0 0 1px rgba(56,189,248,.5), 0 14px 40px -6px rgba(56,189,248,.6), inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+
+/* Intro — more dramatic shield */
+.epic-intro-shield{
+  filter:drop-shadow(0 0 40px rgba(56,189,248,.5)) drop-shadow(0 0 80px rgba(167,139,250,.25));
+}
+.epic-intro-shield-ring{
+  border-width:2px!important;
+}
+.epic-intro-name span{
+  text-shadow:0 0 20px rgba(56,189,248,.5), 0 0 40px rgba(167,139,250,.3);
+}
+.epic-intro-status{
+  letter-spacing:.18em;font-weight:600;
+  text-shadow:0 0 12px rgba(56,189,248,.4);
+}
+
+/* Section reveal stagger helper */
+.epic-reveal [data-reveal]{
+  opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.epic-reveal.epic-in [data-reveal]{
+  opacity:1;transform:none;
+}
+.epic-reveal.epic-in [data-reveal]:nth-child(1){transition-delay:.05s}
+.epic-reveal.epic-in [data-reveal]:nth-child(2){transition-delay:.12s}
+.epic-reveal.epic-in [data-reveal]:nth-child(3){transition-delay:.19s}
+.epic-reveal.epic-in [data-reveal]:nth-child(4){transition-delay:.26s}
+.epic-reveal.epic-in [data-reveal]:nth-child(5){transition-delay:.33s}
+.epic-reveal.epic-in [data-reveal]:nth-child(6){transition-delay:.4s}
+
+/* Click ripple */
+.epic-ripple{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(56,189,248,.35) 0%, transparent 70%);
+  transform:scale(0);opacity:1;
+  animation:epicRipple .6s ease-out forwards;
+}
+@keyframes epicRipple{
+  to{transform:scale(4);opacity:0}
+}
+
+/* Ambient mouse light on body */
+.epic-ambient{
+  position:fixed;width:600px;height:600px;border-radius:50%;
+  pointer-events:none;z-index:0;
+  background:radial-gradient(circle, rgba(56,189,248,.07), transparent 70%);
+  transform:translate(-50%,-50%);
+  transition:opacity .4s;
+  opacity:.8;
+}
+html[data-theme="crimson"] .epic-ambient{background:radial-gradient(circle, rgba(248,113,113,.08), transparent 70%)}
+html[data-theme="emerald"] .epic-ambient{background:radial-gradient(circle, rgba(52,211,153,.08), transparent 70%)}
+html[data-theme="christmas"] .epic-ambient{background:radial-gradient(circle, rgba(34,197,94,.07), transparent 70%)}
+html[data-theme="newyear"] .epic-ambient{background:radial-gradient(circle, rgba(250,204,21,.09), transparent 70%)}
+
+/* Trust strip polish */
+.trust-strip{
+  backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,255,255,.06);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.trust-item b{
+  background:linear-gradient(90deg,#e2e8f0,#94a3b8);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* Floating orbs more alive */
+.epic-orbs span{
+  animation-duration:18s, 12s!important;
+  filter:blur(1px);
+}
+
+/* Progress bar thicker + glow */
+.epic-progress{
+  height:3.5px!important;
+  box-shadow:0 0 18px rgba(56,189,248,.9), 0 0 6px rgba(167,139,250,.6)!important;
+}
+
+/* Back to top stronger */
+.epic-top{
+  box-shadow:0 0 0 1px rgba(56,189,248,.25), 0 8px 24px rgba(0,0,0,.4), 0 0 20px rgba(56,189,248,.2)!important;
+  backdrop-filter:blur(12px);
+}
+.epic-top:hover{
+  box-shadow:0 0 0 1px rgba(56,189,248,.5), 0 12px 32px rgba(0,0,0,.5), 0 0 30px rgba(56,189,248,.35)!important;
+  transform:translateY(-3px) scale(1.05)!important;
+}
+
+/* Reduced motion safety */
+@media(prefers-reduced-motion:reduce){
+  body::after, body::before, .epic-trail, .epic-ambient, .epic-glare{display:none!important}
+  .epic-tilt{transform:none!important}
+  .product-card::before, .why-card::before{animation:none!important;opacity:0!important}
+}
