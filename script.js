@@ -93,6 +93,12 @@ function initChristmas() {
   const wrap = document.getElementById('xmasSanta');
   if (!wrap) return;
 
+  // Staff can disable site-wide via settings.json
+  if (siteSettings && siteSettings.santaDisabled) {
+    wrap.classList.add('xmas-hidden');
+    return;
+  }
+
   try {
     if (localStorage.getItem('aegis-hide-santa') === '1') {
       wrap.classList.add('xmas-hidden');
@@ -820,6 +826,16 @@ function applySiteSettings() {
     badge.style.display = 'none';
   }
 
+  // Massive Santa (staff can disable site-wide)
+  const santaWrap = document.getElementById('xmasSanta');
+  if (santaWrap) {
+    if (siteSettings.santaDisabled) santaWrap.classList.add('xmas-hidden');
+    else if (!localStorage.getItem('aegis-hide-santa')) santaWrap.classList.remove('xmas-hidden');
+  }
+  document.querySelectorAll('.epic-xmas-lights, .epic-xmas-blizzard').forEach(el => {
+    el.style.display = siteSettings.santaDisabled ? 'none' : '';
+  });
+
   // Hero message
   const heroDesc = document.querySelector('.hero-desc');
   if (heroDesc) {
@@ -1171,6 +1187,22 @@ function initStaffPanel() {
     alert(
       (siteSettings.maintenanceActive ? 'Maintenance ON' : 'Maintenance OFF') +
       ' for this browser.\n\nsettings.json was downloaded — upload it next to index.html on your host so every device (phone, other PCs) sees the same status.'
+    );
+  });
+
+  document.getElementById('staffToggleSanta')?.addEventListener('click', () => {
+    siteSettings.santaDisabled = !siteSettings.santaDisabled;
+    saveSettings({ shared: true });
+    const wrap = document.getElementById('xmasSanta');
+    if (wrap) wrap.classList.toggle('xmas-hidden', !!siteSettings.santaDisabled);
+    // Also hide extra Xmas lights/blizzard if present
+    document.querySelectorAll('.epic-xmas-lights, .epic-xmas-blizzard').forEach(el => {
+      el.style.display = siteSettings.santaDisabled ? 'none' : '';
+    });
+    fillStaffForm();
+    alert(
+      (siteSettings.santaDisabled ? 'Massive Santa OFF' : 'Massive Santa ON') +
+      '\n\nsettings.json was downloaded — upload it next to index.html so everyone sees the change.'
     );
   });
 

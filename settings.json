@@ -67,5 +67,6 @@
   ],
   "discordUrl": "https://discord.gg/JWvzgqJDh5",
   "discordServerId": "1555735676807544832",
-  "discordRequired": true
+  "discordRequired": true,
+  "santaDisabled": false
 }
