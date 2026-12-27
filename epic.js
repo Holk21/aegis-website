@@ -1610,3 +1610,51 @@
     document.head.appendChild(s);
   }
 })();
+
+/* ========== MEGA AMBIENT CANVAS ========== */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  const c = document.getElementById('megaAmbient');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let w, h, dots = [];
+
+  const resize = () => {
+    w = c.width = innerWidth;
+    h = c.height = innerHeight;
+  };
+  resize();
+  addEventListener('resize', resize, { passive: true });
+
+  for (let i = 0; i < 70; i++) {
+    dots.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.4 + Math.random() * 1.2,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      a: Math.random()
+    });
+  }
+
+  const loop = () => {
+    ctx.clearRect(0, 0, w, h);
+    for (const d of dots) {
+      d.x += d.vx;
+      d.y += d.vy;
+      if (d.x < 0 || d.x > w) d.vx *= -1;
+      if (d.y < 0 || d.y > h) d.vy *= -1;
+      ctx.globalAlpha = 0.15 + Math.sin(d.a) * 0.1;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, 7);
+      ctx.fill();
+      d.a += 0.02;
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  };
+  loop();
+})();

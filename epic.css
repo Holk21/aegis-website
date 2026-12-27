@@ -1356,3 +1356,100 @@ body::after {
   .hero::before, .logo-icon { animation: none !important; }
   body::after { display: none; }
 }
+
+/* ========== MEGA UPGRADE ========== */
+.mega-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.mega-beams i {
+  position: absolute;
+  width: 2px;
+  height: 140%;
+  background: linear-gradient(to bottom, transparent, rgba(56,189,248,.55), transparent);
+  top: -20%;
+  filter: blur(1px);
+  animation: beamSweep 9s linear infinite;
+  opacity: .6;
+}
+.mega-beams i:nth-child(1) { left: 18%; animation-delay: 0s; }
+.mega-beams i:nth-child(2) { left: 48%; animation-delay: -3s; background: linear-gradient(to bottom, transparent, rgba(167,139,250,.5), transparent); }
+.mega-beams i:nth-child(3) { left: 78%; animation-delay: -6s; background: linear-gradient(to bottom, transparent, rgba(244,114,182,.4), transparent); }
+@keyframes beamSweep {
+  0% { transform: translateY(-10%) rotate(8deg); opacity: 0; }
+  15% { opacity: .7; }
+  85% { opacity: .5; }
+  100% { transform: translateY(20%) rotate(8deg); opacity: 0; }
+}
+
+.mega-float-shield {
+  position: absolute;
+  right: 8%;
+  top: 18%;
+  font-size: 180px;
+  color: rgba(56,189,248,.12);
+  pointer-events: none;
+  z-index: 1;
+  animation: floatShield 7s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 40px rgba(56,189,248,.25));
+}
+@keyframes floatShield {
+  to { transform: translateY(-20px) rotate(6deg); }
+}
+
+.mega-ambient {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Deeper glass cards */
+.product-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.08) !important;
+  box-shadow: 0 10px 40px -20px rgba(0,0,0,.6);
+}
+.product-card:hover {
+  border-color: rgba(56,189,248,.4) !important;
+  box-shadow: 0 24px 60px -18px rgba(56,189,248,.35), inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+
+/* Hero content lift */
+.hero-content {
+  position: relative;
+  z-index: 3;
+}
+.hero-title {
+  font-weight: 800;
+  line-height: 1.05;
+}
+.hero-badge {
+  box-shadow: 0 0 20px rgba(74,222,128,.25);
+}
+
+/* Stronger chips */
+.hero-chips span {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  backdrop-filter: blur(8px);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.hero-chips span:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56,189,248,.5);
+}
+
+@media (max-width: 900px) {
+  .mega-float-shield { font-size: 100px; right: 4%; opacity: .5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mega-beams i, .mega-float-shield { animation: none !important; }
+  .mega-ambient { display: none; }
+}
