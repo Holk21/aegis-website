@@ -703,6 +703,22 @@ function getTebexBase() {
   return base;
 }
 
+// Reads the live Tebex packages and builds banner text when a sale is running
+let promoDismissed = false;
+
+function getSaleText() {
+  const list = typeof allPackages !== 'undefined' ? allPackages : [];
+  const percents = list
+    .filter(p => p.discount > 0 && p.base_price > 0)
+    .map(p => Math.round((p.discount / p.base_price) * 100))
+    .filter(n => n > 0);
+  if (!percents.length) return '';
+  const max = Math.max(...percents);
+  const upTo = Math.min(...percents) < max ? 'up to ' : '';
+  const items = percents.length === 1 ? '1 script' : `${percents.length} scripts`;
+  return `🔥 Sale on now: ${upTo}${max}% off ${items}`;
+}
+
 function applySiteSettings() {
   const banner = document.getElementById('promoBanner');
   const text1 = document.getElementById('promoText');
@@ -712,11 +728,15 @@ function applySiteSettings() {
   const code1 = document.getElementById('promoCode');
   const code2 = document.getElementById('promoCode2');
 
-  if (siteSettings.promoActive && siteSettings.promoText) {
-    text1.textContent = siteSettings.promoText;
-    text2.textContent = siteSettings.promoText;
+  // A Tebex sale takes over the banner; your manual promo returns when it ends
+  const saleText = getSaleText();
+  const message = saleText || (siteSettings.promoActive ? siteSettings.promoText : '');
 
-    if (siteSettings.promoCode) {
+  if (message && !promoDismissed) {
+    text1.textContent = message;
+    text2.textContent = message;
+
+    if (!saleText && siteSettings.promoCode) {
       code1.textContent = siteSettings.promoCode;
       code2.textContent = siteSettings.promoCode;
       codeWrap1.style.display = 'inline-flex';
@@ -842,6 +862,7 @@ function applySiteSettings() {
   if (closeBtn && !closeBtn.dataset.bound) {
     closeBtn.dataset.bound = '1';
     closeBtn.addEventListener('click', () => {
+      promoDismissed = true;
       banner.style.display = 'none';
     });
   }
@@ -1242,6 +1263,7 @@ async function loadProducts(isRefresh = false) {
     if (!res.ok) throw new Error('Failed to fetch');
     const json = await res.json();
     allPackages = json.data || [];
+    applySiteSettings(); // show or hide the sale banner
 
     // Rebuild category tabs
     const tabs = document.getElementById('categoryTabs');
