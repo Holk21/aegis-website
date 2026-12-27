@@ -1105,3 +1105,43 @@ body.anaglyph-3d .product-card:hover {
 .anaglyph-toast i {
   font-size: 1.2rem;
 }
+
+/* Navbar 3D Glasses button */
+.nav-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 20, 35, 0.55);
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-3d-btn:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.nav-3d-btn.active,
+.nav-3d-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #ef4444, #06b6d4);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+}
+
+.nav-3d-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 720px) {
+  .nav-3d-label { display: none; }
+  .nav-3d-btn { padding: 8px 10px; }
+}

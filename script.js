@@ -703,45 +703,39 @@ function getTebexBase() {
   return base;
 }
 
-// Paste your Cloudflare Worker address here to show sale names in the banner
-const SALES_URL = '';
+// Live Tebex sales (public Headless API)
 let tebexSales = [];
 
 async function loadSales() {
-  if (!SALES_URL) return;
   try {
-    const res = await fetch(SALES_URL);
+    const res = await fetch(`${API_BASE}/sales`);
     if (!res.ok) return;
-    tebexSales = (await res.json()).sales || [];
+    const json = await res.json();
+    tebexSales = Array.isArray(json.data) ? json.data : [];
     applySiteSettings();
   } catch (e) {
     console.warn('Could not load Tebex sales', e);
   }
 }
 
-// Reads the live Tebex sales/packages and builds banner text when a sale is running
+// Builds banner text from all active Tebex sales
 let promoDismissed = false;
 
 function getSaleText() {
-  const named = tebexSales
-    .filter(s => !s.expire || s.expire > Date.now() / 1000)
-    .map(s => {
-      // Don't repeat the percentage if the sale name already says it
-      const inName = new RegExp('(^|[^0-9.])' + s.percent + '\\s*%').test(s.name);
-      return s.percent && !inName ? `${s.name} ${s.percent}% off` : s.name;
-    });
-  if (named.length) return named.join('  •  ');
+  if (!tebexSales.length) return '';
 
-  const list = typeof allPackages !== 'undefined' ? allPackages : [];
-  const percents = list
-    .filter(p => p.discount > 0)
-    .map(p => Math.round((p.discount / (p.base_price + p.discount)) * 100))
-    .filter(n => n > 0);
-  if (!percents.length) return '';
-  const max = Math.max(...percents);
-  const upTo = Math.min(...percents) < max ? 'up to ' : '';
-  const items = percents.length === 1 ? '1 script' : `${percents.length} scripts`;
-  return `🔥 Sale on now: ${upTo}${max}% off ${items}`;
+  const parts = tebexSales.map(s => {
+    const name = (s.name || 'Sale').trim();
+    let extra = '';
+    if (s.discount && s.discount.type === 'percentage' && s.discount.percentage != null) {
+      extra = ` ${s.discount.percentage}% Off`;
+    } else if (s.discount && s.discount.type === 'amount' && s.discount.amount != null) {
+      extra = ` $${s.discount.amount} Off`;
+    }
+    return `${name}${extra}`;
+  });
+
+  return parts.join('   •   ');
 }
 
 // Keeps the fixed navbar underneath the banner instead of on top of it

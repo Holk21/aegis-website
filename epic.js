@@ -1445,7 +1445,11 @@
 
 
   /* ========== ANAGLYPH 3D GLASSES MODE ========== */
-  const glassesBtn = document.getElementById('epic3dGlasses');
+  const glassesBtns = [
+    document.getElementById('epic3dGlasses'),
+    document.getElementById('nav3dGlasses')
+  ].filter(Boolean);
+
   const toast = Object.assign(document.createElement('div'), {
     className: 'anaglyph-toast',
     innerHTML: '<i class="fa-solid fa-glasses"></i> Put on your red-cyan 3D glasses!'
@@ -1462,23 +1466,25 @@
 
   const setAnaglyph = (on) => {
     document.body.classList.toggle('anaglyph-3d', on);
-    if (glassesBtn) {
-      glassesBtn.classList.toggle('active', on);
-      glassesBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
+    glassesBtns.forEach(btn => {
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     try { localStorage.setItem('aegis-anaglyph', on ? '1' : '0'); } catch (e) {}
     if (on) showToast('Put on your red-cyan 3D glasses!');
     else showToast('3D Glasses mode off');
   };
 
-  if (glassesBtn) {
+  if (glassesBtns.length) {
     let saved = false;
     try { saved = localStorage.getItem('aegis-anaglyph') === '1'; } catch (e) {}
     if (saved) setAnaglyph(true);
 
-    glassesBtn.addEventListener('click', () => {
-      const next = !document.body.classList.contains('anaglyph-3d');
-      setAnaglyph(next);
+    glassesBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = !document.body.classList.contains('anaglyph-3d');
+        setAnaglyph(next);
+      });
     });
   }
 
