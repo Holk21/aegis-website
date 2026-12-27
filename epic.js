@@ -1443,6 +1443,45 @@
     }
   });
 
+
+  /* ========== ANAGLYPH 3D GLASSES MODE ========== */
+  const glassesBtn = document.getElementById('epic3dGlasses');
+  const toast = Object.assign(document.createElement('div'), {
+    className: 'anaglyph-toast',
+    innerHTML: '<i class="fa-solid fa-glasses"></i> Put on your red-cyan 3D glasses!'
+  });
+  document.body.appendChild(toast);
+
+  let toastTimer = 0;
+  const showToast = (msg) => {
+    toast.innerHTML = `<i class="fa-solid fa-glasses"></i> ${msg}`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  };
+
+  const setAnaglyph = (on) => {
+    document.body.classList.toggle('anaglyph-3d', on);
+    if (glassesBtn) {
+      glassesBtn.classList.toggle('active', on);
+      glassesBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    try { localStorage.setItem('aegis-anaglyph', on ? '1' : '0'); } catch (e) {}
+    if (on) showToast('Put on your red-cyan 3D glasses!');
+    else showToast('3D Glasses mode off');
+  };
+
+  if (glassesBtn) {
+    let saved = false;
+    try { saved = localStorage.getItem('aegis-anaglyph') === '1'; } catch (e) {}
+    if (saved) setAnaglyph(true);
+
+    glassesBtn.addEventListener('click', () => {
+      const next = !document.body.classList.contains('anaglyph-3d');
+      setAnaglyph(next);
+    });
+  }
+
   console.log('%c🎄🎆 AEGIS Seasonal + Secrets + Sound ready', 'color:#22c55e;font-weight:bold');
   console.log('%cTry the Konami code: ↑↑↓↓←→←→BA', 'color:#94a3b8');
 })();

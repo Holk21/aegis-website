@@ -19,6 +19,30 @@
   <link rel="stylesheet" href="epic.css" />
 </head>
 <body>
+  <!-- Anaglyph 3D filter (red-cyan glasses) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <filter id="anaglyphFilter" color-interpolation-filters="sRGB">
+        <!-- Red channel (left eye) -->
+        <feColorMatrix in="SourceGraphic" type="matrix"
+          values="1 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 0 0
+                  0 0 0 1 0" result="red"/>
+        <feOffset in="red" dx="-5" dy="0" result="redShift"/>
+        <!-- Cyan channel (right eye) -->
+        <feColorMatrix in="SourceGraphic" type="matrix"
+          values="0 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 1 0" result="cyan"/>
+        <feOffset in="cyan" dx="5" dy="0" result="cyanShift"/>
+        <!-- Blend -->
+        <feBlend in="redShift" in2="cyanShift" mode="screen"/>
+      </filter>
+    </defs>
+  </svg>
+
   <div class="epic-intro" id="epicIntro" aria-hidden="true">
     <div class="epic-intro-rings" aria-hidden="true"><i></i><i></i><i></i></div>
     <canvas class="epic-intro-particles" id="epicIntroParticles" aria-hidden="true"></canvas>
@@ -267,9 +291,14 @@
       </div>
       <p class="currency-note" id="currencyNote">Prices shown in USD. Payment currency is handled securely by Tebex at checkout.</p>
 
-      <div class="epic-view-toggle" id="epicViewToggle" aria-label="Store layout">
-        <button type="button" class="epic-view-btn active" data-view="grid" title="Grid view"><i class="fa-solid fa-border-all"></i></button>
-        <button type="button" class="epic-view-btn" data-view="shelf" title="3D shelf view"><i class="fa-solid fa-layer-group"></i></button>
+      <div class="epic-view-controls">
+        <button type="button" class="epic-3d-btn" id="epic3dGlasses" title="Enable Anaglyph 3D — wear red-cyan glasses" aria-pressed="false">
+          <i class="fa-solid fa-glasses"></i> 3D Glasses
+        </button>
+        <div class="epic-view-toggle" id="epicViewToggle" aria-label="Store layout">
+          <button type="button" class="epic-view-btn active" data-view="grid" title="Grid view"><i class="fa-solid fa-border-all"></i></button>
+          <button type="button" class="epic-view-btn" data-view="shelf" title="3D shelf view"><i class="fa-solid fa-layer-group"></i></button>
+        </div>
       </div>
 
       <div id="productsLoading" class="loading-state epic-loading">
