@@ -138,7 +138,7 @@
     const feat = Number((typeof siteSettings !== 'undefined' && siteSettings.featuredPackageId) || 0);
     const score = p => (Number(p.id) === feat ? 1e6 : 0)
       + ((typeof getPackageRating === 'function' ? getPackageRating(p.id).count : 0) || 0) * 100
-      + (p.base_price > p.total_price && p.total_price > 0 ? 10 : 0);
+      + (p.discount > 0 && p.total_price > 0 ? 10 : 0);
     return [...all].filter(p => p.total_price > 0).sort((a, b) => score(b) - score(a)).slice(0, MAX);
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -151,13 +151,13 @@
     sig = key;
     track.innerHTML = list.map((p, i) => {
       const img = p.image || (p.media && p.media[0] && p.media[0].url);
-      const sale = p.base_price > p.total_price && p.total_price > 0;
+      const sale = p.discount > 0 && p.total_price > 0;
       const desc = esc((p.description || '').replace(/<[^>]*>/g, '').slice(0, 95)) || 'Premium FiveM resource';
       return `<article class="bs-card" data-id="${p.id}">
         <div class="bs-img"><span class="bs-rank">${String(i + 1).padStart(2, '0')}</span><span class="bs-flame">🔥 BESTSELLER</span>
           ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="bs-ph"><i class="fa-solid fa-code"></i></div>'}</div>
         <div class="bs-body"><div class="bs-cat">${esc((p.category && p.category.name) || 'Script')}</div><h3>${esc(p.name)}</h3><p>${desc}</p>
-          <div class="bs-foot"><span class="bs-price">${sale ? `<s>${formatPrice(p.base_price)}</s>` : ''}${formatPrice(p.total_price)}</span>
+          <div class="bs-foot"><span class="bs-price">${sale ? `<s>${formatPrice(p.total_price + p.discount)}</s>` : ''}${formatPrice(p.total_price)}</span>
           <button class="btn btn-primary btn-buy" data-add="${p.id}"><i class="fa-solid fa-cart-plus"></i> Add</button></div></div></article>`;
     }).join('');
     dots.innerHTML = list.map((_, i) => `<i data-i="${i}"></i>`).join('');
@@ -336,7 +336,7 @@
 
   // Replace filterProducts with a richer version (script.js looks it up by name at call time)
   const price = p => p.total_price || 0;
-  const pct = p => (p.base_price > p.total_price && p.total_price > 0) ? (p.base_price - p.total_price) / p.base_price : 0;
+  const pct = p => (p.discount > 0 && p.total_price > 0) ? p.discount / (p.total_price + p.discount) : 0;
   window.filterProducts = function(category, search){
     category = category || 'all';
     const input = $('searchInput');
