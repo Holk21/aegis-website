@@ -1382,6 +1382,11 @@ function renderProducts(packages) {
     const isFree = pkg.total_price === 0;
     const hasDiscount = pkg.discount > 0 && pkg.total_price > 0;
     const isFeatured = featuredId && Number(pkg.id) === featuredId;
+    let discountPct = 0;
+    if (hasDiscount) {
+      const original = pkg.total_price + pkg.discount;
+      discountPct = Math.round((pkg.discount / original) * 100);
+    }
     const priceHtml = hasDiscount
       ? `<span class="original">${formatPrice(pkg.total_price + pkg.discount)}</span>${formatPrice(pkg.total_price)}`
       : formatPrice(pkg.total_price);
@@ -1399,7 +1404,7 @@ function renderProducts(packages) {
     return `
       <div class="product-card reveal${isFeatured ? ' featured' : ''}" data-package-id="${pkg.id}" role="button" tabindex="0" title="View details">
         ${isFeatured ? '<div class="featured-badge">FEATURED</div>' : ''}
-        ${hasDiscount ? '<div class="sale-badge">SALE</div>' : ''}
+        ${hasDiscount ? `<div class="sale-badge">SALE ${discountPct}% OFF</div>` : ''}
         <button class="wishlist-heart${inWish ? ' active' : ''}" data-wish-id="${pkg.id}" title="${inWish ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation(); toggleWishlist(${pkg.id})">
           <i class="fa-solid fa-heart"></i>
         </button>
