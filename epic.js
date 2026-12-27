@@ -1491,3 +1491,78 @@
   console.log('%c🎄🎆 AEGIS Seasonal + Secrets + Sound ready', 'color:#22c55e;font-weight:bold');
   console.log('%cTry the Konami code: ↑↑↓↓←→←→BA', 'color:#94a3b8');
 })();
+
+/* ========== WOW LAYER extras ========== */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  // Subtle sparkle particles on the hero canvas (if present) or body
+  const canvas = document.querySelector('.epic-stars') || document.createElement('canvas');
+  if (!canvas.parentNode) {
+    canvas.className = 'epic-stars';
+    canvas.style.position = 'absolute';
+    canvas.style.inset = '0';
+    canvas.style.pointerEvents = 'none';
+    const hero = document.querySelector('.hero');
+    if (hero) hero.appendChild(canvas);
+  }
+
+  const ctx = canvas.getContext('2d');
+  let w, h, parts = [];
+  const fit = () => {
+    w = canvas.width = canvas.offsetWidth || innerWidth;
+    h = canvas.height = canvas.offsetHeight || innerHeight;
+  };
+  fit();
+  addEventListener('resize', fit, { passive: true });
+
+  for (let i = 0; i < 48; i++) {
+    parts.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.6 + Math.random() * 1.4,
+      s: 0.15 + Math.random() * 0.35,
+      a: Math.random() * Math.PI * 2
+    });
+  }
+
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts) {
+      p.y -= p.s;
+      p.a += 0.01;
+      if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; }
+      ctx.globalAlpha = 0.35 + Math.sin(p.a) * 0.25;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  };
+  draw();
+
+  // Extra card entrance pop when store becomes visible
+  const grid = document.getElementById('productsGrid');
+  if (grid) {
+    const obs = new MutationObserver(() => {
+      const cards = grid.querySelectorAll('.product-card');
+      cards.forEach((c, i) => {
+        c.style.animation = `none`;
+        c.offsetHeight;
+        c.style.animation = `cardPop .55s cubic-bezier(.2,.8,.2,1) ${i * 0.04}s both`;
+      });
+    });
+    obs.observe(grid, { childList: true });
+  }
+
+  // Inject keyframes for card pop if not present
+  if (!document.getElementById('wow-keyframes')) {
+    const s = document.createElement('style');
+    s.id = 'wow-keyframes';
+    s.textContent = `@keyframes cardPop { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:none; } }`;
+    document.head.appendChild(s);
+  }
+})();

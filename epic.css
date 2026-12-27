@@ -1145,3 +1145,123 @@ body.anaglyph-3d .product-card:hover {
   .nav-3d-label { display: none; }
   .nav-3d-btn { padding: 8px 10px; }
 }
+
+/* ========== WOW LAYER — extra pop ========== */
+body {
+  background: radial-gradient(ellipse 120% 80% at 50% -20%, rgba(56,189,248,.12), transparent 55%),
+              radial-gradient(ellipse 80% 60% at 100% 100%, rgba(167,139,250,.08), transparent 50%),
+              var(--bg, #0b0e14);
+}
+
+/* Stronger hero title pop */
+.hero-title {
+  text-shadow: 0 0 40px rgba(56,189,248,.25), 0 0 80px rgba(167,139,250,.15);
+  letter-spacing: -0.02em;
+}
+.hero-title .gradient-text {
+  filter: drop-shadow(0 0 18px rgba(56,189,248,.35));
+}
+
+/* Navbar glass upgrade */
+.navbar {
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  box-shadow: 0 8px 32px -12px rgba(0,0,0,.5);
+}
+
+/* Product cards — holographic edge + stronger lift */
+.product-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .3s ease;
+}
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(56,189,248,.5), rgba(167,139,250,.3), rgba(244,114,182,.4), rgba(56,189,248,.5));
+  background-size: 200% 200%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+  animation: holoShift 4s linear infinite;
+}
+.product-card:hover::after { opacity: 1; }
+.product-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  box-shadow: 0 28px 60px -20px rgba(56,189,248,.45), 0 0 0 1px rgba(56,189,248,.25) !important;
+}
+@keyframes holoShift {
+  to { background-position: 200% 0; }
+}
+
+/* Shine sweep on cards */
+.product-card .product-image,
+.product-card img {
+  transition: transform .6s ease;
+}
+.product-card:hover .product-image,
+.product-card:hover img {
+  transform: scale(1.06);
+}
+
+/* Floating ambient orbs (extra) */
+.wow-orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.wow-orbs span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .35;
+  animation: wowDrift 22s ease-in-out infinite alternate;
+}
+.wow-orbs span:nth-child(1) { width: 340px; height: 340px; background: #38bdf8; left: 8%; top: 20%; }
+.wow-orbs span:nth-child(2) { width: 280px; height: 280px; background: #a78bfa; right: 10%; top: 40%; animation-delay: -7s; }
+.wow-orbs span:nth-child(3) { width: 220px; height: 220px; background: #f472b6; left: 50%; bottom: 10%; animation-delay: -12s; opacity: .22; }
+@keyframes wowDrift {
+  to { transform: translate3d(40px, -50px, 0) scale(1.2); }
+}
+
+/* Section headers pop */
+.section-title {
+  background: linear-gradient(100deg, #fff, #c7d2fe, #fff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% 100%;
+  animation: titleShine 8s linear infinite;
+}
+@keyframes titleShine { to { background-position: 200% 0; } }
+
+/* Buttons more punchy */
+.btn-primary {
+  box-shadow: 0 8px 24px -8px rgba(56,189,248,.6);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 32px -10px rgba(56,189,248,.75);
+}
+
+/* Marquee stronger */
+.epic-marquee span {
+  font-size: 14px;
+  letter-spacing: .12em;
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  .product-card::after, .section-title, .wow-orbs span { animation: none !important; }
+  .product-card:hover { transform: none; }
+}
