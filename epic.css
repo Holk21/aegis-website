@@ -1265,3 +1265,94 @@ body {
   .product-card::after, .section-title, .wow-orbs span { animation: none !important; }
   .product-card:hover { transform: none; }
 }
+
+/* ========== SUPER WOW — next level pop ========== */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 70%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(56,189,248,.28), transparent 55%),
+              radial-gradient(ellipse at 30% 40%, rgba(167,139,250,.18), transparent 50%),
+              radial-gradient(ellipse at 70% 30%, rgba(244,114,182,.12), transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+  animation: heroPulse 8s ease-in-out infinite alternate;
+}
+@keyframes heroPulse {
+  to { opacity: .7; transform: scale(1.05); }
+}
+
+/* Logo glow */
+.logo-icon {
+  box-shadow: 0 0 20px rgba(56,189,248,.45);
+  animation: logoGlow 3.5s ease-in-out infinite alternate;
+}
+@keyframes logoGlow {
+  to { box-shadow: 0 0 32px rgba(56,189,248,.7), 0 0 12px rgba(167,139,250,.4); }
+}
+
+/* Product card glint sweep on hover */
+.product-card {
+  position: relative;
+}
+.product-card .product-image-wrap,
+.product-card img {
+  position: relative;
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -75%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transform: skewX(-20deg);
+  transition: left .6s ease;
+  z-index: 4;
+  pointer-events: none;
+}
+.product-card:hover::before {
+  left: 125%;
+}
+
+/* Stronger price pop */
+.product-price {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.product-price .original {
+  opacity: .55;
+}
+
+/* Section tags more vivid */
+.section-tag {
+  background: linear-gradient(90deg, rgba(56,189,248,.2), rgba(167,139,250,.2));
+  border: 1px solid rgba(56,189,248,.35);
+  box-shadow: 0 0 12px rgba(56,189,248,.2);
+}
+
+/* Floating orbs brighter */
+.wow-orbs span {
+  opacity: .45;
+  filter: blur(70px);
+}
+
+/* Soft page vignette */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.35) 100%);
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .logo-icon { animation: none !important; }
+  body::after { display: none; }
+}

@@ -1566,3 +1566,47 @@
     document.head.appendChild(s);
   }
 })();
+
+/* ========== SUPER WOW extras ========== */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  // Soft mouse-follow glow on hero
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    const glow = document.createElement('div');
+    glow.style.cssText = 'position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 65%);pointer-events:none;z-index:1;transform:translate(-50%,-50%);transition:opacity .3s;opacity:0;';
+    hero.style.position = 'relative';
+    hero.appendChild(glow);
+
+    hero.addEventListener('mousemove', (e) => {
+      const r = hero.getBoundingClientRect();
+      glow.style.left = (e.clientX - r.left) + 'px';
+      glow.style.top = (e.clientY - r.top) + 'px';
+      glow.style.opacity = '1';
+    });
+    hero.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
+  }
+
+  // Gentle scale-in for trust strip numbers when visible
+  const trust = document.querySelector('.trust-strip');
+  if (trust && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.style.animation = 'fadeUp .7s ease both';
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    io.observe(trust);
+  }
+
+  if (!document.getElementById('superwow-kf')) {
+    const s = document.createElement('style');
+    s.id = 'superwow-kf';
+    s.textContent = `@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }`;
+    document.head.appendChild(s);
+  }
+})();
