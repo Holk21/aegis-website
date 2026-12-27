@@ -703,10 +703,35 @@ function getTebexBase() {
   return base;
 }
 
-// Reads the live Tebex packages and builds banner text when a sale is running
+// Paste your Cloudflare Worker address here to show sale names in the banner
+const SALES_URL = '';
+let tebexSales = [];
+
+async function loadSales() {
+  if (!SALES_URL) return;
+  try {
+    const res = await fetch(SALES_URL);
+    if (!res.ok) return;
+    tebexSales = (await res.json()).sales || [];
+    applySiteSettings();
+  } catch (e) {
+    console.warn('Could not load Tebex sales', e);
+  }
+}
+
+// Reads the live Tebex sales/packages and builds banner text when a sale is running
 let promoDismissed = false;
 
 function getSaleText() {
+  const named = tebexSales
+    .filter(s => !s.expire || s.expire > Date.now() / 1000)
+    .map(s => {
+      // Don't repeat the percentage if the sale name already says it
+      const inName = new RegExp('(^|[^0-9.])' + s.percent + '\\s*%').test(s.name);
+      return s.percent && !inName ? `${s.name} ${s.percent}% off` : s.name;
+    });
+  if (named.length) return named.join('  •  ');
+
   const list = typeof allPackages !== 'undefined' ? allPackages : [];
   const percents = list
     .filter(p => p.discount > 0)
@@ -1276,6 +1301,7 @@ async function loadProducts(isRefresh = false) {
     const json = await res.json();
     allPackages = json.data || [];
     applySiteSettings(); // show or hide the sale banner
+    loadSales(); // then swap in the sale names
 
     // Rebuild category tabs
     const tabs = document.getElementById('categoryTabs');
