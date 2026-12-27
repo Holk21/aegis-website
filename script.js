@@ -709,8 +709,8 @@ let promoDismissed = false;
 function getSaleText() {
   const list = typeof allPackages !== 'undefined' ? allPackages : [];
   const percents = list
-    .filter(p => p.discount > 0 && p.base_price > 0)
-    .map(p => Math.round((p.discount / p.base_price) * 100))
+    .filter(p => p.discount > 0)
+    .map(p => Math.round((p.discount / (p.base_price + p.discount)) * 100))
     .filter(n => n > 0);
   if (!percents.length) return '';
   const max = Math.max(...percents);
@@ -718,6 +718,15 @@ function getSaleText() {
   const items = percents.length === 1 ? '1 script' : `${percents.length} scripts`;
   return `🔥 Sale on now: ${upTo}${max}% off ${items}`;
 }
+
+// Keeps the fixed navbar underneath the banner instead of on top of it
+function placeNavbar() {
+  const banner = document.getElementById('promoBanner');
+  const nav = document.getElementById('navbar');
+  if (banner && nav) nav.style.top = Math.max(0, banner.getBoundingClientRect().bottom) + 'px';
+}
+window.addEventListener('scroll', placeNavbar, { passive: true });
+window.addEventListener('resize', placeNavbar);
 
 function applySiteSettings() {
   const banner = document.getElementById('promoBanner');
@@ -750,6 +759,8 @@ function applySiteSettings() {
   } else {
     banner.style.display = 'none';
   }
+
+  placeNavbar();
 
   // Announcement bar
   const announceBar = document.getElementById('announceBar');
@@ -864,6 +875,7 @@ function applySiteSettings() {
     closeBtn.addEventListener('click', () => {
       promoDismissed = true;
       banner.style.display = 'none';
+      placeNavbar();
     });
   }
 }
@@ -1348,10 +1360,10 @@ function renderProducts(packages) {
 
   grid.innerHTML = packages.map(pkg => {
     const isFree = pkg.total_price === 0;
-    const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
+    const hasDiscount = pkg.discount > 0 && pkg.total_price > 0;
     const isFeatured = featuredId && Number(pkg.id) === featuredId;
     const priceHtml = hasDiscount
-      ? `<span class="original">${formatPrice(pkg.base_price)}</span>${formatPrice(pkg.total_price)}`
+      ? `<span class="original">${formatPrice(pkg.total_price + pkg.discount)}</span>${formatPrice(pkg.total_price)}`
       : formatPrice(pkg.total_price);
 
     const image = pkg.image || (pkg.media && pkg.media[0]?.url);
@@ -1451,9 +1463,9 @@ function openProductDetail(packageId) {
   if (!modal || !overlay) return;
 
   const isFree = pkg.total_price === 0;
-  const hasDiscount = pkg.base_price > pkg.total_price && pkg.total_price > 0;
+  const hasDiscount = pkg.discount > 0 && pkg.total_price > 0;
   const priceHtml = hasDiscount
-    ? `<span class="original">${formatPrice(pkg.base_price)}</span> ${formatPrice(pkg.total_price)}`
+    ? `<span class="original">${formatPrice(pkg.total_price + pkg.discount)}</span> ${formatPrice(pkg.total_price)}`
     : formatPrice(pkg.total_price);
 
   const image = pkg.image || (pkg.media && pkg.media[0]?.url);
