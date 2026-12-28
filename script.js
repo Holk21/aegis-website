@@ -1419,8 +1419,10 @@ function renderProducts(packages) {
       const original = pkg.total_price + pkg.discount;
       discountPct = Math.round((pkg.discount / original) * 100);
     }
+    const originalPrice = hasDiscount ? pkg.total_price + pkg.discount : pkg.total_price;
+    const saveAmount = hasDiscount ? pkg.discount : 0;
     const priceHtml = hasDiscount
-      ? `<span class="original">${formatPrice(pkg.total_price + pkg.discount)}</span>${formatPrice(pkg.total_price)}`
+      ? `<span class="original">${formatPrice(originalPrice)}</span><span class="sale-price">${formatPrice(pkg.total_price)}</span><span class="save-amount">Save ${formatPrice(saveAmount)}</span>`
       : formatPrice(pkg.total_price);
 
     const image = pkg.image || (pkg.media && pkg.media[0]?.url);
@@ -1521,8 +1523,10 @@ function openProductDetail(packageId) {
 
   const isFree = pkg.total_price === 0;
   const hasDiscount = pkg.discount > 0 && pkg.total_price > 0;
+  const originalPrice = hasDiscount ? pkg.total_price + pkg.discount : pkg.total_price;
+  const saveAmount = hasDiscount ? pkg.discount : 0;
   const priceHtml = hasDiscount
-    ? `<span class="original">${formatPrice(pkg.total_price + pkg.discount)}</span> ${formatPrice(pkg.total_price)}`
+    ? `<span class="original">${formatPrice(originalPrice)}</span> <span class="sale-price">${formatPrice(pkg.total_price)}</span> <span class="save-amount">Save ${formatPrice(saveAmount)}</span>`
     : formatPrice(pkg.total_price);
 
   const image = pkg.image || (pkg.media && pkg.media[0]?.url);
