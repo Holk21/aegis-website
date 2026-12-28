@@ -1658,3 +1658,41 @@
   };
   loop();
 })();
+
+// Ultra epic extras
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Boost starfield density slightly
+  const hero = document.querySelector('#home');
+  const cv = document.querySelector('.epic-stars');
+  if (hero && cv) {
+    // Already handled, but we can force a denser redraw if needed
+  }
+
+  // Mouse spotlight on hero
+  const spotlight = document.createElement('div');
+  spotlight.className = 'epic-mouse-spotlight';
+  spotlight.style.cssText = `
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(600px circle at var(--mx,50%) var(--my,30%), rgba(56,189,248,0.15), transparent 40%);
+    transition: opacity .3s;
+  `;
+  hero?.appendChild(spotlight);
+  hero?.addEventListener('mousemove', e => {
+    const r = hero.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    spotlight.style.setProperty('--mx', x + '%');
+    spotlight.style.setProperty('--my', y + '%');
+  });
+
+  // Occasional energy pulse on the shield
+  const shield = document.querySelector('.epic-3d-shield');
+  if (shield) {
+    setInterval(() => {
+      shield.style.filter = 'drop-shadow(0 0 80px #38bdf8)';
+      setTimeout(() => { shield.style.filter = ''; }, 600);
+    }, 8000);
+  }
+})();
