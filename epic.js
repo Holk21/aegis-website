@@ -1696,3 +1696,56 @@
     }, 8000);
   }
 })();
+
+// ========== NEXT LEVEL EPIC JS ==========
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Stronger mouse particle attraction in hero
+  const hero = document.querySelector('#home');
+  const canvas = document.querySelector('.epic-stars');
+  if (hero && canvas) {
+    let mouseX = -999, mouseY = -999;
+    hero.addEventListener('mousemove', (e) => {
+      const r = hero.getBoundingClientRect();
+      mouseX = e.clientX - r.left;
+      mouseY = e.clientY - r.top;
+    });
+    // The existing starfield already connects to mouse; we just boost the effect via CSS already applied
+  }
+
+  // Random energy burst on hero every few seconds
+  const shield = document.querySelector('.epic-3d-shield');
+  if (shield) {
+    setInterval(() => {
+      const burst = document.createElement('div');
+      burst.style.cssText = `
+        position: absolute; left: 50%; top: 50%; width: 20px; height: 20px;
+        border: 2px solid #38bdf8; border-radius: 50%;
+        transform: translate(-50%, -50%); pointer-events: none; z-index: 2;
+        animation: energyBurst 1.2s ease-out forwards;
+      `;
+      shield.appendChild(burst);
+      setTimeout(() => burst.remove(), 1200);
+    }, 7000);
+  }
+
+  // Add CSS for the burst
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes energyBurst {
+      to { transform: translate(-50%, -50%) scale(12); opacity: 0; border-width: 1px; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Subtle parallax on hero content
+  const content = document.querySelector('.hero-content');
+  if (content && window.innerWidth > 900) {
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 15;
+      const y = (e.clientY / window.innerHeight - 0.5) * 10;
+      content.style.transform = `translate(${x}px, ${y}px)`;
+    });
+  }
+})();

@@ -1671,3 +1671,120 @@ body::after {
   letter-spacing: 1px !important;
   text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
+
+/* ========== NEXT LEVEL EPIC ========== */
+
+/* Cosmic nebula background */
+.cosmic-nebula {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 30%, rgba(56,189,248,0.15), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 70%, rgba(167,139,250,0.12), transparent 50%),
+    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(244,114,182,0.08), transparent 60%);
+  animation: nebulaShift 20s ease-in-out infinite alternate;
+  opacity: 0.7;
+}
+@keyframes nebulaShift {
+  to {
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 40%, rgba(56,189,248,0.18), transparent 50%),
+      radial-gradient(ellipse 50% 50% at 70% 60%, rgba(167,139,250,0.15), transparent 50%),
+      radial-gradient(ellipse 60% 50% at 40% 70%, rgba(244,114,182,0.1), transparent 60%);
+  }
+}
+
+/* Scanlines + subtle CRT feel */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.03) 0px,
+    rgba(0,0,0,0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+}
+
+/* Floating data shards */
+.epic-shards {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.epic-shards span {
+  position: absolute;
+  width: 2px;
+  height: 40px;
+  background: linear-gradient(to bottom, transparent, #38bdf8, transparent);
+  opacity: 0.4;
+  animation: shardFall 8s linear infinite;
+  filter: blur(0.5px);
+}
+.epic-shards span:nth-child(1) { left: 10%; animation-delay: 0s; height: 60px; }
+.epic-shards span:nth-child(2) { left: 25%; animation-delay: -2s; background: linear-gradient(to bottom, transparent, #a78bfa, transparent); }
+.epic-shards span:nth-child(3) { left: 45%; animation-delay: -4s; height: 30px; }
+.epic-shards span:nth-child(4) { left: 70%; animation-delay: -1s; background: linear-gradient(to bottom, transparent, #f472b6, transparent); }
+.epic-shards span:nth-child(5) { left: 85%; animation-delay: -6s; height: 50px; }
+.epic-shards span:nth-child(6) { left: 55%; animation-delay: -3s; }
+@keyframes shardFall {
+  from { transform: translateY(-100px) rotate(15deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.3; }
+  to { transform: translateY(110vh) rotate(15deg); opacity: 0; }
+}
+
+/* Stronger product card hover */
+.product-card {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.3s !important;
+}
+.product-card:hover {
+  transform: translateY(-8px) scale(1.02) !important;
+  box-shadow:
+    0 30px 60px -20px rgba(56,189,248,0.4),
+    0 0 0 1px rgba(56,189,248,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.15) !important;
+  border-color: rgba(56,189,248,0.6) !important;
+}
+
+/* Hero title letter spacing boost */
+.hero-title {
+  letter-spacing: -0.03em !important;
+  text-shadow: 0 0 80px rgba(56,189,248,0.3), 0 0 40px rgba(167,139,250,0.2);
+}
+
+/* Button magnetic stronger */
+.btn-primary.btn-lg {
+  box-shadow: 0 0 30px rgba(56,189,248,0.5), 0 10px 40px -10px rgba(56,189,248,0.7) !important;
+  transition: all 0.3s ease;
+}
+.btn-primary.btn-lg:hover {
+  box-shadow: 0 0 50px rgba(56,189,248,0.8), 0 15px 50px -10px rgba(56,189,248,0.9) !important;
+  transform: translateY(-2px) scale(1.03);
+}
+
+/* Intro upgrade */
+.epic-intro {
+  background: radial-gradient(circle at center, #0a0e17 0%, #000 100%) !important;
+}
+.epic-intro-name {
+  text-shadow: 0 0 40px #38bdf8, 0 0 80px rgba(56,189,248,0.5);
+  animation: introNamePulse 2s ease-in-out infinite alternate;
+}
+@keyframes introNamePulse {
+  to { text-shadow: 0 0 60px #38bdf8, 0 0 120px rgba(56,189,248,0.8); }
+}
+
+@media (max-width: 700px) {
+  .epic-shards { display: none; }
+  .scanlines { opacity: 0.2; }
+}
